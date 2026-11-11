@@ -141,7 +141,7 @@ function dailyIssueDateRangeLabel(range: { start: Date; end: Date }) {
     month: "long",
     year: "numeric",
   });
-  return `ช่วงวันที่ ${fullDate.format(range.start)} – ${fullDate.format(range.end)} · ข้อมูลจากรายการเบิกที่จ่ายออกแล้ว`;
+  return `ช่วงวันที่ ${fullDate.format(range.start)} – ${fullDate.format(range.end)} · ทุกรายการ Stock ตาม Filter; จำนวนเบิกจากรายการที่จ่ายออกแล้ว`;
 }
 function normalizeReportType(value: string | null) {
   return (

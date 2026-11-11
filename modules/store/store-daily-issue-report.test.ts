@@ -16,6 +16,22 @@ const basePart = {
 const store = { id: "store-1", code: "RTB-ST", name: "Main Store" };
 
 describe("daily issue report", () => {
+  it("includes every stock row, including receive-only, zero stock and no movements", () => {
+    const range = { start: new Date("2026-09-01T00:00:00+07:00"), end: new Date("2026-09-01T23:59:59+07:00") };
+    const stocks = [0, 1, 2].map(index => ({ store, sparePart: { ...basePart, id: `part-${index}`, itemCode: `P-${index}` }, stockQuantity: index, unitPrice: 100 }));
+    const rows = buildDailyIssueReportRows([{ ...stocks[1], movementType: "RECEIVE", quantityChange: 8, occurredAt: range.start }], range, stocks);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({ "Item Code": "P-0", Quantity: 0, "Issued Quantity": 0, "วันที่ 01/09/2026": 0 });
+    expect(rows[1]).toMatchObject({ "Received Quantity": 8, "Issued Quantity": 0 });
+    expect(rows[2]).toMatchObject({ Quantity: 2, "Received Quantity": 0, "Issued Quantity": 0 });
+  });
+
+  it("does not truncate exports at 1000 rows and keeps each store separate", () => {
+    const stocks = Array.from({ length: 1001 }, (_, index) => ({ store: { ...store, id: `store-${index}`, code: `S-${String(index).padStart(4, "0")}` }, sparePart: basePart, stockQuantity: index, unitPrice: 100 }));
+    const rows = buildDailyIssueReportRows([], { start: new Date("2026-09-01"), end: new Date("2026-09-02") }, stocks);
+    expect(rows).toHaveLength(1001);
+    expect(rows[1000]).toMatchObject({ "Store Code": "S-1000", Quantity: 1000 });
+  });
   it("creates one ordered Excel column for every selected Bangkok date", () => {
     expect(enumerateBangkokDateKeys(
       new Date("2026-09-14T17:00:00.000Z"),

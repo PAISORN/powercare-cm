@@ -185,6 +185,10 @@ _Avoid_: public stock access, stock management permission
 An Owner Admin-controlled permission for viewing Inventory Item prices, issue costs, and aggregate Stock value. Stock Read Access does not imply Stock Value Access.
 _Avoid_: stock quantity access, stock management permission
 
+**Store Daily Export Coverage**:
+The daily issue export includes every active item matching the selected Site and filters, not only items issued during the date range. Include existing Store Stock rows even with zero movements, and unstocked master items as zero-quantity rows with no assigned Store when no stock-specific filter applies. Dates constrain movement totals and daily issue columns, not item coverage. Keep selected item IDs in the submitted form even when picker search hides their checkboxes; an empty selection means all filtered items. Value-access permissions remain unchanged.
+_Avoid_: equating no issues with no item, exporting only visible checkboxes
+
 **Stock Mutation Permission**:
 An Owner Admin-controlled action permission for changing inventory master data, receiving stock, adjusting stock, or issuing stock. Authorization requires both the applicable action permission and an Inventory Responsibility Scope containing the affected Item Kind; neither condition grants mutation access by itself.
 _Avoid_: Store Officer identity check, read-only stock access

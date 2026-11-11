@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   storeStock: { findMany: vi.fn() },
   stockMovement: { findMany: vi.fn() },
   sparePartIssue: { findMany: vi.fn() },
+  sparePart: { findMany: vi.fn() },
 }));
 
 vi.mock("../../lib/db", () => ({ db: mocks }));
@@ -32,6 +33,7 @@ describe("Store report export query", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.sparePart.findMany.mockResolvedValue([]);
     mocks.storeStock.findMany.mockResolvedValue([
       {
         id: "stock-1",
@@ -128,5 +130,45 @@ describe("Store report export query", () => {
         "Total Value": 100,
       }),
     ]);
+  });
+
+  it("exports a selected item with no period movements instead of dropping it", async () => {
+    const { loadStoreReportExportRows } = await import("./store-report-export-prisma");
+    mocks.stockMovement.findMany.mockResolvedValue([]);
+    const rows = await loadStoreReportExportRows({ ...input, reportType: "ISSUE_BY_DATE", itemIds: ["part-1"] });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ "Item Code": "ITEM-001", Quantity: 2, "Received Quantity": 0, "Issued Quantity": 0 });
+    expect(mocks.sparePart.findMany).not.toHaveBeenCalled();
+  });
+
+  it("includes master items without Stock and retains Site/selection constraints", async () => {
+    const { loadStoreReportExportRows } = await import("./store-report-export-prisma");
+    const stock = (await mocks.storeStock.findMany())[0];
+    mocks.sparePart.findMany.mockResolvedValue([{ ...stock.sparePart, id: "unstocked", itemCode: "UNSTOCKED" }]);
+    mocks.stockMovement.findMany.mockResolvedValue([]);
+    const rows = await loadStoreReportExportRows({ ...input, reportType: "ISSUE_BY_DATE", storeId: "", itemIds: ["part-1", "unstocked"] });
+    expect(rows).toHaveLength(2);
+    expect(rows.find(row => row["Item Code"] === "UNSTOCKED")).toMatchObject({ "Store Code": "-", Quantity: 0, "Issued Quantity": 0 });
+    expect(mocks.sparePart.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ plantId: "site-1", active: true, id: { in: ["part-1", "unstocked"] } }) }));
+  });
+
+  it("does not include unselected stock rows", async () => {
+    const { loadStoreReportExportRows } = await import("./store-report-export-prisma");
+    mocks.stockMovement.findMany.mockResolvedValue([]);
+    expect(await loadStoreReportExportRows({ ...input, reportType: "ISSUE_BY_DATE", itemIds: ["other-part"] })).toEqual([]);
+  });
+
+  it("exports all matching balances beyond the usual page limit", async () => {
+    const { loadStoreReportExportRows } = await import("./store-report-export-prisma");
+    const stock = (await mocks.storeStock.findMany())[0];
+    mocks.storeStock.findMany.mockResolvedValue(Array.from({ length: 1001 }, (_, index) => ({ ...stock, id: `stock-${index}`, sparePartId: `part-${index}`, sparePart: { ...stock.sparePart, id: `part-${index}`, code: `P-${index}`, itemCode: `P-${index}` } })));
+    mocks.stockMovement.findMany.mockResolvedValue([]);
+    const rows = await loadStoreReportExportRows({ ...input, reportType: "ISSUE_BY_DATE", search: "" });
+    expect(rows).toHaveLength(1001);
+    expect(rows.some(row => row["Item Code"] === "P-1000")).toBe(true);
+    for (const [query] of mocks.storeStock.findMany.mock.calls.slice(1)) {
+      expect(query).not.toHaveProperty("take");
+      expect(query).not.toHaveProperty("skip");
+    }
   });
 });

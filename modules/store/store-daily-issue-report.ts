@@ -20,6 +20,7 @@ export type DailyIssueMovement = {
 };
 
 export type DailyIssueReportRow = Record<string, string | number>;
+export type DailyIssueStock = Pick<DailyIssueMovement, "store" | "sparePart" | "stockQuantity" | "unitPrice">;
 
 const fixedColumns = [
   "Store Code", "Store Name", "Item Type", "Item Code", "Item Name", "Category",
@@ -33,6 +34,7 @@ export function dailyIssueReportColumns(range: { start: Date; end: Date }) {
 export function buildDailyIssueReportRows(
   movements: DailyIssueMovement[],
   range: { start: Date; end: Date },
+  stocks: DailyIssueStock[] = [],
 ): DailyIssueReportRow[] {
   const dateKeys = enumerateBangkokDateKeys(range.start, range.end);
   const dateKeySet = new Set(dateKeys);
@@ -54,11 +56,8 @@ export function buildDailyIssueReportRows(
     daily: Map<string, number>;
   }>();
 
-  for (const movement of periodMovements) {
-    const dateKey = bangkokDateKey(movement.occurredAt);
-    if (movement.movementType !== "ISSUE") continue;
+  function ensureGroup(movement: DailyIssueStock) {
     const key = `${movement.store.id}:${movement.sparePart.id}`;
-    const quantity = Math.abs(Number(movement.quantityChange));
     const movementPrice = movement.unitPrice ?? movement.sparePart.latestUnitPrice ?? 0;
     const current = groups.get(key) ?? {
       key,
@@ -75,8 +74,19 @@ export function buildDailyIssueReportRows(
       quantity: Number(movement.stockQuantity),
       daily: new Map<string, number>(),
     };
-    current.daily.set(dateKey, (current.daily.get(dateKey) ?? 0) + quantity);
     groups.set(key, current);
+    return current;
+  }
+
+  // Stock defines report coverage; movements only supply period totals/daily issues.
+  // Otherwise items without an ISSUE silently disappear, even when selected.
+  for (const stock of stocks) ensureGroup(stock);
+  for (const movement of periodMovements) {
+    if (movement.movementType !== "ISSUE" && movement.movementType !== "RECEIVE") continue;
+    const current = ensureGroup(movement);
+    if (movement.movementType !== "ISSUE") continue;
+    const dateKey = bangkokDateKey(movement.occurredAt);
+    current.daily.set(dateKey, (current.daily.get(dateKey) ?? 0) + Math.abs(Number(movement.quantityChange)));
   }
 
   return [...groups.values()]

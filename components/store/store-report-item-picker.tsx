@@ -111,6 +111,7 @@ export function StoreReportItemPicker({
 
   return (
     <>
+      {[...selected].map((itemId) => <input key={itemId} name="itemIds" type="hidden" value={itemId} />)}
       <label className={`${labelClass} content-start self-start`}>
         ประเภทรายงาน
         <select className={inputClass} defaultValue="ISSUE_BY_DATE" name="reportType">
@@ -120,7 +121,7 @@ export function StoreReportItemPicker({
           <option value="MOVEMENTS">Stock Movement</option>
           <option value="ISSUES">ใบเบิก Stock</option>
         </select>
-        <span className="text-xs font-medium leading-5 text-[var(--muted)]">ค่าเริ่มต้นจะแสดงจำนวนเบิกแยกเป็นคอลัมน์ตามวันที่ที่เลือก</span>
+        <span className="text-xs font-medium leading-5 text-[var(--muted)]">รายงานเบิกแยกตามวันที่รวมทุกรายการตาม Filter แม้ไม่มีการเบิกหรือยังไม่มี Stock ในคลัง โดยแสดงจำนวนเบิกรายวันเป็น 0</span>
       </label>
       <label className={`${labelClass} content-start self-start`}>
         ชนิดรายการ
@@ -214,7 +215,6 @@ export function StoreReportItemPicker({
                   <input
                     checked={checked}
                     className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
-                    name="itemIds"
                     onChange={() => toggleItem(item.id)}
                     type="checkbox"
                     value={item.id}

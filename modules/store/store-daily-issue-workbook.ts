@@ -79,10 +79,12 @@ export async function buildDailyIssueWorkbook(input: DailyIssueWorkbookInput) {
         result: issuedQuantityResult,
       };
     }
-    excelRow.getCell(totalValueColumn).value = {
-      formula: `${worksheet.getColumn(quantityColumn).letter}${excelRowNumber}*${worksheet.getColumn(unitPriceColumn).letter}${excelRowNumber}`,
-      result: totalValueResult,
-    };
+    if (totalValueColumn > 0 && unitPriceColumn > 0) {
+      excelRow.getCell(totalValueColumn).value = {
+        formula: `${worksheet.getColumn(quantityColumn).letter}${excelRowNumber}*${worksheet.getColumn(unitPriceColumn).letter}${excelRowNumber}`,
+        result: totalValueResult,
+      };
+    }
     excelRow.getCell(4).font = { name: "Arial", size: 10, bold: true, color: { argb: accentColor } };
   });
 
@@ -98,6 +100,7 @@ export async function buildDailyIssueWorkbook(input: DailyIssueWorkbookInput) {
     { column: totalValueColumn, key: "Total Value" },
   ] as const;
   for (const totalColumn of totalColumns) {
+    if (totalColumn.column <= 0) continue;
     const result = input.rows.reduce((sum, row) => sum + Number(row[totalColumn.key] ?? 0), 0);
     const columnLetter = worksheet.getColumn(totalColumn.column).letter;
     totalRow.getCell(totalColumn.column).value = input.rows.length

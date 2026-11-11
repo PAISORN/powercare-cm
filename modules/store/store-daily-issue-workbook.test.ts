@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { dailyIssueReportColumns, type DailyIssueReportRow } from "./store-daily-issue-report";
 import { buildDailyIssueWorkbook } from "./store-daily-issue-workbook";
+import { applyStoreReportColumnValueAccess, applyStoreReportValueAccess } from "./store-report-service";
 
 const range = {
   start: new Date("2026-08-31T17:00:00.000Z"),
@@ -28,6 +29,21 @@ const row: DailyIssueReportRow = {
 };
 
 describe("daily issue workbook", () => {
+  it("exports all rows without price columns when the user cannot view stock value", async () => {
+    const buffer = await buildDailyIssueWorkbook({
+      rows: applyStoreReportValueAccess([row], false),
+      columns: applyStoreReportColumnValueAccess(dailyIssueReportColumns(range), false),
+      title: "No value access", dateRangeLabel: "Test",
+    });
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer.buffer as ArrayBuffer);
+    const sheet = workbook.worksheets[0];
+    expect(sheet.getRow(5).values).not.toContain("Unit Price");
+    expect(sheet.getRow(5).values).not.toContain("Total Value");
+    expect(sheet.getCell("D6").value).toBe("CM000001");
+    expect(sheet.getCell("I6").value).toMatchObject({ result: 3 });
+    expect(sheet.getCell("N7").value).toMatchObject({ result: 2 });
+  });
   it("matches the approved sample layout, formulas, totals, and frozen panes", async () => {
     const buffer = await buildDailyIssueWorkbook({
       rows: [row],

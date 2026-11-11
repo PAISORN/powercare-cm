@@ -148,16 +148,19 @@ export async function loadStoreReportExportRows(input: {
         { sparePart: { code: "asc" } },
       ],
     });
-    const [stockKeys, stockBalances] = await Promise.all([
+    const [stockKeys, stockBalances, unstockedItems] = await Promise.all([
       matchingStockKeys(input.plantId, stockFilters, selectedItemWhere),
-      db.storeStock.findMany({
-        where: buildStockBalanceWhere(
-          input.plantId,
-          stockFilters,
-          selectedItemWhere,
-        ),
-        select: { storeId: true, sparePartId: true, quantity: true },
+      findStockBalanceRows({
+        plantId: input.plantId,
+        filters: stockFilters,
       }),
+      // The picker also lists active master items that have never had Stock.
+      // Include them with no assigned Store, unless a stock-specific filter applies.
+      !input.storeId && input.stockStatus === "all" ? db.sparePart.findMany({
+        where: { ...selectedItemWhere, stocks: { none: { plantId: input.plantId, store: { active: true, plantId: input.plantId } } } },
+        include: { category: true, materialGroup: true },
+        orderBy: { code: "asc" },
+      }) : Promise.resolve([]),
     ]);
     const stockQuantities = new Map(
       stockBalances.map((stock) => [
@@ -199,6 +202,29 @@ export async function loadStoreReportExportRows(input: {
         },
       })),
       input.range,
+      [...stockBalances.filter(stock => !input.itemIds.length || input.itemIds.includes(stock.sparePartId)).map(stock => ({
+        store: stock.store,
+        stockQuantity: Number(stock.quantity),
+        unitPrice: stock.sparePart.latestUnitPrice == null ? null : Number(stock.sparePart.latestUnitPrice),
+        sparePart: {
+          ...stock.sparePart,
+          minStock: Number(stock.sparePart.minStock),
+          latestUnitPrice: stock.sparePart.latestUnitPrice == null ? null : Number(stock.sparePart.latestUnitPrice),
+          categoryName: stock.sparePart.category?.name ?? null,
+          materialGroupName: stock.sparePart.materialGroup?.name ?? null,
+        },
+      })), ...unstockedItems.map(part => ({
+        store: { id: "", code: "-", name: "ยังไม่มี Stock ในคลัง" },
+        stockQuantity: 0,
+        unitPrice: part.latestUnitPrice == null ? null : Number(part.latestUnitPrice),
+        sparePart: {
+          ...part,
+          minStock: Number(part.minStock),
+          latestUnitPrice: part.latestUnitPrice == null ? null : Number(part.latestUnitPrice),
+          categoryName: part.category?.name ?? null,
+          materialGroupName: part.materialGroup?.name ?? null,
+        },
+      }))],
     );
   }
   if (input.reportType === "MOVEMENTS") {

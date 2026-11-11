@@ -73,8 +73,7 @@ describe("StoreReportItemPicker", () => {
 
     expect(acid.checked).toBe(true);
     expect(caustic.checked).toBe(true);
-    expect(acid.name).toBe("itemIds");
-    expect(caustic.name).toBe("itemIds");
+    expect(document.querySelectorAll('input[type="hidden"][name="itemIds"]')).toHaveLength(2);
     expect(screen.getByText("เลือกแล้ว 2 รายการ")).toBeTruthy();
   });
 
@@ -87,6 +86,16 @@ describe("StoreReportItemPicker", () => {
 
     expect(screen.getAllByRole("checkbox").every((checkbox) => (checkbox as HTMLInputElement).checked)).toBe(true);
     expect(screen.getByText("เลือกแล้ว 2 รายการ")).toBeTruthy();
+  });
+
+  it("submits selected IDs exactly once even when picker search hides them", () => {
+    const { container } = render(<form><StoreReportItemPicker {...props} /></form>);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Hydrochloric Acid/ }));
+    fireEvent.change(screen.getByRole("searchbox", { name: "ค้นหารายการ" }), { target: { value: "Bearing" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Bearing/ }));
+    expect(new FormData(container.querySelector("form")!).getAll("itemIds")).toEqual(["chemical-1", "spare-1"]);
+    fireEvent.click(screen.getByRole("button", { name: "ล้างที่เลือก" }));
+    expect(new FormData(container.querySelector("form")!).getAll("itemIds")).toEqual([]);
   });
 
   it("updates the item list immediately when Stock filters change", () => {
