@@ -92,3 +92,20 @@
     height: 3rem;
   }
 }
+
+/* Nine cards share one row at wide widths. Reserve room for their labels
+   without changing the larger dashboard icons or numerical type. */
+@media (min-width: 1024px) {
+  html:not([data-theme="night"]) .app-workspace [data-release-work-status] .dashboard-kpi > div:first-child {
+    gap: 0.375rem;
+  }
+  html:not([data-theme="night"]) .app-workspace [data-release-work-status] .dashboard-kpi .dashboard-kpi-icon {
+    --release-status-icon-size: clamp(2rem, 2.25vw, 2.65rem);
+    width: var(--release-status-icon-size);
+    height: var(--release-status-icon-size);
+  }
+  html:not([data-theme="night"]) .app-workspace [data-release-work-status] .dashboard-kpi .dashboard-kpi-icon > svg {
+    width: 68%;
+    height: 68%;
+  }
+}
