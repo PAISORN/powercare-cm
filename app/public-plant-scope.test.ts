@@ -5,7 +5,8 @@ describe("public plant scope", () => {
   it("keeps plant code through request success and tracking lookups", () => {
     const request = readFileSync("app/request/request-page-content.tsx", "utf8");
     const success = readFileSync("app/request/success/[number]/page.tsx", "utf8");
-    const tracking = readFileSync("app/tracking/page.tsx", "utf8");
+    const trackingRoute = readFileSync("app/tracking/page.tsx", "utf8");
+    const tracking = readFileSync("app/tracking/tracking-page-content.tsx", "utf8");
 
     expect(request).toContain("redirect(`/request/success/${work.number}?plant=${encodeURIComponent(plantCode ?? \"\")}`)");
     expect(success).toContain("readRequestPlantScope(plantCode)");
@@ -13,7 +14,7 @@ describe("public plant scope", () => {
     expect(success).toContain("href={`/p/${plantScope.code.toLowerCase()}/tracking?number=${number}`}");
     expect(tracking).toContain("readRequestPlantScope(plantCode)");
     expect(tracking).toContain("where: { number, plantId: plantScope.id }");
-    expect(tracking).toContain('permanentRedirect(`/p/${encodeURIComponent(siteCode.toLowerCase())}/tracking${search}`)');
+    expect(trackingRoute).toContain('permanentRedirect(`/p/${encodeURIComponent(siteCode.toLowerCase())}/tracking${search}`)');
     expect(tracking).toContain("RoleName.ADMIN");
   });
 

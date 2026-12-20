@@ -1,452 +1,169 @@
 import Link from "next/link";
-import {
-  ArrowDownUp,
-  ArrowRight,
-  Building2,
-  ClipboardCheck,
-  Clock3,
-  LayoutGrid,
-  List,
-  ListFilter,
-  Search,
-  ShoppingCart,
-  Wrench,
-} from "lucide-react";
-import { StatusBadge } from "../status-badge";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatThaiDateTime } from "../../lib/date-time/bangkok-time";
 import { paginationWindow } from "../../lib/pagination-window";
 import {
   activityBoardRedirect,
   activityBoardType,
-  activityFeedToneClass,
-  activityRedirect,
+  activityItemSubject,
   activitySelectionHref,
   activityStatusLabel,
+  storeRequestQuantitySummary,
 } from "../../modules/activities/activity-page-model";
-import type {
-  ActivityBoardFilter,
-  ActivityFeedItem,
-  ActivityScope,
-  ActivityView,
-} from "../../modules/activities/activity-types";
-import { ActivityEmptyState } from "./activity-primitives";
-export function ActivityViewToggle({
-  activeView,
-  scope,
-}: {
+import type { ActivityBoardFilter, ActivityFeedItem, ActivityScope, ActivityView } from "../../modules/activities/activity-types";
+import { WorkspaceArtwork } from "../workspace-artwork";
+import { ActivityFilterForm } from "./activity-filter-form";
+import { ActivityIdentifier, ActivityStatus } from "./activity-primitives";
+
+const viewOptions = [
+  { label: "รายการ", value: "current" },
+  { label: "การ์ด", value: "visual" },
+] as const;
+
+const activityTabs = [
+  { label: "ทั้งหมด", value: "all" },
+  { label: "CM", value: "cm" },
+  { label: "Store", value: "store" },
+  { label: "ตรวจรับ", value: "review" },
+] as const;
+
+export function ActivityViewToggle({ activeView, filters, scope }: {
   activeView: ActivityView;
-  scope: ActivityScope;
-}) {
-  const options: Array<{
-    icon: typeof List;
-    label: string;
-    value: ActivityView;
-  }> = [
-    { icon: List, label: "รายการ", value: "current" },
-    { icon: LayoutGrid, label: "การ์ด", value: "visual" },
-  ];
-
-  return (
-    <div
-      aria-label="รูปแบบการแสดงกิจกรรม"
-      className="inline-flex rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-1"
-      role="group"
-    >
-      {options.map((option) => {
-        const Icon = option.icon;
-        const active = activeView === option.value;
-        return (
-          <Link
-            aria-current={active ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-extrabold transition ${
-              active
-                ? "bg-[var(--primary)] text-white shadow-sm"
-                : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
-            }`}
-            href={activityRedirect(scope, { activityView: option.value })}
-            key={option.value}
-          >
-            <Icon size={18} />
-            {option.label}
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
-
-export function ActivityBoardView({
-  allItems,
-  filters,
-  items,
-  scope,
-  selectedKey,
-}: {
-  allItems: ActivityFeedItem[];
   filters: ActivityBoardFilter;
-  items: ActivityFeedItem[];
-  scope: ActivityScope;
-  selectedKey?: string;
-}) {
-  const pageSize = 9;
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-  const currentPage = Math.min(filters.page, totalPages);
-  const visibleItems = items.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
-  const counts = {
-    all: allItems.length,
-    cm: allItems.filter((item) => activityBoardType(item) === "cm").length,
-    store: allItems.filter((item) => activityBoardType(item) === "store")
-      .length,
-    review: allItems.filter((item) => activityBoardType(item) === "review")
-      .length,
-  };
-  const tabs: Array<{ label: string; value: ActivityBoardFilter["type"] }> = [
-    { label: "ทั้งหมด", value: "all" },
-    { label: "CM", value: "cm" },
-    { label: "Store", value: "store" },
-    { label: "ตรวจรับ", value: "review" },
-  ];
-  const startItem = visibleItems.length ? (currentPage - 1) * pageSize + 1 : 0;
-  const endItem = Math.min(currentPage * pageSize, items.length);
-
-  return (
-    <div className="activity-board-view rounded-3xl border border-[var(--line)] bg-[var(--bg)]/30 p-4">
-      <div className="activity-board-toolbar grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
-        <div className="activity-board-tabs flex flex-wrap overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-          {tabs.map((tab) => {
-            const active = filters.type === tab.value;
-            return (
-              <Link
-                className={`min-h-12 border-r border-[var(--line)] px-5 py-3 text-sm font-extrabold transition last:border-r-0 ${
-                  active
-                    ? "bg-[var(--primary)]/15 text-[var(--primary)] shadow-[inset_0_-2px_0_var(--primary)]"
-                    : "text-[var(--muted)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
-                }`}
-                href={activityBoardRedirect(scope, {
-                  ...filters,
-                  page: 1,
-                  type: tab.value,
-                })}
-                key={tab.value}
-              >
-                {tab.label} <span className="ml-2">{counts[tab.value]}</span>
-              </Link>
-            );
-          })}
-        </div>
-
-        <form
-          action="/activities"
-          className="grid gap-2 md:grid-cols-[minmax(220px,1fr)_170px_130px_120px]"
-        >
-          <input name="activityView" type="hidden" value="visual" />
-          <input
-            name="organizationId"
-            type="hidden"
-            value={scope.organization.id}
-          />
-          <input name="plantId" type="hidden" value={scope.plant.id} />
-          <input name="activityType" type="hidden" value={filters.type} />
-          <label className="relative block">
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-              size={19}
-            />
-            <input
-              className="min-h-12 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] pl-12 pr-4 text-sm font-semibold text-[var(--ink)] outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15"
-              defaultValue={filters.search}
-              name="activitySearch"
-              placeholder="ค้นหาเลขที่งานหรืออุปกรณ์"
-            />
-          </label>
-          <div className="hidden">
-            <Building2
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-              size={18}
-            />
-            ไซต์ทั้งหมด
-          </div>
-          <label className="relative block">
-            <ListFilter
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-              size={18}
-            />
-            <select
-              className="min-h-12 w-full appearance-none rounded-2xl border border-[var(--line)] bg-[var(--surface)] pl-11 pr-4 text-sm font-bold text-[var(--ink)] outline-none"
-              defaultValue={filters.status}
-              name="activityStatus"
-            >
-              <option value="all">สถานะทั้งหมด</option>
-              {Array.from(new Set(allItems.map((item) => item.status))).map(
-                (status) => (
-                  <option key={status} value={status}>
-                    {activityStatusLabel(status)}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-          <label className="relative block">
-            <ArrowDownUp
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-              size={18}
-            />
-            <select
-              className="min-h-12 w-full appearance-none rounded-2xl border border-[var(--line)] bg-[var(--surface)] pl-11 pr-4 text-sm font-bold text-[var(--ink)] outline-none"
-              defaultValue={filters.sort}
-              name="activitySort"
-            >
-              <option value="latest">ล่าสุด</option>
-              <option value="oldest">เก่าสุด</option>
-            </select>
-          </label>
-          <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-4 text-sm font-extrabold text-white transition hover:bg-[var(--primary-strong)]">
-            <Search size={17} />
-            ค้นหา
-          </button>
-        </form>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(280px,300px))]">
-        {visibleItems.length ? (
-          visibleItems.map((item) => (
-            <ActivityBoardCard
-              item={item}
-              key={item.key}
-              scope={scope}
-              selected={selectedKey === item.key}
-              selectionHref={activitySelectionHref(scope, filters, item.key)}
-            />
-          ))
-        ) : (
-          <div className="2xl:col-span-3 lg:col-span-2">
-            <ActivityEmptyState text="ไม่พบกิจกรรมตามเงื่อนไขที่เลือก" />
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-        <p className="text-sm font-semibold text-[var(--muted)]">
-          แสดง {startItem}-{endItem} จาก {items.length} งาน
-        </p>
-        <div className="flex items-center gap-2">
-          <Link
-            aria-disabled={currentPage <= 1}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-[var(--line)] font-extrabold transition hover:border-[var(--primary)] hover:text-[var(--primary)] aria-disabled:pointer-events-none aria-disabled:opacity-40"
-            href={activityBoardRedirect(scope, {
-              ...filters,
-              page: Math.max(1, currentPage - 1),
-            })}
-          >
-            ‹
-          </Link>
-          {paginationWindow(currentPage, totalPages).map((page) => {
-            return (
-              <Link
-                className={`inline-flex size-11 items-center justify-center rounded-xl border text-sm font-extrabold transition ${
-                  currentPage === page
-                    ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]"
-                    : "border-[var(--line)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
-                }`}
-                href={activityBoardRedirect(scope, { ...filters, page })}
-                key={page}
-              >
-                {page}
-              </Link>
-            );
-          })}
-          <Link
-            aria-disabled={currentPage >= totalPages}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-[var(--line)] font-extrabold transition hover:border-[var(--primary)] hover:text-[var(--primary)] aria-disabled:pointer-events-none aria-disabled:opacity-40"
-            href={activityBoardRedirect(scope, {
-              ...filters,
-              page: Math.min(totalPages, currentPage + 1),
-            })}
-          >
-            ›
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ActivityBoardCard({
-  item,
-  selected,
-  selectionHref,
-  scope,
-}: {
-  item: ActivityFeedItem;
-  selected: boolean;
-  selectionHref: string;
   scope: ActivityScope;
 }) {
-  const type = activityBoardType(item);
-  const toneClass = activityFeedToneClass(item.status, item.kind);
-  const iconClass = {
-    cm: Wrench,
-    review: ClipboardCheck,
-    store: ShoppingCart,
-  }[type];
-  const Icon = iconClass;
-  const title =
-    item.kind === "work"
-      ? item.work.problemTitle
-      : (item.issue.items[0]?.sparePart.name ?? item.title);
-  const subline = item.kind === "work" ? item.work.category.name : "Store";
-
   return (
-    <Link
-      className={`activity-board-card dashboard-kpi dashboard-kpi-glow group relative block h-36 w-full overflow-hidden rounded-2xl border p-5 transition duration-300 ${toneClass} ${
-        selected
-          ? "ring-2 ring-[var(--primary)] ring-offset-2 ring-offset-[var(--bg)]"
-          : ""
-      }`}
-      href={selectionHref}
-    >
-      <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 pr-8">
-        <div className="activity-board-icon flex size-12 items-center justify-center rounded-2xl border">
-          <Icon size={27} />
-        </div>
-        <div className="min-w-0">
-          <p className="truncate font-mono text-sm font-semibold text-[var(--muted)]">
-            {item.title}
-          </p>
-          <h3 className="mt-1 line-clamp-2 text-xl font-extrabold leading-tight">
-            {title}
-          </h3>
-          <p className="mt-2 truncate text-sm font-semibold text-[var(--muted)]">
-            {scope.plant.name} <span className="mx-2">•</span> {subline}
-          </p>
-          <p className="hidden">
-            <Clock3 size={16} />
-            ครบกำหนด {formatThaiDateTime(item.occurredAt)}
-          </p>
-        </div>
-        <div className="absolute inset-y-4 right-3 flex flex-col items-end justify-between">
-          <span className="activity-board-status max-w-24 truncate rounded-xl border px-2 py-1 text-xs font-extrabold">
-            {type === "store" ? "Store" : activityStatusLabel(item.status)}
-          </span>
-          <span className="activity-board-arrow inline-flex size-11 items-center justify-center rounded-xl border transition">
-            <ArrowRight size={22} />
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-export function UnifiedActivityList({
-  items,
-  scope,
-  selectedKey,
-  variant = "current",
-}: {
-  items: ActivityFeedItem[];
-  scope: ActivityScope;
-  selectedKey?: string;
-  variant?: ActivityView;
-}) {
-  if (!items.length)
-    return <ActivityEmptyState text="ยังไม่มีกิจกรรมที่ต้องดำเนินการ" />;
-  return (
-    <div
-      className={
-        variant === "visual"
-          ? "activity-card-view grid gap-3 xl:grid-cols-2"
-          : "divide-y divide-[var(--line)] border-y border-[var(--line)]"
-      }
-    >
-      {items.map((item) => (
-        <ActivityFeedRow
-          item={item}
-          key={item.key}
-          scope={scope}
-          selected={selectedKey === item.key}
-          variant={variant}
-        />
+    <div aria-label="รูปแบบการแสดงกิจกรรม" className="my-activities-view-toggle" role="group">
+      {viewOptions.map(({ label, value }) => (
+        <Link
+          aria-current={activeView === value ? "true" : undefined}
+          href={activityBoardRedirect(scope, { ...filters, page: activeView === value ? filters.page : 1 }, value)}
+          key={value}
+          scroll={false}
+        >{label}</Link>
       ))}
     </div>
   );
 }
 
-function ActivityFeedRow({
-  item,
-  scope,
-  selected,
-  variant = "current",
-}: {
-  item: ActivityFeedItem;
+export function ActivityBoardView({ allItems, filters, items, scope, selectedKey, view }: {
+  allItems: ActivityFeedItem[];
+  filters: ActivityBoardFilter;
+  items: ActivityFeedItem[];
   scope: ActivityScope;
-  selected: boolean;
-  variant?: ActivityView;
+  selectedKey?: string;
+  view: ActivityView;
 }) {
-  const selectionHref = activitySelectionHref(
-    scope,
-    undefined,
-    item.key,
-    "current",
-  );
-  const toneClass = activityFeedToneClass(item.status, item.kind);
-  const rowClass =
-    variant === "visual"
-      ? `activity-card-view group rounded-3xl border transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow)] ${toneClass}`
-      : "activity-row-two-line group transition duration-200 hover:bg-[var(--soft)]";
-  const selectedClass =
-    selected && variant === "visual"
-      ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/20"
-      : selected
-        ? "bg-[var(--primary)]/5"
-        : "";
+  const pageSize = view === "visual" ? 9 : Math.max(items.length, 1);
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const currentPage = Math.min(filters.page, totalPages);
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(currentPage * pageSize, items.length);
+  const hasFilters = filters.type !== "all" || filters.search !== "" || filters.status !== "all" || filters.sort !== "latest";
+  const counts = { all: allItems.length, cm: 0, store: 0, review: 0 };
+  for (const item of allItems) counts[activityBoardType(item)]++;
+  const statuses = [...new Set([filters.status, ...allItems.map(({ status }) => status)])].filter((status) => status !== "all").map((status) => ({
+    status,
+    label: activityStatusLabel(status),
+  }));
+  const filterKey = JSON.stringify([filters.type, filters.search, filters.status, filters.sort, view]);
+
   return (
-    <Link
-      className={`${rowClass} ${selectedClass} block text-[var(--ink)]`}
-      href={selectionHref}
-    >
-      <div
-        className={
-          variant === "visual"
-            ? "grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
-            : "grid min-h-16 gap-3 px-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-        }
-      >
-        <div className="min-w-0">
-          <p className="truncate text-base font-extrabold">{item.title}</p>
-          <p className="mt-1 line-clamp-2 text-sm text-[var(--muted)]">
-            {item.subtitle}
-          </p>
-          {variant === "visual" ? (
-            <p className="hidden">{formatThaiDateTime(item.occurredAt)}</p>
+    <>
+      <nav className="my-activities-tabs" aria-label="ประเภทกิจกรรม">
+        {activityTabs.map(({ label, value }) => (
+          <Link
+            aria-current={filters.type === value ? "true" : undefined}
+            href={activityBoardRedirect(scope, { ...filters, page: 1, type: value }, view)}
+            key={value}
+            scroll={false}
+          >{label} <span>{counts[value]}</span></Link>
+        ))}
+      </nav>
+
+      <ActivityFilterForm
+        filters={filters}
+        key={filterKey}
+        organizationId={scope.organization.id}
+        plantId={scope.plant.id}
+        statuses={statuses}
+        view={view}
+      />
+
+      {items.length ? (
+        <ul className="my-activities-feed" data-view={view} aria-label="กิจกรรมที่ต้องดำเนินการ">
+          {items.slice(start, end).map((item) => (
+            <li key={item.key}>
+              <ActivityFeedRow
+                item={item}
+                selected={selectedKey === item.key}
+                selectionHref={activitySelectionHref(scope, { ...filters, page: currentPage }, item.key, view)}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="my-activities-empty">
+          <WorkspaceArtwork name={allItems.length ? "search" : "checklist"} placement="title" />
+          <p>{allItems.length ? "ไม่พบกิจกรรมตามเงื่อนไขที่เลือก" : "ยังไม่มีกิจกรรมที่ต้องดำเนินการ"}</p>
+          {hasFilters ? (
+            <Link className="dashboard-workspace-control" href={activityBoardRedirect(scope, { page: 1, search: "", status: "all", sort: "latest", type: "all" }, view)} scroll={false}>
+              ล้างตัวกรอง
+            </Link>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {item.kind === "work" && item.highlight ? (
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
-              ควรอัปเดต
-            </span>
+      )}
+
+      {items.length ? (
+        <footer className="my-activities-footer">
+          <p>แสดง {start + 1}–{end} จาก {items.length} งาน</p>
+          {totalPages > 1 ? (
+            <nav className="my-activities-pagination" aria-label="หน้าผลลัพธ์กิจกรรม">
+              {currentPage > 1 ? (
+                <Link aria-label="หน้าก่อนหน้า" href={activityBoardRedirect(scope, { ...filters, page: currentPage - 1 }, view)} scroll={false}>
+                  <ChevronLeft size={17} aria-hidden="true" />
+                </Link>
+              ) : <span aria-hidden="true"><ChevronLeft size={17} /></span>}
+              {paginationWindow(currentPage, totalPages).map((page) => (
+                <Link aria-current={page === currentPage ? "page" : undefined} key={page} href={activityBoardRedirect(scope, { ...filters, page }, view)} scroll={false}>{page}</Link>
+              ))}
+              {currentPage < totalPages ? (
+                <Link aria-label="หน้าถัดไป" href={activityBoardRedirect(scope, { ...filters, page: currentPage + 1 }, view)} scroll={false}>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </Link>
+              ) : <span aria-hidden="true"><ChevronRight size={17} /></span>}
+            </nav>
           ) : null}
-          {item.kind === "work" ? (
-            <StatusBadge status={item.status} />
-          ) : (
-            <span className="rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--primary)]">
-              Store
-            </span>
-          )}
-          <span
-            className={`inline-flex size-9 items-center justify-center rounded-xl border transition ${
-              variant === "current"
-                ? "border-[var(--line)] bg-transparent text-[var(--muted)] group-hover:border-[var(--primary)] group-hover:text-[var(--primary)]"
-                : "border-[var(--line)] bg-[var(--surface)] group-hover:border-[var(--primary)] group-hover:text-[var(--primary)]"
-            }`}
-          >
-            <ArrowRight size={18} />
-          </span>
-        </div>
+        </footer>
+      ) : null}
+    </>
+  );
+}
+
+function ActivityFeedRow({ item, selected, selectionHref }: {
+  item: ActivityFeedItem;
+  selected: boolean;
+  selectionHref: string;
+}) {
+  const detail = item.kind === "work"
+    ? `${item.work.category.name} · ${item.work.zone.name}`
+    : `ผู้ขอ ${item.issue.requesterName}`;
+  const requestedQuantity = item.kind === "store" ? storeRequestQuantitySummary(item.issue.items) : "";
+
+  return (
+    <Link aria-current={selected ? "true" : undefined} aria-haspopup="dialog" className="my-activity-entry" href={selectionHref} scroll={false}>
+      <ActivityIdentifier item={item} />
+      <div className="my-activity-badges">
+        <ActivityStatus item={item} />
+        {item.kind === "work" && item.highlight ? <span className="my-activity-status activity-tone-amber">ควรอัปเดต</span> : null}
       </div>
+      <div className="my-activity-subject">
+        <h3>{activityItemSubject(item)}</h3>
+        <p>{detail}</p>
+        {requestedQuantity ? <p><strong>ขอเบิก {requestedQuantity}</strong></p> : null}
+      </div>
+      <time className="my-activity-date" dateTime={item.occurredAt.toISOString()}>{formatThaiDateTime(item.occurredAt)}</time>
+      <ChevronRight aria-hidden="true" className="my-activity-chevron" size={18} />
     </Link>
   );
 }

@@ -25,27 +25,30 @@ describe("shared page hierarchy", () => {
   it.each([
     [
       "app/dashboardcm/page.tsx",
-      ["<AdminSiteScopeSelector", "dashboard-cm-heading", 'aria-label="สรุป KPI Dashboard CM"'],
+      'aria-label="สรุป KPI Dashboard CM"',
+    ],
+    [
+      "app/dashboardpm/page.tsx",
+      "<PmMetricCarousel>",
     ],
     [
       "app/dashboardstore/page.tsx",
-      ["<AdminSiteScopeSelector", '<header className="menu-heading-plain', 'aria-label="สรุปข้อมูลคลังสินค้า"'],
+      'aria-label="สรุปข้อมูลคลังสินค้า"',
     ],
-    [
-      "components/asset-registry-page.tsx",
-      ["<AdminSiteScopeSelector", '<header className="flex', 'aria-label="Asset KPI strip"'],
-    ],
-    [
-      "components/activities-page/activities-workspace.tsx",
-      ["<AdminSiteScopeSelector", '<header className="menu-heading-plain', 'aria-label="สรุป My Activities"'],
-    ],
+    ["components/activities-page/activities-workspace.tsx", 'aria-labelledby="my-activities-title"'],
+    ["components/asset-registry-page.tsx", 'aria-label="Asset KPI strip"'],
+  ])("keeps the title and site controls together above metrics for %s", (path, metrics) => {
+    expectMarkersInOrder(path, ["<DashboardHeading", "<DashboardScopeControl", "<AdminSiteScopeSelector", metrics]);
+  });
+
+  it.each([
     [
       "app/members/page.tsx",
       ["<AdminSiteScopeSelector", "Maintenance Members", 'aria-label="สรุปสมาชิกทีมซ่อมบำรุง"'],
     ],
     [
       "app/dashboardstore/reports/page.tsx",
-      ["<AdminSiteScopeSelector", "Store Reports", 'aria-label="สรุปรายงาน Store"'],
+      ["<InventoryHeading", 'title="Store Reports"', 'aria-label="สรุปรายงาน Store"'],
     ],
   ])("renders scope, page header, then KPI for %s", (path, markers) => {
     expectMarkersInOrder(path, markers);
@@ -54,17 +57,23 @@ describe("shared page hierarchy", () => {
   it.each([
     ["app/assets/master-data/page.tsx", "Asset Master Data"],
     ["app/assets/qr-settings/page.tsx", "QR Public Profile"],
-    ["app/dashboardstore/tracking/page.tsx", "Issue Tracking"],
-    ["app/dashboardstore/public-issue/page.tsx", "Issue Public"],
-    ["app/dashboardstore/movements/page.tsx", "Stock Movement ล่าสุด"],
-    ["app/dashboardstore/receive/page.tsx", "Receive Stock"],
-    ["app/admin/categories/page.tsx", ">Categories</h1>"],
-    ["app/admin/zones/page.tsx", ">Zones</h1>"],
+    ["app/admin/categories/page.tsx", "Categories</h1>"],
+    ["app/admin/zones/page.tsx", "Zones</h1>"],
     ["app/admin/sla/page.tsx", "SLA Settings"],
     ["app/admin/settings/page.tsx", "System Settings"],
     ["app/admin/qr-code/page.tsx", "QR Code แจ้งซ่อมราย Site"],
     ["app/admin/line/page.tsx", "LINE Settings"],
   ])("renders scope before the page header for %s", (path, headerMarker) => {
     expectMarkersInOrder(path, ["<AdminSiteScopeSelector", headerMarker]);
+  });
+
+  it.each([
+    ["tracking", "Issue Tracking"],
+    ["public-issue", "Issue Public"],
+    ["movements", "Stock Movement"],
+    ["receive", "Receive Stock"],
+  ])("renders the shared inventory header and site scope on %s", (route, title) => {
+    expectMarkersInOrder(`app/dashboardstore/${route}/page.tsx`, ["<InventoryHeading", `title="${title}"`, "scope={scope}"]);
+    expectMarkersInOrder("app/dashboardstore/inventory-heading.tsx", ["<DashboardHeading", "<DashboardScopeControl", "<AdminSiteScopeSelector"]);
   });
 });

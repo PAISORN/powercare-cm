@@ -30,8 +30,8 @@ export function SparePartClassificationFields({
 
   return (
     <>
-      <label className="grid gap-1.5 text-sm font-bold">
-        หมวดหมู่
+      <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+        <span data-field-caption>หมวดหมู่</span>
         <select
           className={className}
           name="categoryId"
@@ -40,7 +40,7 @@ export function SparePartClassificationFields({
             setMaterialGroupId("");
           }}
           required={!filter}
-          value={categoryId}
+          value={categoryId} data-form-control
         >
           <option disabled={!filter} value="">{emptyLabel}</option>
           {categories.map((category) => (
@@ -50,15 +50,15 @@ export function SparePartClassificationFields({
           ))}
         </select>
       </label>
-      <label className="grid gap-1.5 text-sm font-bold">
-        กลุ่มอะไหล่/วัสดุ
+      <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+        <span data-field-caption>กลุ่มอะไหล่/วัสดุ</span>
         <select
           className={className}
           disabled={!categoryId}
           name="materialGroupId"
           required={!filter}
           value={materialGroupId}
-          onChange={(event) => setMaterialGroupId(event.target.value)}
+          onChange={(event) => setMaterialGroupId(event.target.value)} data-form-control
         >
           <option disabled={!filter} value="">{categoryId ? emptyLabel : "เลือกหมวดหมู่ก่อน"}</option>
           {visibleGroups.map((group) => (

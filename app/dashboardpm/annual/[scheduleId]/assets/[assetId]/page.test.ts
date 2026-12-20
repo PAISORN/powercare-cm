@@ -74,7 +74,7 @@ describe("Annual PM Main Asset worksheet", () => {
     );
     expect(listSource).toContain("box-shadow: none !important");
     expect(listSource).not.toContain("hover:shadow-[0_18px_48px");
-    expect(listSource).toContain("hover:after:opacity-75");
+    expect(listSource).not.toContain("hover:after:opacity-75");
     expect(listSource).not.toContain("pmTargetColor(asset.code ?? asset.id)");
     expect(listSource).toContain("line-clamp-2 text-sm");
     expect(listSource).toContain("assignees.slice(0, 2)");

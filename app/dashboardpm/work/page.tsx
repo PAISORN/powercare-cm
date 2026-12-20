@@ -1,16 +1,29 @@
+import { ChevronRight, Download } from "lucide-react";
+import { DashboardWorkspacePanel } from "../../../components/dashboard-workspace";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PmRouteShell } from "../../../components/pm/pm-route-shell";
 import { PmFilterBar } from "../../../components/pm/pm-filter-bar";
 import { PmSummaryStrip } from "../../../components/pm/pm-summary-strip";
+import { UserAvatar } from "../../../components/user-avatar";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
+import { bangkokDayWindow, formatThaiDate } from "../../../lib/date-time/bangkok-time";
 import { db } from "../../../lib/db";
 import { requireUser } from "../../../lib/session";
 import { canExecutePmWork, canManagePmGroups, canViewPm } from "../../../modules/auth/permission";
 import { resolvePmPageScope } from "../../../modules/pm/pm-page-scope";
 import { parsePmWorkFilter, serializePmWorkFilter } from "../../../modules/pm/pm-filter";
 import { isPmWorkOverdue, queryPmWorkPage } from "../../../modules/pm/pm-query";
+import { PmAssigneeRole, PmResult, PmWorkStatus } from "../../../modules/pm/pm-types";
+import "../pm-workspaces.css";
 
 type Query = { organizationId?: string; plantId?: string; startDate?: string; endDate?: string; groupId?: string; assetId?: string; assigneeId?: string; lifecycle?: string; overdue?: string; result?: string };
+const statusLabels = {
+  [PmWorkStatus.PLANNED]: "ตามแผน",
+  [PmWorkStatus.IN_PROGRESS]: "กำลังดำเนินการ",
+  [PmWorkStatus.COMPLETED]: "เสร็จสิ้น",
+  [PmWorkStatus.CANCELED]: "ยกเลิก",
+};
 export default async function PmWorkPage({ searchParams }: { searchParams: Promise<Query> }) {
   const user = await requireUser(); if (!canViewPm(user)) redirect("/dashboardcm");
   const raw = await searchParams; const scope = await resolvePmPageScope(user, raw); const serviceScope = { organizationId: scope.organization.id, plantId: scope.plant.id };
@@ -22,10 +35,86 @@ export default async function PmWorkPage({ searchParams }: { searchParams: Promi
     db.user.findMany({ where: { active: true, pmWorkAssignments: { some: { pmWork: { plantId: scope.plant.id, pmPlan: { organizationId: scope.organization.id } } } } }, select: { id: true, fullName: true }, orderBy: { fullName: "asc" } }),
   ]);
   const query = new URLSearchParams(serviceScope).toString(); const exportParams = new URLSearchParams(serviceScope); new URLSearchParams(serializePmWorkFilter(filter)).forEach((v, k) => exportParams.set(k, v));
-  return <><PmRouteShell title="PM Work" description={canExecutePmWork(user) ? "Claim, start and record PM results assigned to you." : "View PM work status for this Site."} scope={scope} currentPage="work" canManageGroups={canManagePmGroups(user)} scopeAction="/dashboardpm/work" />
-    <main className="mx-auto mt-5 grid min-w-0 max-w-6xl gap-4" aria-label="PM work list"><PmFilterBar assets={assets.map(x => ({ id: x.id, label: `${x.code} · ${x.nameTh}` }))} assignees={assignees.map(x => ({ id: x.id, label: x.fullName }))} filter={filter} groups={groups.map(x => ({ id: x.id, label: `${x.code} · ${x.name}` }))} scope={serviceScope} /><PmSummaryStrip summary={summary} />
-    <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold text-[var(--muted)]">พบ {total} รายการ{works.length < total ? ` · แสดง ${works.length} รายการแรก` : ""}</p><a className="min-h-11 rounded-2xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold" href={`/dashboardpm/export?${exportParams}`}>Export CSV</a></div>{works.map(work => <Link className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm hover:border-[var(--primary)]" href={`/dashboardpm/work/${work.id}?${query}`} key={work.id}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><span className="flex items-center gap-2"><strong>{work.number}</strong><span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${work.annualSources.length?"bg-blue-100 text-blue-800":"bg-slate-100 text-slate-700"}`}>{work.annualSources.length?"ANNUAL":"LEGACY"}</span></span><span className="rounded-full bg-[var(--soft)] px-3 py-1 text-xs font-bold">{work.status}{isPmWorkOverdue(work.status, work.pmPlan.plannedDateKey, filter.todayDateKey) ? " · Overdue" : ""}</span></div><p className="mt-2 break-words">{work.assetCodeSnapshot ?? "—"} · {work.assetNameSnapshot}</p><p className="mt-1 break-words text-sm text-[var(--muted)]">Planned {work.pmPlan.plannedDateKey}{isPmWorkOverdue(work.status, work.pmPlan.plannedDateKey, filter.todayDateKey) ? " · Overdue" : ""}{work.asset.registrationStatus !== "ACTIVE" ? " · Asset registration inactive" : ""}</p>
-    </Link>)}{!works.length ? <p className="rounded-2xl border border-dashed border-[var(--line)] p-8 text-center text-[var(--muted)]">No PM work for this Site.</p> : null}</main>
-  </>;
+  return (
+    <div className="module-workspace pm-work-page">
+      <PmRouteShell
+        title="PM Work"
+        description={canExecutePmWork(user) ? "ติดตามและดำเนินงานบำรุงรักษาเชิงป้องกัน" : "ติดตามสถานะงานบำรุงรักษาเชิงป้องกัน"}
+        artwork="work-order"
+        scope={scope}
+        currentPage="work"
+        canManageGroups={canManagePmGroups(user)}
+        scopeAction="/dashboardpm/work"
+        actions={<a className="dashboard-workspace-control" href={`/dashboardpm/export?${exportParams}`}><Download aria-hidden="true" size={16} /> Export CSV</a>}
+      />
+      <PmSummaryStrip summary={summary} />
+      <PmFilterBar
+        key={exportParams.toString()}
+        assets={assets.map((asset) => ({ id: asset.id, label: `${asset.code} · ${asset.nameTh}` }))}
+        assignees={assignees.map((assignee) => ({ id: assignee.id, label: assignee.fullName }))}
+        filter={filter}
+        groups={groups.map((group) => ({ id: group.id, label: `${group.code} · ${group.name}` }))}
+        scope={serviceScope}
+      />
+      <DashboardWorkspacePanel
+        title="รายการงาน PM"
+        icon="checklist"
+        aside={`พบ ${total} รายการ${works.length < total ? ` · แสดง ${works.length} รายการแรก` : ""}`}
+      >
+        {works.length ? (
+          <table className="pm-work-table" aria-label="รายการงาน PM">
+            <thead><tr>
+              <th scope="col">เลขใบงาน / เครื่องจักร</th>
+              <th scope="col">กำหนดงาน</th>
+              <th scope="col">ผู้รับงาน</th>
+              <th scope="col">สถานะ</th>
+              <th scope="col">ผลตรวจ</th>
+            </tr></thead>
+            <tbody>
+            {works.map((work) => {
+              const overdue = isPmWorkOverdue(work.status, work.pmPlan.plannedDateKey, filter.todayDateKey);
+              const lead = work.assignees.find((assignee) => assignee.role === PmAssigneeRole.LEAD) ?? work.assignees[0];
+              const extraNames = work.assignees.filter((assignee) => assignee !== lead).map(({ user }) => user.fullName);
+              const result = work.result === PmResult.NORMAL ? "ปกติ" : work.result === PmResult.ABNORMAL ? "ผิดปกติ" : null;
+              return (
+                <tr key={work.id}>
+                  <td>
+                    <Link className="pm-work-entry" href={`/dashboardpm/work/${work.id}?${query}`}>
+                      <WorkspaceArtwork name="checklist" placement="icon" />
+                      <span>
+                        <strong>{work.number}</strong>
+                        <span className="pm-work-secondary">{work.assetNameSnapshot}</span>
+                        <span className="pm-work-secondary">{work.assetCodeSnapshot ?? "—"} · {work.annualSources.length ? "ANNUAL" : "LEGACY"}{work.asset.registrationStatus !== "ACTIVE" ? " · Asset registration inactive" : ""}</span>
+                      </span>
+                    </Link>
+                  </td>
+                  <td><span className="pm-work-mobile-label">กำหนดงาน</span><time dateTime={work.pmPlan.plannedDateKey}>{formatThaiDate(bangkokDayWindow(work.pmPlan.plannedDateKey).start)}</time></td>
+                  <td>
+                    <span className="pm-work-mobile-label">ผู้รับงาน</span>
+                    {lead ? <span className="flex min-w-0 items-center gap-2">
+                      <UserAvatar fullName={lead.user.fullName} hasPhoto={Boolean(lead.user.profilePhoto)} size="sm" userId={lead.user.id} version={lead.user.profilePhoto?.updatedAt.getTime()} />
+                      <span>{lead.user.fullName}{extraNames.length ? <span className="pm-work-secondary" title={extraNames.join(", ")}>+{extraNames.length} คน</span> : null}</span>
+                    </span> : "—"}
+                  </td>
+                  <td>
+                    <span className="pm-work-mobile-label">สถานะ</span>
+                    <span className="pm-ui-badge" data-tone={overdue ? "amber" : work.status === PmWorkStatus.COMPLETED ? "green" : work.status === PmWorkStatus.CANCELED ? "muted" : "blue"}>{statusLabels[work.status as PmWorkStatus] ?? work.status}</span>
+                    {overdue ? <span className="pm-work-secondary">เกินกำหนด</span> : null}
+                  </td>
+                  <td>
+                    <span className="pm-work-mobile-label">ผลตรวจ</span>
+                    <span className="flex items-center justify-between gap-1.5">
+                      {result ? <span className="pm-ui-badge" data-tone={work.result === PmResult.NORMAL ? "green" : "red"}>{result}</span> : "—"}
+                      <ChevronRight aria-hidden="true" className="shrink-0 text-[var(--muted)]" size={16} />
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+            </tbody>
+          </table>
+        ) : <p className="dashboard-workspace-empty">ไม่พบงาน PM ตามตัวกรองที่เลือก</p>}
+      </DashboardWorkspacePanel>
+    </div>
+  );
 }

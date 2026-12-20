@@ -4,9 +4,10 @@ import {
   parseCmDateFilter,
   type CmDateFilterInput,
 } from "../filters/cm-date-filter";
-import { toChartRows } from "./dashboard-chart-data";
+import { dashboardStatusColors, toChartRows } from "./dashboard-chart-data";
 import type { DashboardCategoryFilter } from "./dashboard-query";
 import type { CmDashboardPageData } from "./dashboard-page-data";
+import type { DashboardMetricComparison } from "./dashboard-metric-comparison";
 
 export type DashboardSearchParams = {
   organizationId?: string;
@@ -20,18 +21,6 @@ export type DashboardSearchParams = {
   year?: string;
   includeTerminal?: string;
   reportDate?: string;
-};
-
-export const dashboardStatusColors: Record<WorkStatus, string> = {
-  [WorkStatus.NEW]: "#3b82f6",
-  [WorkStatus.WAITING_TO_CLAIM]: "#f59e0b",
-  [WorkStatus.CLAIMED]: "#14b8a6",
-  [WorkStatus.IN_PROGRESS]: "#8b5cf6",
-  [WorkStatus.BACKLOG_SHUTDOWN]: "#78716c",
-  [WorkStatus.WAITING_TO_CLOSE]: "#ef4444",
-  [WorkStatus.RETURNED_FOR_CORRECTION]: "#fb7185",
-  [WorkStatus.CLOSED]: "#22c55e",
-  [WorkStatus.CANCELED]: "#64748b",
 };
 
 const inProcessStatuses = [
@@ -79,6 +68,15 @@ export function buildCmDashboardPageModel(
   const topCategory = [...summary.byCategory].sort(
     (a, b) => b.count - a.count,
   )[0];
+  const comparison = summary.comparison;
+  const previousCounts = new Map(comparison?.byStatus.map(({ status, count }) => [status, count]));
+  const getStatusCount = (statuses: readonly WorkStatus[], counts: ReadonlyMap<string, number>) =>
+    statuses.reduce((sum, status) => sum + (counts.get(status) ?? 0), 0);
+  const compare = (statuses: readonly WorkStatus[]): DashboardMetricComparison | undefined => comparison ? {
+    current: getStatusCount(statuses, statusCountByKey),
+    previous: getStatusCount(statuses, previousCounts),
+    label: comparison.label,
+  } : undefined;
 
   return {
     statusRows,
@@ -86,10 +84,14 @@ export function buildCmDashboardPageModel(
     newCount: statusCountByKey.get(WorkStatus.NEW) ?? 0,
     closedCount: statusCountByKey.get(WorkStatus.CLOSED) ?? 0,
     canceledCount: statusCountByKey.get(WorkStatus.CANCELED) ?? 0,
-    inProcessCount: inProcessStatuses.reduce(
-      (sum, status) => sum + (statusCountByKey.get(status) ?? 0),
-      0,
-    ),
+    inProcessCount: getStatusCount(inProcessStatuses, statusCountByKey),
+    metricComparisons: {
+      total: compare(Object.values(WorkStatus)),
+      new: compare([WorkStatus.NEW]),
+      closed: compare([WorkStatus.CLOSED]),
+      canceled: compare([WorkStatus.CANCELED]),
+      inProcess: compare(inProcessStatuses),
+    },
     waitingCloseCount: statusCountByKey.get(WorkStatus.WAITING_TO_CLOSE) ?? 0,
     recentMonthlyTrend: summary.monthlyTrend.slice(-6),
     latestActivities: buildLatestActivities(summary),

@@ -698,7 +698,7 @@ export default async function AnnualPmAssetWorksheetPage({
                                       })}
                                     </fieldset>
                                   ) : (
-                                    <label className="flex min-h-11 w-full items-stretch overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] focus-within:ring-2 focus-within:ring-[var(--primary)]">
+                                    <label className="flex min-h-11 w-full items-stretch overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] focus-within:ring-2 focus-within:ring-[var(--primary)]" data-form-field><span data-field-caption aria-hidden="true">{`กรอกผลตรวจสอบ ${checklist.assetName} ${field.labelTh}`}</span>
                                       <input
                                         aria-label={`กรอกผลตรวจสอบ ${checklist.assetName} ${field.labelTh}`}
                                         className="min-w-0 flex-1 bg-transparent px-3 outline-none"
@@ -716,7 +716,7 @@ export default async function AnnualPmAssetWorksheetPage({
                                             : field.dataType === "DATE"
                                               ? "date"
                                               : "text"
-                                        }
+                                        } data-form-control
                                       />
                                       {field.unit ? (
                                         <span className="flex shrink-0 items-center border-l border-[var(--line)] bg-[var(--soft)] px-3 text-xs font-extrabold text-[var(--muted)]">
@@ -727,16 +727,19 @@ export default async function AnnualPmAssetWorksheetPage({
                                   )}
                                 </td>
                                 <td className="w-72 px-4 py-3">
-                                  <textarea
-                                    aria-label={`ข้อมูลอื่นๆ ${checklist.assetName} ${field.labelTh}`}
-                                    className="min-h-11 w-full resize-y rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--primary)]"
-                                    defaultValue={
-                                      worksheetValues[otherName] ?? ""
-                                    }
-                                    name={otherName}
-                                    placeholder="ระบุข้อมูลเพิ่มเติม (ถ้ามี)"
-                                    rows={2}
-                                  />
+                                  <label data-form-field className="w-full">
+                                    <span data-field-caption aria-hidden="true">{`ข้อมูลอื่นๆ ${checklist.assetName} ${field.labelTh}`}</span>
+                                    <textarea
+                                      aria-label={`ข้อมูลอื่นๆ ${checklist.assetName} ${field.labelTh}`}
+                                      className="min-h-11 w-full resize-y rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                                      defaultValue={
+                                        worksheetValues[otherName] ?? ""
+                                      }
+                                      name={otherName}
+                                      placeholder="ระบุข้อมูลเพิ่มเติม (ถ้ามี)"
+                                      rows={2} data-form-control
+                                    />
+                                  </label>
                                 </td>
                               </tr>
                             );

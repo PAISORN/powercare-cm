@@ -38,18 +38,17 @@ describe("Assets registry architecture", () => {
     expect(source).not.toContain('aria-label="Asset pagination"');
   });
 
-  it("renders List and Tree as the existing expanding capsule toggle", () => {
+  it("marks the current List or Tree view", () => {
     expect(componentSource).toContain('aria-label="เลือกรูปแบบการแสดง Assets"');
     expect(componentSource).toContain('role="group"');
-    expect(componentSource).toContain(
-      'active ? "w-36 bg-white text-[#4c437e] shadow-sm"',
-    );
+    expect(componentSource).toContain('className="module-view-switch"');
+    expect(componentSource).toContain('aria-current={active ? "page" : undefined}');
     expect(componentSource).toContain("scroll={false}");
   });
 
-  it("uses the shared responsive jewel treatment for Asset KPI cards", () => {
-    expect(componentSource).toContain("dashboard-kpi-carousel");
-    expect(componentSource).toContain("dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide");
+  it("uses the shared metric layout for Asset KPI cards", () => {
+    expect(componentSource).toContain("dashboard-workspace-metrics module-metrics-three");
+    expect(componentSource).toContain("<DashboardMetricBody");
     expect(componentSource).toContain('aria-label="Asset KPI strip"');
   });
 

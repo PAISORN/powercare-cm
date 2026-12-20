@@ -1,111 +1,141 @@
-/* Release the approved presentation on the existing production components.
-   Data, links, and permissions remain owned by the original components. */
-.app-workspace [data-release-work-status="NEW"] { --release-accent: #3e87d5; }
-.app-workspace [data-release-work-status="WAITING_TO_CLAIM"] { --release-accent: #627483; }
-.app-workspace [data-release-work-status="CLAIMED"] { --release-accent: #8563bc; }
-.app-workspace [data-release-work-status="IN_PROGRESS"] { --release-accent: #bc841d; }
-.app-workspace [data-release-work-status="BACKLOG_SHUTDOWN"] { --release-accent: #268b9c; }
-.app-workspace [data-release-work-status="WAITING_TO_CLOSE"] { --release-accent: #6068ad; }
-.app-workspace [data-release-work-status="RETURNED_FOR_CORRECTION"] { --release-accent: #ce6236; }
-.app-workspace [data-release-work-status="CLOSED"] { --release-accent: #339a63; }
-.app-workspace [data-release-work-status="CANCELED"] { --release-accent: #ca566a; }
-.app-workspace [data-release-cm-status="ALL_CM"] { --release-accent: #8563bc; }
-.app-workspace [data-release-cm-status="NEW"] { --release-accent: #3e87d5; }
-.app-workspace [data-release-cm-status="IN_PROCESS"] { --release-accent: #bc841d; }
-.app-workspace [data-release-cm-status="CLOSED"] { --release-accent: #339a63; }
-.app-workspace [data-release-cm-status="CANCELED"] { --release-accent: #ca566a; }
-.app-workspace [data-release-metric="blue"] { --release-accent: #8563bc; }
-.app-workspace [data-release-metric="green"] { --release-accent: #339a63; }
-.app-workspace [data-release-metric="violet"] { --release-accent: #268b9c; }
-.app-workspace [data-release-metric="amber"] { --release-accent: #bc841d; }
-.app-workspace [data-release-metric="red"] { --release-accent: #ca566a; }
-.app-workspace [data-release-member-metric="members"] { --release-accent: #8563bc; }
-.app-workspace [data-release-member-metric="active"] { --release-accent: #bc841d; }
-.app-workspace [data-release-member-metric="closed"] { --release-accent: #339a63; }
-.app-workspace [data-release-stock-tone="blue"] { --release-accent: #8563bc; }
-.app-workspace [data-release-stock-tone="emerald"] { --release-accent: #339a63; }
-.app-workspace [data-release-stock-tone="violet"] { --release-accent: #268b9c; }
-.app-workspace [data-release-stock-tone="amber"] { --release-accent: #bc841d; }
-.app-workspace [data-release-stock-tone="rose"] { --release-accent: #3e87d5; }
+/* Workshop Blueprint: shared, decorative card artwork for authenticated workspaces.
+   Keep the underlying surface, status colors, and layout. Never style table rows. */
+.app-workspace {
+  --workspace-blueprint-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='grid' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M16 0H0V16' fill='none' stroke='%23318997' stroke-width='1'/%3E%3C/pattern%3E%3ClinearGradient id='fade' x1='0' x2='100%25' y1='0' y2='30%25'%3E%3Cstop offset='0' stop-color='black'/%3E%3Cstop offset='.32' stop-color='%234e4e4e'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='edge'%3E%3Crect width='240' height='112' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='240' height='112' fill='url(%23grid)' opacity='.24' mask='url(%23edge)'/%3E%3C/svg%3E");
+  --workspace-blueprint-wash: rgb(133 202 213 / 23%);
+  --workspace-blueprint-size: min(62%, 15rem) min(100%, 7rem);
+}
 
+.app-workspace :is(.powercare-dashboard, .module-workspace) {
+  --workspace-blueprint-wash: rgb(133 202 213 / 23%);
+}
+
+.app-workspace :is(
+  .dashboard-workspace-metric,
+  .dashboard-workspace-panel:not(form, nav, .inventory-qr),
+  .dashboard-kpi,
+  .dashboard-panel,
+  .status-kpi-card,
+  .stock-summary-card,
+  .asset-detail-card,
+  .calendar-summary-metric,
+  .activity-board-card,
+  .activity-card-view,
+  .my-activities-feed:not([data-view="current"]) .my-activity-entry,
+  .org-chart-node:not(.border-dashed),
+  [data-pm-main-asset-card],
+  [data-pm-setup-day-card],
+  [data-pm-day-card],
+  [data-pm-annual-release-card],
+  :is(article, section, a, aside, main, div).border:is(.rounded-2xl, .rounded-3xl):is(
+    [class~="bg-[var(--surface)]"],
+    [class~="bg-[var(--surface-raised)]"]
+  )
+):not(.menu-heading-plain, .page-heading-shell, .page-outer-shell, [role="dialog"], .fixed, .absolute) {
+  background-image:
+    var(--workspace-blueprint-card-image, var(--workspace-blueprint-grid),
+    radial-gradient(ellipse at right top, var(--workspace-blueprint-wash), transparent 76%));
+  background-position: right top, right top;
+  background-size: var(--workspace-blueprint-size);
+  background-repeat: no-repeat;
+}
+
+/* Extend the existing corner fade to the bottom of summary tiles only. */
+.app-workspace :is(
+  .dashboard-workspace-metric,
+  .dashboard-kpi,
+  .status-kpi-card,
+  .stock-summary-card,
+  .calendar-summary-metric
+):not(.menu-heading-plain, .page-heading-shell, .page-outer-shell, [role="dialog"], .fixed, .absolute) {
+  --workspace-blueprint-size: min(62%, 15rem) 100%;
+}
+
+.app-workspace :is(.dashboard-workspace-panel, .dashboard-panel, .activity-board-card) {
+  --workspace-blueprint-size: min(54%, 15rem) min(100%, 5.5rem);
+}
+
+/* Shared summary palette. Map the icon to a category, with explicit CM status
+   overrides where the icon alone does not express the card's meaning. */
 @media screen and (forced-colors: none) {
-  html:not([data-theme="night"]) .app-workspace { --release-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='grid' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M16 0H0V16' fill='none' stroke='%23318997' stroke-width='1'/%3E%3C/pattern%3E%3ClinearGradient id='fade' x1='0' x2='100%25' y1='0' y2='30%25'%3E%3Cstop offset='0' stop-color='black'/%3E%3Cstop offset='.32' stop-color='%234e4e4e'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='edge'%3E%3Crect width='240' height='112' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='240' height='112' fill='url(%23grid)' opacity='.24' mask='url(%23edge)'/%3E%3C/svg%3E"); --release-metric-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='grid' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M16 0H0V16' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/pattern%3E%3ClinearGradient id='fade' x1='0' x2='100%25' y1='0' y2='30%25'%3E%3Cstop offset='0' stop-color='black'/%3E%3Cstop offset='.32' stop-color='%234e4e4e'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='edge'%3E%3Crect width='240' height='112' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='240' height='112' fill='url(%23grid)' opacity='.24' mask='url(%23edge)'/%3E%3C/svg%3E"); }
-
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]) {
-    --ink: #0d1b3d;
-    --muted: #52667a;
-    --release-card-accent: var(--release-accent, var(--kpi-color, #268b9c));
-    --release-card-width: min(62%, 15rem);
-    position: relative;
-    isolation: isolate;
-    color: var(--ink) !important;
-    background: linear-gradient(to left, color-mix(in srgb, var(--release-card-accent) 20%, transparent), transparent)
-      right top / var(--release-card-width) 100% no-repeat #fff !important;
-    border-color: #dbe4ed !important;
-    box-shadow: var(--shadow-sm) !important;
+  .app-workspace {
+    --workspace-blueprint-metric-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='grid' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M16 0H0V16' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/pattern%3E%3ClinearGradient id='fade' x1='0' x2='100%25' y1='0' y2='30%25'%3E%3Cstop offset='0' stop-color='black'/%3E%3Cstop offset='.32' stop-color='%234e4e4e'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='edge'%3E%3Crect width='240' height='112' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='240' height='112' fill='url(%23grid)' opacity='.24' mask='url(%23edge)'/%3E%3C/svg%3E");
+    --metric-accent-violet: #8563bc;
+    --metric-accent-blue: #3e87d5;
+    --metric-accent-amber: #bc841d;
+    --metric-accent-green: #339a63;
+    --metric-accent-rose: #ca566a;
+    --metric-accent-teal: #268b9c;
   }
 
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric])::before,
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]):hover::before {
+  .app-workspace :is(.dashboard-workspace-metric, .calendar-summary-metric):is(
+    :has(> [data-metric-artwork]), [data-metric-artwork], [data-cm-kpi]
+  ) {
+    --metric-accent: var(--metric-accent-violet);
+    position: relative;
+    isolation: isolate;
+    --workspace-blueprint-card-image: linear-gradient(to left, color-mix(in srgb, var(--metric-accent) 20%, transparent), transparent);
+  }
+
+  .app-workspace :is(.dashboard-workspace-metric, .calendar-summary-metric):is(
+    :has(> [data-metric-artwork]), [data-metric-artwork], [data-cm-kpi]
+  )::before {
     content: "";
     position: absolute;
     z-index: -1;
     inset: 0;
-    width: auto;
-    height: auto;
-    pointer-events: none;
     border-radius: inherit;
-    background: var(--release-card-accent);
-    mask: var(--release-metric-grid) right top / var(--release-card-width) 100% no-repeat;
-    opacity: 1;
-    filter: none;
-    transform: none;
+    pointer-events: none;
+    background-color: var(--metric-accent);
+    mask: var(--workspace-blueprint-metric-grid) right top / var(--workspace-blueprint-size) no-repeat;
+    mask-mode: alpha;
   }
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric])::after { content: none; }
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]) .dashboard-kpi-icon,
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]) .pm-jewel-icon { color: var(--release-card-accent); }
-  html:not([data-theme="night"]) .app-workspace .pm-jewel-metric[data-release-metric] [class~="text-white/80"] { color: var(--muted); }
-  html:not([data-theme="night"]) .app-workspace .pm-jewel-metric[data-release-metric] [class~="bg-white/85"] { background-color: var(--release-accent); }
 
-  html:not([data-theme="night"]) .app-workspace :is(.dashboard-panel, .dashboard-glass-card, .dashboard-content-surface, .activity-card-view.group, .activity-board-card) {
-    background-image: var(--release-grid) !important;
-    background-position: right top !important;
-    background-size: min(54%, 15rem) min(100%, 5.5rem) !important;
-    background-repeat: no-repeat !important;
+  .app-workspace :is(.dashboard-workspace-metric, .calendar-summary-metric):is(
+    :has(> :is([data-metric-artwork="work-order"], [data-metric-artwork="issue"])),
+    [data-metric-artwork="work-order"],
+    [data-cm-kpi="NEW"]
+  ) { --metric-accent: var(--metric-accent-blue); }
+
+  .app-workspace :is(.dashboard-workspace-metric, .calendar-summary-metric):is(
+    :has(> :is([data-metric-artwork="checklist"], [data-metric-artwork="settings"])),
+    [data-metric-artwork="checklist"]
+  ) { --metric-accent: var(--metric-accent-teal); }
+
+  .app-workspace .dashboard-workspace-metric:is(
+    :has(> :is([data-metric-artwork="clock"], [data-metric-artwork="warning"], [data-metric-artwork="cm"])),
+    [data-cm-kpi="IN_PROCESS"]
+  ) { --metric-accent: var(--metric-accent-amber); }
+
+  .app-workspace .dashboard-workspace-metric:is(
+    :has(> :is([data-metric-artwork="complete"], [data-metric-artwork="receive"])),
+    [data-cm-kpi="CLOSED"]
+  ) { --metric-accent: var(--metric-accent-green); }
+
+  .app-workspace .dashboard-workspace-metric:is(
+    :has(> [data-metric-artwork="canceled"]), [data-cm-kpi="CANCELED"]
+  ) { --metric-accent: var(--metric-accent-rose); }
+
+  /* All Work has a larger status set than Dashboard CM. Keep the common
+     blue/amber/green/rose meanings, with distinct accents for the other stages. */
+  .app-workspace .work-list-workspace [data-work-kpi-status="NEW"] > .dashboard-workspace-metric { --metric-accent: var(--metric-accent-blue); }
+  .app-workspace .work-list-workspace [data-work-kpi-status="WAITING_TO_CLAIM"] > .dashboard-workspace-metric { --metric-accent: #627483; }
+  .app-workspace .work-list-workspace [data-work-kpi-status="CLAIMED"] > .dashboard-workspace-metric { --metric-accent: var(--metric-accent-violet); }
+  .app-workspace .work-list-workspace [data-work-kpi-status="IN_PROGRESS"] > .dashboard-workspace-metric { --metric-accent: var(--metric-accent-amber); }
+  .app-workspace .work-list-workspace [data-work-kpi-status="BACKLOG_SHUTDOWN"] > .dashboard-workspace-metric { --metric-accent: var(--metric-accent-teal); }
+  .app-workspace .work-list-workspace [data-work-kpi-status="WAITING_TO_CLOSE"] > .dashboard-workspace-metric { --metric-accent: #6068ad; }
+  .app-workspace .work-list-workspace [data-work-kpi-status="RETURNED_FOR_CORRECTION"] > .dashboard-workspace-metric { --metric-accent: #ce6236; }
+  .app-workspace .work-list-workspace [data-work-kpi-status="CLOSED"] > .dashboard-workspace-metric { --metric-accent: var(--metric-accent-green); }
+  .app-workspace .work-list-workspace [data-work-kpi-status="CANCELED"] > .dashboard-workspace-metric { --metric-accent: var(--metric-accent-rose); }
+
+  .app-workspace .dashboard-workspace-metric[data-cm-kpi="ALL_CM"] {
+    --metric-accent: var(--metric-accent-violet);
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]):hover,
-  .app-workspace :is(.dashboard-panel, .dashboard-glass-card, .activity-card-view.group, .activity-board-card):hover {
-    translate: none !important;
-    scale: none !important;
-    transform: none !important;
-    filter: none !important;
-    box-shadow: var(--shadow) !important;
-  }
-}
-
-@media (min-width: 1024px) {
-  html:not([data-theme="night"]) .app-workspace .dashboard-kpi-carousel .dashboard-kpi .dashboard-kpi-icon > svg {
-    width: 3rem;
-    height: 3rem;
-  }
-}
-
-/* Nine cards share one row at wide widths. Reserve room for their labels
-   without changing the larger dashboard icons or numerical type. */
-@media (min-width: 1024px) {
-  html:not([data-theme="night"]) .app-workspace [data-release-work-status] .dashboard-kpi > div:first-child {
-    gap: 0.375rem;
-  }
-  html:not([data-theme="night"]) .app-workspace [data-release-work-status] .dashboard-kpi .dashboard-kpi-icon {
-    --release-status-icon-size: clamp(2rem, 2.25vw, 2.65rem);
-    width: var(--release-status-icon-size);
-    height: var(--release-status-icon-size);
-  }
-  html:not([data-theme="night"]) .app-workspace [data-release-work-status] .dashboard-kpi .dashboard-kpi-icon > svg {
-    width: 68%;
-    height: 68%;
+@media (forced-colors: active), print {
+  .app-workspace {
+    --workspace-blueprint-grid: none;
+    --workspace-blueprint-wash: transparent;
   }
 }

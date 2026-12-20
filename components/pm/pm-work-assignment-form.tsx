@@ -7,8 +7,8 @@ export function PmWorkAssignmentForm({ action, users, defaultLeadId, defaultColl
   defaultCollaboratorIds?: string[];
 }) {
   return <form action={action} className="grid gap-4 rounded-2xl border border-[var(--line)] p-4">
-    <label className="grid gap-1 text-sm font-bold">Lead performer
-      <select aria-label="Lead performer" className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" defaultValue={defaultLeadId ?? ""} name="leadUserId" required>
+    <label className="grid gap-1 text-sm font-bold" data-form-field><span data-field-caption>Lead performer</span>
+      <select aria-label="Lead performer" className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" defaultValue={defaultLeadId ?? ""} name="leadUserId" required data-form-control>
         <option disabled value="">Select lead</option>
         {users.map(user => <option key={user.id} value={user.id}>{user.fullName} · {user.role}</option>)}
       </select>

@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import Link from "next/link";
 import {
   Boxes,
@@ -162,7 +163,7 @@ export default async function AssetMasterDataPage({
           <p className="text-sm font-bold uppercase tracking-[.18em] text-emerald-600">
             Assets configuration
           </p>
-          <h1 className="mt-2 text-3xl font-black">Asset Master Data</h1>
+          <h1 className="mt-2 text-3xl font-black"><WorkspaceArtwork name="assets" placement="title" />Asset Master Data</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
             กำหนดหมวดหมู่ รหัส และแม่แบบข้อมูลทางเทคนิคแยกตาม Site
           </p>
@@ -187,7 +188,7 @@ export default async function AssetMasterDataPage({
       ) : null}
       <nav
         aria-label="Asset Master Data tabs"
-        className="mt-6 flex border-b border-[var(--line)]"
+        className="mt-6 flex flex-wrap border-b border-[var(--line)]"
       >
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -388,20 +389,26 @@ function SimpleCreate({
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="tab" value={tab} />
       {withCode ? (
-        <input
-          className={inputClass}
-          name="code"
-          required
-          placeholder="รหัส เช่น BFP"
-        />
+        <label data-form-field>
+          <span data-field-caption>รหัส เช่น BFP</span>
+          <input
+            className={inputClass}
+            name="code"
+            required
+            placeholder="รหัส เช่น BFP" data-form-control
+          />
+        </label>
       ) : null}
-      <input
-        aria-label="ชื่อ (ไทยหรืออังกฤษ)"
-        className={inputClass}
-        name="name"
-        required
-        placeholder="ชื่อ (ไทยหรืออังกฤษ)"
-      />
+      <label data-form-field>
+        <span data-field-caption aria-hidden="true">ชื่อ (ไทยหรืออังกฤษ)</span>
+        <input
+          aria-label="ชื่อ (ไทยหรืออังกฤษ)"
+          className={inputClass}
+          name="name"
+          required
+          placeholder="ชื่อ (ไทยหรืออังกฤษ)" data-form-control
+        />
+      </label>
       <button className={buttonClass}>
         <Plus size={16} />
         เพิ่มรายการ
@@ -424,40 +431,55 @@ function TypeCreate({
       <ScopeFields scope={scope} />
       <input type="hidden" name="kind" value="type" />
       <input type="hidden" name="tab" value="types" />
-      <select required name="assetClassId" className={inputClass}>
-        <option value="">เลือก Asset Class</option>
-        {classes.map((x) => (
-          <option key={x.id} value={x.id}>
-            {preferredName(x.nameTh, x.nameEn)}
-          </option>
-        ))}
-      </select>
-      <input
-        className={inputClass}
-        name="code"
-        required
-        placeholder="รหัส เช่น MOT"
-      />
-      <input
-        aria-label="ชื่อ (ไทยหรืออังกฤษ)"
-        className={inputClass}
-        name="name"
-        required
-        placeholder="ชื่ออุปกรณ์ เช่น Motor"
-      />
-      <select
-        aria-label="Default Asset Level"
-        name="defaultLevel"
-        className={inputClass}
-      >
-        <LevelOptions />
-      </select>
-      <input
-        aria-label="Discipline"
-        className={inputClass}
-        name="discipline"
-        placeholder="Mechanical / Electrical"
-      />
+      <label data-form-field>
+        <span data-field-caption>Asset Class</span>
+        <select required name="assetClassId" className={inputClass} data-form-control>
+          <option value="">เลือก Asset Class</option>
+          {classes.map((x) => (
+            <option key={x.id} value={x.id}>
+              {preferredName(x.nameTh, x.nameEn)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label data-form-field>
+        <span data-field-caption>รหัส เช่น MOT</span>
+        <input
+          className={inputClass}
+          name="code"
+          required
+          placeholder="รหัส เช่น MOT" data-form-control
+        />
+      </label>
+      <label data-form-field>
+        <span data-field-caption aria-hidden="true">ชื่อ (ไทยหรืออังกฤษ)</span>
+        <input
+          aria-label="ชื่อ (ไทยหรืออังกฤษ)"
+          className={inputClass}
+          name="name"
+          required
+          placeholder="ชื่ออุปกรณ์ เช่น Motor" data-form-control
+        />
+      </label>
+      <label data-form-field>
+        <span data-field-caption aria-hidden="true">Default Asset Level</span>
+        <select
+          aria-label="Default Asset Level"
+          name="defaultLevel"
+          className={inputClass} data-form-control
+        >
+          <LevelOptions />
+        </select>
+      </label>
+      <label data-form-field>
+        <span data-field-caption aria-hidden="true">Discipline</span>
+        <input
+          aria-label="Discipline"
+          className={inputClass}
+          name="discipline"
+          placeholder="Mechanical / Electrical" data-form-control
+        />
+      </label>
       <button className={buttonClass}>
         <Plus size={16} />
         เพิ่ม Asset Type
@@ -475,35 +497,50 @@ function FieldCreate({
   return (
     <form action={createTechnicalField} className="grid gap-2 md:grid-cols-4">
       <ScopeFields scope={scope} />
-      <select className={inputClass} name="assetTypeId" required>
-        <option value="">เลือก Asset Type</option>
-        {types.map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.code} — {preferredName(x.nameTh, x.nameEn)}
-          </option>
-        ))}
-      </select>
-      <input
-        aria-label="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
-        className={inputClass}
-        name="label"
-        required
-        placeholder="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
-      />
+      <label data-form-field>
+        <span data-field-caption>Asset Type</span>
+        <select className={inputClass} name="assetTypeId" required data-form-control>
+          <option value="">เลือก Asset Type</option>
+          {types.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.code} — {preferredName(x.nameTh, x.nameEn)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label data-form-field>
+        <span data-field-caption aria-hidden="true">ชื่อฟิลด์ (ไทยหรืออังกฤษ)</span>
+        <input
+          aria-label="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
+          className={inputClass}
+          name="label"
+          required
+          placeholder="ชื่อฟิลด์ (ไทยหรืออังกฤษ)" data-form-control
+        />
+      </label>
       <TechnicalFieldConfig />
-      <input className={inputClass} name="unit" placeholder="หน่วย เช่น kW" />
-      <input
-        className={inputClass}
-        name="helpText"
-        placeholder="คำแนะนำ เช่น กรอกค่าตาม Nameplate"
-      />
-      <textarea
-        aria-label="ดัชนีชี้วัด"
-        className={inputClass}
-        name="indicatorText"
-        placeholder="ดัชนีชี้วัด เช่น ค่ามาตรฐานหรือเกณฑ์ที่ต้องตรวจสอบ"
-        rows={2}
-      />
+      <label data-form-field>
+        <span data-field-caption>หน่วย เช่น kW</span>
+        <input className={inputClass} name="unit" placeholder="หน่วย เช่น kW" data-form-control />
+      </label>
+      <label data-form-field>
+        <span data-field-caption>คำแนะนำ เช่น กรอกค่าตาม Nameplate</span>
+        <input
+          className={inputClass}
+          name="helpText"
+          placeholder="คำแนะนำ เช่น กรอกค่าตาม Nameplate" data-form-control
+        />
+      </label>
+      <label data-form-field>
+        <span data-field-caption aria-hidden="true">ดัชนีชี้วัด</span>
+        <textarea
+          aria-label="ดัชนีชี้วัด"
+          className={inputClass}
+          name="indicatorText"
+          placeholder="ดัชนีชี้วัด เช่น ค่ามาตรฐานหรือเกณฑ์ที่ต้องตรวจสอบ"
+          rows={2} data-form-control
+        />
+      </label>
       <Check name="required" label="บังคับกรอก" />
       <button className={buttonClass}>
         <Plus size={16} />
@@ -548,20 +585,26 @@ function EditableMaster({
         <ScopeFields scope={scope} />
         <Hidden kind={kind} tab={tab} id={id} />
         {code !== undefined ? (
-          <input
-            className={inputClass}
-            name="code"
-            defaultValue={code}
-            required
-          />
+          <label data-form-field>
+            <span data-field-caption>รหัส</span>
+            <input
+              className={inputClass}
+              name="code"
+              defaultValue={code}
+              required data-form-control placeholder=" "
+            />
+          </label>
         ) : null}
-        <input
-          aria-label="ชื่อ (ไทยหรืออังกฤษ)"
-          className={inputClass}
-          name="name"
-          defaultValue={preferredName(nameTh, nameEn)}
-          required
-        />
+        <label data-form-field>
+          <span data-field-caption aria-hidden="true">ชื่อ (ไทยหรืออังกฤษ)</span>
+          <input
+            aria-label="ชื่อ (ไทยหรืออังกฤษ)"
+            className={inputClass}
+            name="name"
+            defaultValue={preferredName(nameTh, nameEn)}
+            required data-form-control placeholder=" "
+          />
+        </label>
         <Check name="active" label="เปิดใช้งาน" defaultChecked={active} />
         <button className={saveButton}>
           <Pencil size={16} />
@@ -606,47 +649,62 @@ function EditableType({
       >
         <ScopeFields scope={scope} />
         <Hidden kind="type" tab="types" id={item.id} />
-        <select
-          name="assetClassId"
-          className={inputClass}
-          defaultValue={item.assetClassId}
-        >
-          {classes.map((x) => (
-            <option key={x.id} value={x.id}>
-              {preferredName(x.nameTh, x.nameEn)}
-            </option>
-          ))}
-        </select>
-        <input
-          className={inputClass}
-          name="code"
-          defaultValue={item.code}
-          required
-        />
-        <input
-          aria-label="ชื่อ (ไทยหรืออังกฤษ)"
-          className={inputClass}
-          name="name"
-          defaultValue={preferredName(item.nameTh, item.nameEn)}
-          required
-        />
-        <select
-          aria-label="Default Asset Level"
-          name="defaultLevel"
-          className={inputClass}
-          defaultValue={
-            item.defaultLevel ||
-            defaultAssetLevelForType(item.nameEn || item.nameTh)
-          }
-        >
-          <LevelOptions />
-        </select>
-        <input
-          aria-label="Discipline"
-          className={inputClass}
-          name="discipline"
-          defaultValue={item.discipline || ""}
-        />
+        <label data-form-field>
+          <span data-field-caption>Asset Class</span>
+          <select
+            name="assetClassId"
+            className={inputClass}
+            defaultValue={item.assetClassId} data-form-control
+          >
+            {classes.map((x) => (
+              <option key={x.id} value={x.id}>
+                {preferredName(x.nameTh, x.nameEn)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label data-form-field>
+          <span data-field-caption>รหัส</span>
+          <input
+            className={inputClass}
+            name="code"
+            defaultValue={item.code}
+            required data-form-control placeholder=" "
+          />
+        </label>
+        <label data-form-field>
+          <span data-field-caption aria-hidden="true">ชื่อ (ไทยหรืออังกฤษ)</span>
+          <input
+            aria-label="ชื่อ (ไทยหรืออังกฤษ)"
+            className={inputClass}
+            name="name"
+            defaultValue={preferredName(item.nameTh, item.nameEn)}
+            required data-form-control placeholder=" "
+          />
+        </label>
+        <label data-form-field>
+          <span data-field-caption aria-hidden="true">Default Asset Level</span>
+          <select
+            aria-label="Default Asset Level"
+            name="defaultLevel"
+            className={inputClass}
+            defaultValue={
+              item.defaultLevel ||
+              defaultAssetLevelForType(item.nameEn || item.nameTh)
+            } data-form-control
+          >
+            <LevelOptions />
+          </select>
+        </label>
+        <label data-form-field>
+          <span data-field-caption aria-hidden="true">Discipline</span>
+          <input
+            aria-label="Discipline"
+            className={inputClass}
+            name="discipline"
+            defaultValue={item.discipline || ""} data-form-control placeholder=" "
+          />
+        </label>
         <Check name="active" label="เปิดใช้งาน" defaultChecked={item.active} />
         <button className={saveButton}>
           <Pencil size={16} />
@@ -733,31 +791,43 @@ function TechnicalFieldCreateDrawer({
         >
           <ScopeFields scope={scope} />
           <input type="hidden" name="assetTypeId" value={assetType.id} />
-          <input
-            aria-label="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
-            className={inputClass}
-            name="label"
-            required
-            placeholder="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
-          />
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">ชื่อฟิลด์ (ไทยหรืออังกฤษ)</span>
+            <input
+              aria-label="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
+              className={inputClass}
+              name="label"
+              required
+              placeholder="ชื่อฟิลด์ (ไทยหรืออังกฤษ)" data-form-control
+            />
+          </label>
           <TechnicalFieldConfig />
-          <input
-            className={inputClass}
-            name="unit"
-            placeholder="หน่วย เช่น kW"
-          />
-          <input
-            className={inputClass}
-            name="helpText"
-            placeholder="คำแนะนำ เช่น กรอกค่าตาม Nameplate"
-          />
-          <textarea
-            aria-label="ดัชนีชี้วัด"
-            className={inputClass}
-            name="indicatorText"
-            placeholder="ดัชนีชี้วัด เช่น ค่ามาตรฐานหรือเกณฑ์ที่ต้องตรวจสอบ"
-            rows={3}
-          />
+          <label data-form-field>
+            <span data-field-caption>หน่วย เช่น kW</span>
+            <input
+              className={inputClass}
+              name="unit"
+              placeholder="หน่วย เช่น kW" data-form-control
+            />
+          </label>
+          <label data-form-field>
+            <span data-field-caption>คำแนะนำ เช่น กรอกค่าตาม Nameplate</span>
+            <input
+              className={inputClass}
+              name="helpText"
+              placeholder="คำแนะนำ เช่น กรอกค่าตาม Nameplate" data-form-control
+            />
+          </label>
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">ดัชนีชี้วัด</span>
+            <textarea
+              aria-label="ดัชนีชี้วัด"
+              className={inputClass}
+              name="indicatorText"
+              placeholder="ดัชนีชี้วัด เช่น ค่ามาตรฐานหรือเกณฑ์ที่ต้องตรวจสอบ"
+              rows={3} data-form-control
+            />
+          </label>
           <Check name="required" label="บังคับกรอก" />
           <button className={buttonClass}>
             <Plus size={16} />
@@ -845,37 +915,49 @@ function TechnicalFieldEditDrawer({
         >
           <ScopeFields scope={scope} />
           <input type="hidden" name="id" value={field.id} />
-          <input
-            aria-label="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
-            className={inputClass}
-            name="label"
-            defaultValue={title}
-            required
-          />
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">ชื่อฟิลด์ (ไทยหรืออังกฤษ)</span>
+            <input
+              aria-label="ชื่อฟิลด์ (ไทยหรืออังกฤษ)"
+              className={inputClass}
+              name="label"
+              defaultValue={title}
+              required data-form-control placeholder=" "
+            />
+          </label>
           <TechnicalFieldConfig
             initialDataType={field.dataType}
             initialOptions={parseTechnicalOptionsForEditor(field.optionsJson)}
           />
-          <input
-            className={inputClass}
-            name="unit"
-            defaultValue={field.unit || ""}
-            placeholder="หน่วย"
-          />
-          <input
-            className={inputClass}
-            name="helpText"
-            defaultValue={field.helpText || ""}
-            placeholder="คำแนะนำสำหรับผู้กรอกข้อมูล"
-          />
-          <textarea
-            aria-label="ดัชนีชี้วัด"
-            className={inputClass}
-            name="indicatorText"
-            defaultValue={field.indicatorText || ""}
-            placeholder="ดัชนีชี้วัด เช่น ค่ามาตรฐานหรือเกณฑ์ที่ต้องตรวจสอบ"
-            rows={3}
-          />
+          <label data-form-field>
+            <span data-field-caption>หน่วย</span>
+            <input
+              className={inputClass}
+              name="unit"
+              defaultValue={field.unit || ""}
+              placeholder="หน่วย" data-form-control
+            />
+          </label>
+          <label data-form-field>
+            <span data-field-caption>คำแนะนำสำหรับผู้กรอกข้อมูล</span>
+            <input
+              className={inputClass}
+              name="helpText"
+              defaultValue={field.helpText || ""}
+              placeholder="คำแนะนำสำหรับผู้กรอกข้อมูล" data-form-control
+            />
+          </label>
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">ดัชนีชี้วัด</span>
+            <textarea
+              aria-label="ดัชนีชี้วัด"
+              className={inputClass}
+              name="indicatorText"
+              defaultValue={field.indicatorText || ""}
+              placeholder="ดัชนีชี้วัด เช่น ค่ามาตรฐานหรือเกณฑ์ที่ต้องตรวจสอบ"
+              rows={3} data-form-control
+            />
+          </label>
           <Check
             name="required"
             label="บังคับกรอก"

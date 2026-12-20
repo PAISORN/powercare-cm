@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("night dashboard glass surfaces", () => {
-  it("scopes glassmorphism to the CM and Store dashboard roots", () => {
+  it("uses the modern workspace for CM and Store without a legacy glass wrapper", () => {
     const cmDashboard = readFileSync("app/dashboardcm/page.tsx", "utf8");
     const storeDashboard = readFileSync("app/dashboardstore/page.tsx", "utf8");
 
-    expect(cmDashboard).toContain('className="dashboard-glass-scope contents"');
-    expect(storeDashboard).toContain('className="dashboard-glass-scope w-full');
+    expect(cmDashboard).toContain('className="powercare-dashboard"');
+    expect(storeDashboard).toContain('className="powercare-dashboard"');
   });
 
   it("keeps the frosted blur behind the night theme selector", () => {

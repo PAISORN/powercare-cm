@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { CalendarClock, MessageCircleMore, RefreshCw, Save, Send, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -243,7 +244,7 @@ export default async function AdminLineSettingsPage({
         <p className="flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
           <MessageCircleMore aria-hidden="true" size={18} /> Admin Communication
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold">LINE Settings</h1>
+        <h1 className="mt-2 text-3xl font-extrabold"><WorkspaceArtwork name="settings" placement="title" />LINE Settings</h1>
         <p className="mt-2 max-w-3xl text-[var(--muted)]">
           กำหนดกลุ่มปลายทาง Category และเหตุการณ์ที่ต้องการแจ้งเตือนผ่าน LINE Messaging API
         </p>
@@ -438,9 +439,9 @@ function DailyReportSettingsForm({
           <label className="flex min-h-11 items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3 text-sm font-semibold">
             <input defaultChecked={setting.enabled} name="dailyReportEnabled" type="checkbox" /> เปิดรายงานประจำวัน
           </label>
-          <label className="grid gap-1 text-sm font-semibold lg:col-span-2">
-            กลุ่ม LINE ที่ต้องการส่งรายงาน
-            <select className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={setting.destinationId} name="dailyReportDestinationId">
+          <label className="grid gap-1 text-sm font-semibold lg:col-span-2" data-form-field>
+            <span data-field-caption>กลุ่ม LINE ที่ต้องการส่งรายงาน</span>
+            <select className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={setting.destinationId} name="dailyReportDestinationId" data-form-control>
               <option value="">ยังไม่เลือกกลุ่ม</option>
               {destinations.map((destination) => (
                 <option key={destination.id} value={destination.id}>
@@ -449,14 +450,14 @@ function DailyReportSettingsForm({
               ))}
             </select>
           </label>
-          <label className="grid gap-1 text-sm font-semibold">
-            เวลาส่ง
-            <input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue="08:00" name="dailyReportSendTime" readOnly type="time" />
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>เวลาส่ง</span>
+            <input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue="08:00" name="dailyReportSendTime" readOnly type="time" data-form-control />
             <span className="text-xs text-[var(--muted)]">Daily coordinator runs once at 08:00 Asia/Bangkok.</span>
           </label>
-          <label className="grid gap-1 text-sm font-semibold lg:col-span-2">
-            วันที่ใช้ทำรายงาน
-            <select className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={setting.dateMode} name="dailyReportDateMode">
+          <label className="grid gap-1 text-sm font-semibold lg:col-span-2" data-form-field>
+            <span data-field-caption>วันที่ใช้ทำรายงาน</span>
+            <select className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={setting.dateMode} name="dailyReportDateMode" data-form-control>
               <option value="YESTERDAY">เมื่อวาน</option>
               <option value="TODAY">วันนี้</option>
             </select>
@@ -555,9 +556,13 @@ function DestinationForm({
       {destination ? <input name="id" type="hidden" value={destination.id} /> : null}
       {prefill ? <input name="discoveryId" type="hidden" value={prefill.discoveryId} /> : null}
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1 text-sm font-semibold">ชื่อกลุ่ม<input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={destination?.displayName ?? prefill?.displayName} maxLength={100} name="displayName" required /></label>
-        <label className="grid gap-1 text-sm font-semibold">{destination ? "Target ID ใหม่ (เว้นว่างเพื่อใช้ค่าเดิม)" : "LINE Target ID"}<input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={prefill?.targetId} name="targetId" required={!destination} /></label>
-        <label className="grid gap-1 text-sm font-semibold">Category<select className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={destination?.categoryId ?? ""} name="categoryId"><option value="">ทุก Category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+        <label className="grid gap-1 text-sm font-semibold" data-form-field><span data-field-caption>ชื่อกลุ่ม</span><input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={destination?.displayName ?? prefill?.displayName} maxLength={100} name="displayName" required data-form-control placeholder=" " /></label>
+        <label className="grid gap-1 text-sm font-semibold" data-form-field>
+          <span data-field-caption>{destination ? "Target ID ใหม่" : "LINE Target ID"}</span>
+          <input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={prefill?.targetId} name="targetId" required={!destination} data-form-control placeholder=" " />
+          {destination ? <span className="text-xs text-[var(--muted)]">เว้นว่างเพื่อใช้ค่าเดิม</span> : null}
+        </label>
+        <label className="grid gap-1 text-sm font-semibold" data-form-field><span data-field-caption>Category</span><select className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={destination?.categoryId ?? ""} name="categoryId" data-form-control><option value="">ทุก Category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
         <label className="flex min-h-11 items-center gap-2 self-end rounded-md border border-[var(--line)] bg-[var(--soft)] px-3 font-semibold"><input defaultChecked={destination?.active ?? prefill?.active ?? true} name="active" type="checkbox" /> เปิดใช้งานกลุ่มนี้</label>
       </div>
       <fieldset>

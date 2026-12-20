@@ -1,4 +1,4 @@
-import { UserRoundPlus } from "lucide-react";
+import { WorkspaceArtwork } from "./workspace-artwork";
 
 type TechnicianOption = {
   id: string;
@@ -21,14 +21,14 @@ export function WorkAssignmentForm({ action, technicians }: WorkAssignmentFormPr
 
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-      <label className="grid gap-1 text-sm font-semibold">
-        Technician
+      <label className="grid gap-1 text-sm font-semibold" data-form-field>
+        <span data-field-caption>Technician</span>
         <select
           aria-label="Technician"
           className="min-h-11 w-full rounded-md border border-[var(--line)] bg-[var(--surface)] px-3"
           defaultValue=""
           name="technicianId"
-          required
+          required data-form-control
         >
           <option disabled value="">
             Select technician
@@ -44,7 +44,7 @@ export function WorkAssignmentForm({ action, technicians }: WorkAssignmentFormPr
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--primary)] px-5 font-bold text-white transition hover:bg-[var(--primary-strong)]"
         type="submit"
       >
-        <UserRoundPlus aria-hidden="true" size={18} />
+        <WorkspaceArtwork name="team" placement="icon" />
         Assign work
       </button>
     </form>

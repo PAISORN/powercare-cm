@@ -14,6 +14,8 @@ import { revalidatePath } from "next/cache";
 import { AdminScopeHiddenFields } from "../../../components/admin-site-scope-selector";
 import { ConfirmSubmitButton } from "../../../components/confirm-submit-button";
 import { PmRouteShell } from "../../../components/pm/pm-route-shell";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
+import "../pm-workspaces.css";
 import { PmAnnualRangeCancel } from "../../../components/pm/pm-annual-range-cancel";
 import { PmAnnualWeekBoard } from "../../../components/pm/pm-annual-week-board";
 import { PmMonthlyPatternBuilder } from "../../../components/pm/pm-monthly-pattern-builder";
@@ -807,6 +809,7 @@ export default async function PmSetupPage({
         storageKey={positionKey}
       />
       <PmRouteShell
+        artwork="settings"
         compact
         canManageGroups={false}
         currentPage="setup"
@@ -851,38 +854,41 @@ export default async function PmSetupPage({
           initialTask={initialTask}
         >
         <section
-          className="min-w-0 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5"
+          className="dashboard-workspace-panel min-w-0"
           data-pm-setup-unified-card
         >
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto]">
             <div>
-              <h2 className="text-lg font-extrabold">
+              <h2 className="pm-ui-title">
                 {plan?.name ?? "ยังไม่มี Annual PM Plan"}
               </h2>
               {plan ? (
-                <p className="mt-2 text-sm text-[var(--muted)]">
-                  {plan.pmBy === PmAnnualBy.SYSTEM ? "System" : "Zone / Area"} ·{" "}
-                  {plan.scheduleMode === PmAnnualScheduleMode.MANUAL
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <span className="pm-ui-badge" data-tone={plan.status === PmAnnualPlanStatus.ACTIVE ? "green" : "amber"}>{plan.status}</span>
+                  <span className="pm-ui-badge" data-tone="blue">{plan.scheduleMode === PmAnnualScheduleMode.MANUAL
                     ? "Manual"
                     : plan.scheduleMode === PmAnnualScheduleMode.MONTHLY_PATTERN
                       ? "Monthly Pattern"
-                      : "Weekly Pattern"}{" "}
-                  · {plan.status} · ปี {year}
-                </p>
+                      : "Weekly Pattern"}</span>
+                  <span className="pm-ui-badge">{plan.pmBy === PmAnnualBy.SYSTEM ? "System" : "Zone / Area"}</span>
+                </div>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link
-                className="min-h-11 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold"
+                className="dashboard-workspace-control"
+                scroll={false}
                 href={setupUrl(scope, { year: year - 1 })}
               >
-                ปี {year - 1}
+                <ChevronLeft aria-hidden="true" size={16} /> ปี {year - 1}
               </Link>
+              <strong className="px-2 text-lg">{year}</strong>
               <Link
-                className="min-h-11 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-bold"
+                className="dashboard-workspace-control"
+                scroll={false}
                 href={setupUrl(scope, { year: year + 1 })}
               >
-                ปี {year + 1}
+                ปี {year + 1} <ChevronRight aria-hidden="true" size={16} />
               </Link>
             </div>
           </div>
@@ -905,25 +911,25 @@ export default async function PmSetupPage({
                   view={view}
                   month={month}
                 />
-                <label className="grid gap-1 text-sm font-bold">
-                  Release Window (days)
+                <label className="grid gap-1 text-sm font-bold" data-form-field>
+                  <span data-field-caption>Release Window (days)</span>
                   <input
                     className="min-h-11 rounded-xl border px-3"
                     defaultValue={siteSettings.releaseWindowDays}
                     min="1"
                     max="365"
                     name="releaseWindowDays"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
-                <label className="grid gap-1 text-sm font-bold">
-                  Workload warning
+                <label className="grid gap-1 text-sm font-bold" data-form-field>
+                  <span data-field-caption>Workload warning</span>
                   <input
                     className="min-h-11 rounded-xl border px-3"
                     defaultValue={siteSettings.workloadWarningThreshold}
                     min="1"
                     name="workloadWarningThreshold"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
                 <button
@@ -945,35 +951,47 @@ export default async function PmSetupPage({
                   view={view}
                   month={month}
                 />
-                <input
-                  className="min-h-11 rounded-xl border px-3"
-                  name="calendarDateKey"
-                  required
-                  type="date"
-                />
-                <select
-                  className="min-h-11 rounded-xl border px-3"
-                  name="calendarType"
-                >
-                  <option value={PmSiteCalendarType.PUBLIC_HOLIDAY}>
-                    Public Holiday
-                  </option>
-                  <option value={PmSiteCalendarType.SITE_HOLIDAY}>
-                    Site Holiday
-                  </option>
-                  <option value={PmSiteCalendarType.SHUTDOWN}>Shutdown</option>
-                </select>
-                <input
-                  className="min-h-11 rounded-xl border px-3"
-                  name="calendarTitle"
-                  placeholder="ชื่อวันหยุด / Shutdown"
-                  required
-                />
-                <input
-                  className="min-h-11 rounded-xl border px-3"
-                  name="calendarNote"
-                  placeholder="หมายเหตุ"
-                />
+                <label data-form-field>
+                  <span data-field-caption>วันที่</span>
+                  <input
+                    className="min-h-11 rounded-xl border px-3"
+                    name="calendarDateKey"
+                    required
+                    type="date" data-form-control
+                  />
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>ประเภทวัน</span>
+                  <select
+                    className="min-h-11 rounded-xl border px-3"
+                    name="calendarType" data-form-control
+                  >
+                    <option value={PmSiteCalendarType.PUBLIC_HOLIDAY}>
+                      Public Holiday
+                    </option>
+                    <option value={PmSiteCalendarType.SITE_HOLIDAY}>
+                      Site Holiday
+                    </option>
+                    <option value={PmSiteCalendarType.SHUTDOWN}>Shutdown</option>
+                  </select>
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>ชื่อวันหยุด / Shutdown</span>
+                  <input
+                    className="min-h-11 rounded-xl border px-3"
+                    name="calendarTitle"
+                    placeholder="ชื่อวันหยุด / Shutdown"
+                    required data-form-control
+                  />
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>หมายเหตุ</span>
+                  <input
+                    className="min-h-11 rounded-xl border px-3"
+                    name="calendarNote"
+                    placeholder="หมายเหตุ" data-form-control
+                  />
+                </label>
                 <button
                   className="min-h-11 rounded-xl bg-emerald-600 font-bold text-white sm:col-span-2"
                   disabled={!canManage}
@@ -1036,21 +1054,27 @@ export default async function PmSetupPage({
                   month={month}
                 />
                 <input name="targetYear" type="hidden" value={year} />
-                <select
-                  className="min-h-11 rounded-xl border px-3"
-                  name="sourcePlanId"
-                >
-                  {previousPlans.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} · {item.status}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className="min-h-11 rounded-xl border px-3"
-                  name="copyName"
-                  placeholder={`Annual PM Plan ${year}`}
-                />
+                <label data-form-field>
+                  <span data-field-caption>แผนต้นทาง</span>
+                  <select
+                    className="min-h-11 rounded-xl border px-3"
+                    name="sourcePlanId" data-form-control
+                  >
+                    {previousPlans.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} · {item.status}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>{`Annual PM Plan ${year}`}</span>
+                  <input
+                    className="min-h-11 rounded-xl border px-3"
+                    name="copyName"
+                    placeholder={`Annual PM Plan ${year}`} data-form-control
+                  />
+                </label>
                 <ConfirmSubmitButton
                   className="min-h-11 rounded-xl border border-emerald-600 px-4 font-bold text-emerald-700"
                   message="คัดลอก baseline จากปีก่อน โดยไม่คัดลอก Override, การยกเลิก และ PM Work?"
@@ -1074,26 +1098,35 @@ export default async function PmSetupPage({
               >
                 <AdminScopeHiddenFields scope={scope} />
                 <input name="planYear" type="hidden" value={year} />
-                <input
-                  className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3 lg:col-span-2"
-                  name="name"
-                  placeholder={`Annual PM Plan ${year}`}
-                />
-                <select
-                  className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
-                  name="pmBy"
-                >
-                  <option value="SYSTEM">System</option>
-                  <option value="ZONE">Zone / Area</option>
-                </select>
-                <select
-                  className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
-                  name="scheduleMode"
-                >
-                  <option value="MANUAL">Manual</option>
-                  <option value="WEEKLY_PATTERN">Weekly Pattern</option>
-                  <option value="MONTHLY_PATTERN">Monthly Pattern</option>
-                </select>
+                <label data-form-field className="lg:col-span-2">
+                  <span data-field-caption>{`Annual PM Plan ${year}`}</span>
+                  <input
+                    className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3 lg:col-span-2"
+                    name="name"
+                    placeholder={`Annual PM Plan ${year}`} data-form-control
+                  />
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>ผู้รับผิดชอบ PM</span>
+                  <select
+                    className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
+                    name="pmBy" data-form-control
+                  >
+                    <option value="SYSTEM">System</option>
+                    <option value="ZONE">Zone / Area</option>
+                  </select>
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>รูปแบบกำหนดรอบ</span>
+                  <select
+                    className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
+                    name="scheduleMode" data-form-control
+                  >
+                    <option value="MANUAL">Manual</option>
+                    <option value="WEEKLY_PATTERN">Weekly Pattern</option>
+                    <option value="MONTHLY_PATTERN">Monthly Pattern</option>
+                  </select>
+                </label>
                 <button className="min-h-12 rounded-xl bg-emerald-600 px-4 font-bold text-white">
                   สร้าง Draft
                 </button>
@@ -1144,13 +1177,13 @@ export default async function PmSetupPage({
                       view={view}
                       month={month}
                     />
-                    <label className="grid gap-1 text-sm font-bold">
-                      ชื่อแผน
+                    <label className="grid gap-1 text-sm font-bold" data-form-field>
+                      <span data-field-caption>ชื่อแผน</span>
                       <input
                         className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
                         defaultValue={plan.name}
                         name="name"
-                        required
+                        required data-form-control placeholder=" "
                       />
                     </label>
                     <button className="min-h-11 rounded-xl border border-emerald-600 font-bold text-emerald-700">
@@ -1170,23 +1203,23 @@ export default async function PmSetupPage({
                         view={view}
                         month={month}
                       />
-                      <label className="grid gap-1 text-sm font-bold">
-                        PM By
+                      <label className="grid gap-1 text-sm font-bold" data-form-field>
+                        <span data-field-caption>PM By</span>
                         <select
                           className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
                           defaultValue={plan.pmBy}
-                          name="pmBy"
+                          name="pmBy" data-form-control
                         >
                           <option value="SYSTEM">System</option>
                           <option value="ZONE">Zone / Area</option>
                         </select>
                       </label>
-                      <label className="grid gap-1 text-sm font-bold">
-                        Schedule Mode
+                      <label className="grid gap-1 text-sm font-bold" data-form-field>
+                        <span data-field-caption>Schedule Mode</span>
                         <select
                           className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
                           defaultValue={plan.scheduleMode}
-                          name="scheduleMode"
+                          name="scheduleMode" data-form-control
                         >
                           <option value="MANUAL">Manual</option>
                           <option value="WEEKLY_PATTERN">Weekly Pattern</option>
@@ -1314,26 +1347,39 @@ export default async function PmSetupPage({
             (plan.status === PmAnnualPlanStatus.DRAFT ||
               plan.status === PmAnnualPlanStatus.ACTIVE) ? (
               <PmSetupPanel task="pattern"><div
-                className="min-w-0 rounded-xl border border-[var(--line)] bg-white p-4 text-slate-900 sm:p-5"
+                className="dashboard-workspace-panel min-w-0"
                 data-pm-monthly-pattern
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Settings2 className="text-slate-950" size={19} />
-                    <h2 className="text-lg font-extrabold text-slate-950">
-                      Pattern ต้นแบบ
-                    </h2>
+                  <div>
+                    <h2 className="pm-ui-title"><WorkspaceArtwork name="checklist" placement="icon" />Pattern ต้นแบบ</h2>
+                    <p className="mt-1 text-sm text-[var(--muted)]">กำหนดงานประจำแต่ละสัปดาห์ของเดือน</p>
                   </div>
-                  <PmSetupTaskLink task="calendar">แก้เฉพาะเดือน</PmSetupTaskLink>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-extrabold ${monthlyInSync ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}
-                  >
-                    {monthlyInSync ? "In Sync" : "Regeneration Required"}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PmSetupTaskLink task="calendar">แก้เฉพาะเดือน</PmSetupTaskLink>
+                    <button className="dashboard-workspace-control dashboard-workspace-control-primary" form="pm-monthly-pattern-save" type="submit">บันทึกต้นแบบ</button>
+                  </div>
                 </div>
-                <p className="mt-1 text-sm text-slate-600">ใช้ซ้ำทุกเดือน · แก้รายการได้ในแต่ละ Week</p>
+                <div className="pm-pattern-preview-bar">
+                  <span className="pm-ui-badge" data-tone={monthlyInSync ? "green" : "amber"}>{monthlyInSync ? "In Sync" : "Regeneration Required"}</span>
+                  <PreserveListPositionForm
+                    action={previewMonthlyPattern}
+                    className="flex flex-wrap items-end gap-2"
+                    storageKey={positionKey}
+                    targetId="pm-setup-workspace"
+                  >
+                    <Hidden scope={scope} plan={plan} view={view} month={month} />
+                    <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                      <span data-field-caption>Effective Start Date</span>
+                      <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
+                        defaultValue={monthlyEffectiveDate} min={getBangkokDateString()} name="effectiveDateKey" required type="date" data-form-control />
+                    </label>
+                    <button className="dashboard-workspace-control" type="submit">Preview Annual Plan</button>
+                  </PreserveListPositionForm>
+                </div>
                 <PreserveListPositionForm
                   action={saveMonthlyPattern}
+                  id="pm-monthly-pattern-save"
                   className="mt-4 grid gap-3"
                   storageKey={positionKey}
                   targetId="pm-setup-workspace"
@@ -1353,48 +1399,20 @@ export default async function PmSetupPage({
                     weeks={plan.monthlyWeeks}
                   />
                   {plan.status === PmAnnualPlanStatus.ACTIVE ? (
-                    <input
-                      className="min-h-11 rounded-xl border px-3"
-                      name="reason"
-                      placeholder="เหตุผลที่แก้ Active Pattern"
-                      required
-                    />
-                  ) : null}
-                  <button className="min-h-11 rounded-lg bg-emerald-600 px-5 text-sm font-bold text-white sm:justify-self-end">
-                    Save Monthly Pattern
-                  </button>
-                  <p className="text-sm text-slate-600">บันทึกต้นแบบ แล้ว Preview ก่อนสร้างลงปฏิทิน · หากแก้เฉพาะเดือน ให้เลือก “ปฏิทินและรายเดือน”</p>
-                </PreserveListPositionForm>
-                <div className="mt-4 grid gap-3 border-t border-slate-200 pt-4 lg:grid-cols-[1fr_auto]">
-                  <PreserveListPositionForm
-                    action={previewMonthlyPattern}
-                    className="grid gap-3 sm:grid-cols-[1fr_auto]"
-                    storageKey={positionKey}
-                    targetId="pm-setup-workspace"
-                  >
-                    <Hidden
-                      scope={scope}
-                      plan={plan}
-                      view={view}
-                      month={month}
-                    />
-                    <label className="grid gap-1 text-sm font-bold">
-                      Effective Start Date
+                    <label data-form-field>
+                      <span data-field-caption>เหตุผลที่แก้ Active Pattern</span>
                       <input
-                        className="min-h-11 rounded-xl border bg-white px-3 text-slate-900"
-                        defaultValue={monthlyEffectiveDate}
-                        min={getBangkokDateString()}
-                        name="effectiveDateKey"
-                        required
-                        type="date"
+                        className="min-h-11 rounded-xl border px-3"
+                        name="reason"
+                        placeholder="เหตุผลที่แก้ Active Pattern"
+                        required data-form-control
                       />
                     </label>
-                    <button className="min-h-11 self-end rounded-xl border border-emerald-600 px-4 font-bold text-emerald-700">
-                      Preview Annual Plan
-                    </button>
-                  </PreserveListPositionForm>
+                  ) : null}
+                  <p className="text-sm text-slate-600">บันทึกต้นแบบ แล้ว Preview ก่อนสร้างลงปฏิทิน · หากแก้เฉพาะเดือน ให้เลือก “ปฏิทินและรายเดือน”</p>
+                </PreserveListPositionForm>
                   {monthlyPreview?.length === 4 ? (
-                    <div className="rounded-xl bg-emerald-50 p-4 text-sm">
+                    <div className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm">
                       <p className="font-extrabold">Diff Preview</p>
                       <p>
                         เพิ่ม {monthlyPreview[0]} · นำออก {monthlyPreview[1]} ·
@@ -1418,12 +1436,15 @@ export default async function PmSetupPage({
                           value={monthlyEffectiveDate}
                         />
                         {plan.status === PmAnnualPlanStatus.ACTIVE ? (
-                          <input
-                            className="min-h-10 rounded-lg border px-3"
-                            name="reason"
-                            placeholder="เหตุผลที่ Regenerate Active Plan"
-                            required
-                          />
+                          <label data-form-field>
+                            <span data-field-caption>เหตุผลที่ Regenerate Active Plan</span>
+                            <input
+                              className="min-h-10 rounded-lg border px-3"
+                              name="reason"
+                              placeholder="เหตุผลที่ Regenerate Active Plan"
+                              required data-form-control
+                            />
+                          </label>
                         ) : null}
                         <ConfirmSubmitButton
                           className="min-h-11 rounded-xl bg-emerald-600 px-4 font-bold text-white"
@@ -1434,7 +1455,6 @@ export default async function PmSetupPage({
                       </PreserveListPositionForm>
                     </div>
                   ) : null}
-                </div>
               </div></PmSetupPanel>
             ) : null}
             <PmSetupPanel task="calendar">
@@ -1514,34 +1534,43 @@ export default async function PmSetupPage({
                 <input name="planId" type="hidden" value={plan.id} />
                 <input name="view" type="hidden" value={view} />
                 <input name="month" type="hidden" value={month} />
-                <input
-                  className="min-h-11 rounded-xl border px-3"
-                  defaultValue={query.q}
-                  name="q"
-                  placeholder="ค้นหา System / Zone"
-                />
-                <select
-                  className="min-h-11 rounded-xl border px-3"
-                  defaultValue={query.target ?? ""}
-                  name="target"
-                >
-                  <option value="">ทุกเป้าหมาย</option>
-                  {targets.map((target) => (
-                    <option key={target.id} value={target.id}>
-                      {targetLabel(target)}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className="min-h-11 rounded-xl border px-3"
-                  defaultValue={query.status ?? ""}
-                  name="status"
-                >
-                  <option value="">ทุกสถานะ</option>
-                  <option value="SCHEDULED">Scheduled</option>
-                  <option value="RELEASED">Released</option>
-                  <option value="CANCELED">No-PM</option>
-                </select>
+                <label data-form-field>
+                  <span data-field-caption>ค้นหา System / Zone</span>
+                  <input
+                    className="min-h-11 rounded-xl border px-3"
+                    defaultValue={query.q}
+                    name="q"
+                    placeholder="ค้นหา System / Zone" data-form-control
+                  />
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>เป้าหมาย</span>
+                  <select
+                    className="min-h-11 rounded-xl border px-3"
+                    defaultValue={query.target ?? ""}
+                    name="target" data-form-control
+                  >
+                    <option value="">ทุกเป้าหมาย</option>
+                    {targets.map((target) => (
+                      <option key={target.id} value={target.id}>
+                        {targetLabel(target)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label data-form-field>
+                  <span data-field-caption>สถานะ</span>
+                  <select
+                    className="min-h-11 rounded-xl border px-3"
+                    defaultValue={query.status ?? ""}
+                    name="status" data-form-control
+                  >
+                    <option value="">ทุกสถานะ</option>
+                    <option value="SCHEDULED">Scheduled</option>
+                    <option value="RELEASED">Released</option>
+                    <option value="CANCELED">No-PM</option>
+                  </select>
+                </label>
                 <button className="min-h-11 rounded-xl bg-emerald-600 px-4 font-bold text-white">
                   Filter
                 </button>
@@ -1648,16 +1677,19 @@ export default async function PmSetupPage({
                       view={view}
                       month={month}
                     />
-                    <input
-                      className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
-                      defaultValue={
-                        year === Number(getBangkokDateString().slice(0, 4))
-                          ? getBangkokDateString()
-                          : `${year}-01-01`
-                      }
-                      name="effectiveDateKey"
-                      type="date"
-                    />
+                    <label data-form-field>
+                      <span data-field-caption>วันที่มีผล</span>
+                      <input
+                        className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
+                        defaultValue={
+                          year === Number(getBangkokDateString().slice(0, 4))
+                            ? getBangkokDateString()
+                            : `${year}-01-01`
+                        }
+                        name="effectiveDateKey"
+                        type="date" data-form-control
+                      />
+                    </label>
                     <ConfirmSubmitButton
                       className="min-h-11 rounded-xl bg-emerald-600 px-4 font-bold text-white"
                       message="ยืนยันเปิดใช้งานแผนนี้? ถ้ามี Active plan ปีเดียวกัน แผนเดิมจะเป็น Superseded"
@@ -1710,12 +1742,15 @@ export default async function PmSetupPage({
                 >
                   <Hidden scope={scope} plan={plan} view={view} month={month} />
                   {plan.status !== PmAnnualPlanStatus.DRAFT ? (
-                    <input
-                      className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
-                      name="reason"
-                      placeholder="เหตุผลยกเลิกแผน"
-                      required
-                    />
+                    <label data-form-field>
+                      <span data-field-caption>เหตุผลยกเลิกแผน</span>
+                      <input
+                        className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3"
+                        name="reason"
+                        placeholder="เหตุผลยกเลิกแผน"
+                        required data-form-control
+                      />
+                    </label>
                   ) : null}
                   <ConfirmSubmitButton
                     className="min-h-11 rounded-xl border border-red-500 px-4 font-bold text-red-700"
@@ -1780,13 +1815,12 @@ export default async function PmSetupPage({
                     date={selectedDate}
                   />
                   <input name="pmBy" type="hidden" value={plan.pmBy} />
-                  <label className="grid gap-1 text-sm font-bold">
-                    เพิ่ม{" "}
-                    {plan.pmBy === PmAnnualBy.SYSTEM ? "System" : "Zone / Area"}
+                  <label className="grid gap-1 text-sm font-bold" data-form-field>
+                    <span data-field-caption>เพิ่ม {plan.pmBy === PmAnnualBy.SYSTEM ? "System" : "Zone / Area"}</span>
                     <select
                       className="min-h-12 rounded-xl border bg-slate-50 px-3"
                       name="targetId"
-                      required
+                      required data-form-control
                     >
                       <option value="">เลือกรายการ</option>
                       {targets
@@ -1800,13 +1834,13 @@ export default async function PmSetupPage({
                   </label>
                   {plan.scheduleMode === PmAnnualScheduleMode.MONTHLY_PATTERN &&
                   plan.status === "ACTIVE" ? (
-                    <label className="grid gap-1 text-sm font-bold">
-                      เหตุผล Custom Assignment
+                    <label className="grid gap-1 text-sm font-bold" data-form-field>
+                      <span data-field-caption>เหตุผล Custom Assignment</span>
                       <input
                         className="min-h-12 rounded-xl border bg-slate-50 px-3"
                         name="reason"
                         placeholder="ระบุเหตุผลที่เพิ่มรายการนอก Pattern"
-                        required
+                        required data-form-control
                       />
                     </label>
                   ) : null}
@@ -1859,19 +1893,25 @@ export default async function PmSetupPage({
                               type="hidden"
                               value={row.id}
                             />
-                            <input
-                              className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
-                              min={getBangkokDateString()}
-                              name="destinationDateKey"
-                              required
-                              type="date"
-                            />
-                            <input
-                              className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
-                              name="reason"
-                              placeholder="เหตุผลที่ย้ายวัน"
-                              required
-                            />
+                            <label data-form-field className="min-w-0">
+                              <span data-field-caption>วันที่ปลายทาง</span>
+                              <input
+                                className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
+                                min={getBangkokDateString()}
+                                name="destinationDateKey"
+                                required
+                                type="date" data-form-control
+                              />
+                            </label>
+                            <label data-form-field className="min-w-0">
+                              <span data-field-caption>เหตุผลที่ย้ายวัน</span>
+                              <input
+                                className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
+                                name="reason"
+                                placeholder="เหตุผลที่ย้ายวัน"
+                                required data-form-control
+                              />
+                            </label>
                             <ConfirmSubmitButton
                               className="min-h-10 rounded-lg border border-blue-500 px-3 text-sm font-bold text-blue-700"
                               message="ยืนยันย้ายกำหนดการ PM รายการนี้?"
@@ -1902,30 +1942,36 @@ export default async function PmSetupPage({
                               type="hidden"
                               value={plan.pmBy}
                             />
-                            <select
-                              className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
-                              name="targetId"
-                              required
-                            >
-                              <option value="">เปลี่ยนเป็น...</option>
-                              {targets
-                                .filter(
-                                  (t) =>
-                                    t.active &&
-                                    t.id !== (row.assetSystemId ?? row.zoneId),
-                                )
-                                .map((target) => (
-                                  <option key={target.id} value={target.id}>
-                                    {targetLabel(target)}
-                                  </option>
-                                ))}
-                            </select>
-                            <input
-                              className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
-                              name="reason"
-                              placeholder="เหตุผลที่เปลี่ยน"
-                              required
-                            />
+                            <label data-form-field className="min-w-0">
+                              <span data-field-caption>รายการเป้าหมาย</span>
+                              <select
+                                className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
+                                name="targetId"
+                                required data-form-control
+                              >
+                                <option value="">เปลี่ยนเป็น...</option>
+                                {targets
+                                  .filter(
+                                    (t) =>
+                                      t.active &&
+                                      t.id !== (row.assetSystemId ?? row.zoneId),
+                                  )
+                                  .map((target) => (
+                                    <option key={target.id} value={target.id}>
+                                      {targetLabel(target)}
+                                    </option>
+                                  ))}
+                              </select>
+                            </label>
+                            <label data-form-field className="min-w-0">
+                              <span data-field-caption>เหตุผลที่เปลี่ยน</span>
+                              <input
+                                className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
+                                name="reason"
+                                placeholder="เหตุผลที่เปลี่ยน"
+                                required data-form-control
+                              />
+                            </label>
                             <ConfirmSubmitButton
                               className="min-h-10 rounded-lg border border-blue-400 px-3 text-sm font-bold text-blue-700"
                               message="ยืนยันเปลี่ยนเป้าหมาย PM รายการนี้?"
@@ -1951,12 +1997,15 @@ export default async function PmSetupPage({
                               type="hidden"
                               value={row.id}
                             />
-                            <input
-                              className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
-                              name="reason"
-                              placeholder="เหตุผล No-PM"
-                              required
-                            />
+                            <label data-form-field className="min-w-0">
+                              <span data-field-caption>เหตุผล No-PM</span>
+                              <input
+                                className="min-h-10 min-w-0 rounded-lg border px-2 text-sm"
+                                name="reason"
+                                placeholder="เหตุผล No-PM"
+                                required data-form-control
+                              />
+                            </label>
                             <ConfirmSubmitButton
                               className="min-h-10 rounded-lg border border-red-400 px-3 text-sm font-bold text-red-700"
                               message="ยืนยันเปลี่ยนรายการนี้เป็น No-PM?"
@@ -1989,12 +2038,12 @@ export default async function PmSetupPage({
                     month={month}
                     date={selectedDate}
                   />
-                  <label className="grid gap-1 text-sm font-bold">
-                    Daily Note
+                  <label className="grid gap-1 text-sm font-bold" data-form-field>
+                    <span data-field-caption>Daily Note</span>
                     <textarea
                       className="min-h-28 rounded-xl border bg-slate-50 p-3"
                       defaultValue={selectedNote}
-                      name="note"
+                      name="note" data-form-control placeholder=" "
                     />
                   </label>
                   <button className="min-h-11 rounded-xl border border-emerald-600 font-bold text-emerald-700">
@@ -2139,7 +2188,7 @@ function MonthCalendar({
               aria-current={isToday ? "date" : undefined}
               aria-label={`${date} ${dayRows.length} รายการ PM`}
               className={[
-                "group min-w-0 overflow-visible rounded-[1.75rem] border p-3.5 text-left transition duration-200 ease-out hover:-translate-y-1 hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] motion-reduce:transform-none lg:h-[156px]",
+                "group min-w-0 overflow-visible rounded-[1.75rem] border p-3.5 text-left transition duration-200 ease-out hover:shadow-[var(--card-hover-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] motion-reduce:transform-none lg:h-[156px]",
                 outside
                   ? "hidden border-[var(--line)] bg-[var(--soft)]/45 opacity-55 lg:block"
                   : weekdayCardTones[index % 7],

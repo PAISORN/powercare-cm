@@ -382,10 +382,10 @@ function Feedback({ action, status }: { action: PublicLandingProps["feedbackActi
           {status === "success" ? <p className="landing-success" role="status">ส่งความคิดเห็นเรียบร้อยแล้ว ขอบคุณสำหรับคำแนะนำครับ</p> : null}
           {status === "error" ? <p className="landing-error" role="alert">กรุณากรอกชื่อและความคิดเห็นก่อนส่ง</p> : null}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="ชื่อ-นามสกุล"><input maxLength={120} name="name" required /></Field>
-            <Field label="หน่วยงาน (ไม่บังคับ)"><input maxLength={120} name="department" /></Field>
+            <Field label="ชื่อ-นามสกุล"><input maxLength={120} name="name" required data-form-control placeholder=" " /></Field>
+            <Field label="หน่วยงาน (ไม่บังคับ)"><input maxLength={120} name="department" data-form-control placeholder=" " /></Field>
           </div>
-          <Field label="ความคิดเห็น / คำแนะนำ"><textarea maxLength={1500} name="message" required rows={5} /></Field>
+          <Field label="ความคิดเห็น / คำแนะนำ"><textarea maxLength={1500} name="message" required rows={5} data-form-control placeholder=" " /></Field>
           <button className="landing-primary-cta justify-self-end" type="submit">ส่งความคิดเห็น <ArrowRight size={17} /></button>
         </form>
       </div>
@@ -394,7 +394,7 @@ function Feedback({ action, status }: { action: PublicLandingProps["feedbackActi
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="landing-field"><span>{label}</span>{children}</label>;
+  return <label className="landing-field" data-form-field><span data-field-caption>{label}</span>{children}</label>;
 }
 
 function SoonCta() {

@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Search, X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
+import { WorkspaceArtwork } from "../workspace-artwork";
 
 export type PmGroupAssetOption = {
   id: string;
@@ -44,11 +45,12 @@ export function PmGroupAssetPicker({
   }
 
   return <fieldset className="grid gap-3">
-    <legend className="text-sm font-bold text-[var(--ink)]">Assets in this PM Group</legend>
+    <legend className="pm-ui-title"><WorkspaceArtwork name="assets" placement="icon" />เครื่องจักรในกลุ่ม</legend>
     <p className="text-xs text-[var(--muted)]">Select registered Assets individually. Parent and Child Assets are not selected automatically.</p>
     {[...selectedIds].map((id) => <input key={id} name={name} type="hidden" value={id} />)}
     <label className="sr-only" htmlFor={searchId}>Search Assets</label>
-    <div className="relative">
+    <div className="relative" data-form-field>
+      <span data-field-caption aria-hidden="true">Search Assets</span>
       <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18} />
       <input
         className="min-h-12 w-full rounded-2xl border border-[var(--line)] bg-[var(--soft)] py-3 pl-10 pr-3 text-[var(--ink)] outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20"
@@ -56,7 +58,7 @@ export function PmGroupAssetPicker({
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search by code, name, type, Zone, or status"
         type="search"
-        value={query}
+        value={query} data-form-control
       />
     </div>
     <p aria-live="polite" className="text-xs font-semibold text-[var(--muted)]">
@@ -82,25 +84,27 @@ export function PmGroupAssetPicker({
         </div>;
       })}
     </div> : null}
-    <div className="max-h-96 space-y-2 overflow-y-auto rounded-2xl border border-[var(--line)] p-2">
-      {visibleAssets.map((asset) => {
-        const checked = selectedIds.has(asset.id);
-        const title = asset.nameEn?.trim() || asset.nameTh;
-        return <label className={`flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${checked ? "border-[var(--primary)] bg-[var(--soft)]" : "border-transparent hover:bg-[var(--soft)]"}`} key={asset.id}>
-          <input checked={checked} className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary)]" onChange={() => toggle(asset.id)} type="checkbox" value={asset.id} />
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-bold text-[var(--ink)]">{title}</span>
-              <span className="font-mono text-xs font-bold text-[var(--primary)]">{asset.code || "No code"}</span>
-            </span>
-            {asset.nameTh && asset.nameTh !== title ? <span className="mt-0.5 block text-sm text-[var(--muted)]">{asset.nameTh}</span> : null}
-            <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--muted)]">
-              <span>Type: {asset.typeName || "—"}</span><span>Zone: {asset.zoneName || "—"}</span><span>Status: {asset.operatingStatus}</span>
-            </span>
-          </span>
-        </label>;
-      })}
-      {!visibleAssets.length ? <p className="px-3 py-8 text-center text-sm text-[var(--muted)]">No Assets match this search.</p> : null}
+    <div className="max-h-96 overflow-auto rounded-xl border border-[var(--line)]">
+      {visibleAssets.length ? (
+        <table className="pm-ui-table">
+          <thead className="sticky top-0"><tr><th scope="col"><span className="sr-only">เลือก</span></th><th scope="col">Asset Code</th><th scope="col">Asset Name</th><th scope="col">Zone</th></tr></thead>
+          <tbody>
+            {visibleAssets.map((asset) => {
+              const title = asset.nameEn?.trim() || asset.nameTh;
+              return <tr className="hover:bg-[var(--soft)]" key={asset.id}>
+                <td><input aria-label={title + (asset.code ? " · " + asset.code : "")} checked={selectedIds.has(asset.id)} className="size-5 accent-[var(--primary)]" onChange={() => toggle(asset.id)} type="checkbox" /></td>
+                <td className="font-semibold">{asset.code || "—"}</td>
+                <td>
+                  <strong>{title}</strong>
+                  {asset.nameTh && asset.nameTh !== title ? <span className="pm-work-secondary">{asset.nameTh}</span> : null}
+                  <span className="pm-work-secondary">{[asset.typeName, asset.operatingStatus].filter(Boolean).join(" · ")}</span>
+                </td>
+                <td>{asset.zoneName || "—"}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      ) : <p className="px-3 py-8 text-center text-sm text-[var(--muted)]">No Assets match this search.</p>}
     </div>
   </fieldset>;
 }

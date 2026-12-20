@@ -209,7 +209,7 @@ export function StructureNode({
   );
 
   return (
-      <div data-org-card={dataOrgCard ? "true" : undefined} className={`org-chart-node ${structureNodeClass(type)} group relative flex w-full max-w-[292px] items-center gap-3 rounded-xl px-4 py-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] ${minimalNode} ${muted ? "border-slate-300 bg-slate-50/80 opacity-75 dark:border-slate-600 dark:bg-slate-900/40" : ""}`}>
+      <div data-org-card={dataOrgCard ? "true" : undefined} className={`org-chart-node ${structureNodeClass(type)} group relative flex w-full max-w-[292px] items-center gap-3 rounded-xl px-4 py-3 transition duration-200 hover:shadow-[var(--card-hover-shadow)] ${minimalNode} ${muted ? "border-slate-300 bg-slate-50/80 opacity-75 dark:border-slate-600 dark:bg-slate-900/40" : ""}`}>
       <span className={`absolute inset-y-3 left-0 w-2 rounded-r-full ${accentClassName}`} aria-hidden="true" />
        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--line)] bg-[var(--soft)] ${muted ? "text-slate-400" : "text-[var(--primary)]"}`}>
         <Icon aria-hidden="true" size={20} />
@@ -288,7 +288,7 @@ export function PersonNode({
     </>
   );
 
-  const className = `org-chart-node org-chart-person group relative flex min-h-[64px] w-full max-w-[272px] items-center gap-3 rounded-xl px-3 py-2 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)] ${minimalNode} ${variant === "owner" ? "max-w-[300px]" : ""}`;
+  const className = `org-chart-node org-chart-person group relative flex min-h-[64px] w-full max-w-[272px] items-center gap-3 rounded-xl px-3 py-2 text-left transition duration-200 hover:shadow-[var(--card-hover-shadow)] ${minimalNode} ${variant === "owner" ? "max-w-[300px]" : ""}`;
 
   if (onSelect) {
     return (

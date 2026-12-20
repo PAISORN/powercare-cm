@@ -29,19 +29,16 @@ describe("Spare parts page", () => {
     expect(source).toContain("applicableZoneActionError(error)");
     expect(source).not.toContain("zoneAssignments:");
     expect(source).toContain("Spare Parts Master Data");
-    expect(source).toContain("Home &gt; Inventory &gt; Spare Parts");
-    expect(source).toContain("stock-page-hero stock-page-heading");
-    expect(source).toContain("dashboard-kpi-carousel stock-summary-grid");
-    expect(source).toContain(
-      "dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide",
-    );
+    expect(pageSource).toContain("<InventoryHeading");
+    expect(source).toContain("dashboard-workspace-metrics");
+    expect(source).toContain("<DashboardMetricBody");
     expect(source).toContain('data-testid="spare-parts-filter-bar"');
     expect(source).toContain('data-testid="spare-parts-master-data-panel"');
     expect(source).toContain('aria-label="จัดการ Master Data"');
     expect(source).toContain('aria-label="ตัวกรอง"');
     expect(source).toContain("group-open:rotate-180");
-    expect(pageSource.indexOf("<SparePartsSummary")).toBeLessThan(
-      pageSource.indexOf("<SparePartsMasterData"),
+    expect(pageSource.indexOf('id="spare-parts-table-region"')).toBeLessThan(
+      pageSource.indexOf("<SparePartsSummary"),
     );
     expect(pageSource.indexOf("<SparePartsMasterData")).toBeLessThan(
       pageSource.indexOf('data-testid="spare-parts-filter-bar"'),
@@ -78,7 +75,7 @@ describe("Spare parts page", () => {
     expect(source).toContain("SparePartsTableColGroup");
     expect(source).toContain("SparePartsTableHeaderRow");
     expect(source).toContain("sticky top-0 z-40 bg-[var(--soft)]");
-    expect(source).toContain("ops-panel stock-table-panel rounded-3xl");
+    expect(source).toContain("ops-panel stock-table-panel inventory-data-panel");
     expect(source).toContain("const SPARE_PARTS_PAGE_SIZE = 50");
     expect(source).toContain("visibleSpareParts.map");
     expect(source).toContain("SparePartsPagination");

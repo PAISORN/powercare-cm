@@ -57,16 +57,16 @@ export function PmMonthWeekEditor(props: Props) {
         <div className="grid gap-2">
           {entries.map(entry => <article key={entry.key} className="grid min-w-0 gap-2 rounded-xl bg-[var(--soft)] p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <div className="min-w-0">
-              <label className="grid gap-1 text-xs font-bold">เป้าหมาย PM
-                <select aria-label={`เป้าหมาย ${entry.key}`} className={field} disabled={entry.locked} value={entry.targetId} onChange={event => update(entry.key, { targetId: event.target.value })}>
+              <label className="grid gap-1 text-xs font-bold" data-form-field><span data-field-caption>เป้าหมาย PM</span>
+                <select aria-label={`เป้าหมาย ${entry.key}`} className={field} disabled={entry.locked} value={entry.targetId} onChange={event => update(entry.key, { targetId: event.target.value })} data-form-control>
                   {targets.filter(target => target.active || target.id === entry.targetId).map(target => <option key={target.id} value={target.id}>{target.label}</option>)}
                   {!targets.some(target => target.id === entry.targetId) ? <option value={entry.targetId}>{labels.get(entry.targetId)}</option> : null}
                 </select>
               </label>
               {entry.locked ? <p className="mt-1 text-xs text-[var(--muted)]">ล็อก: ออก PM Work แล้วหรือเป็นวันที่ผ่านมา</p> : null}
             </div>
-            <label className="grid content-start gap-1 text-xs font-bold">วันที่ PM
-              <select aria-label={`วันที่ ${entry.key}`} className={field} disabled={entry.locked} value={entry.dayOfWeek} onChange={event => update(entry.key, { dayOfWeek: Number(event.target.value) })}>
+            <label className="grid content-start gap-1 text-xs font-bold" data-form-field><span data-field-caption>วันที่ PM</span>
+              <select aria-label={`วันที่ ${entry.key}`} className={field} disabled={entry.locked} value={entry.dayOfWeek} onChange={event => update(entry.key, { dayOfWeek: Number(event.target.value) })} data-form-control>
                 {days.map(day => <option key={day.dayOfWeek} value={day.dayOfWeek} disabled={!editableDays.some(editable => editable.dayOfWeek === day.dayOfWeek)}>{weekdays[day.dayOfWeek - 1]} · {day.date}</option>)}
               </select>
             </label>
@@ -76,14 +76,23 @@ export function PmMonthWeekEditor(props: Props) {
         </div>
         {editableDays.length ? <fieldset className="grid min-w-0 gap-2 rounded-xl border border-dashed border-[var(--line)] p-3">
           <legend className="px-1 text-sm font-bold">เพิ่ม PM ใน Week {weekNumber}</legend>
-          <input aria-label={`ค้นหาเป้าหมาย Week ${weekNumber}`} className={field} type="search" placeholder="ค้นหา System / Zone" value={search} onChange={event => { setSearch(event.target.value); setTargetId(""); }} />
-          <select aria-label={`เลือกเป้าหมาย Week ${weekNumber}`} className={field} value={targetId} onChange={event => setTargetId(event.target.value)}><option value="">เลือกเป้าหมาย PM</option>{options.map(target => <option key={target.id} value={target.id}>{target.label}</option>)}</select>
-          <select aria-label={`เลือกวันที่ Week ${weekNumber}`} className={field} value={dayOfWeek} onChange={event => setDayOfWeek(Number(event.target.value))}>{editableDays.map(day => <option key={day.dayOfWeek} value={day.dayOfWeek}>{weekdays[day.dayOfWeek - 1]} · {day.date}</option>)}</select>
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">{`ค้นหาเป้าหมาย Week ${weekNumber}`}</span>
+            <input aria-label={`ค้นหาเป้าหมาย Week ${weekNumber}`} className={field} type="search" placeholder="ค้นหา System / Zone" value={search} onChange={event => { setSearch(event.target.value); setTargetId(""); }} data-form-control />
+          </label>
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">{`เลือกเป้าหมาย Week ${weekNumber}`}</span>
+            <select aria-label={`เลือกเป้าหมาย Week ${weekNumber}`} className={field} value={targetId} onChange={event => setTargetId(event.target.value)} data-form-control><option value="">เลือกเป้าหมาย PM</option>{options.map(target => <option key={target.id} value={target.id}>{target.label}</option>)}</select>
+          </label>
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">{`เลือกวันที่ Week ${weekNumber}`}</span>
+            <select aria-label={`เลือกวันที่ Week ${weekNumber}`} className={field} value={dayOfWeek} onChange={event => setDayOfWeek(Number(event.target.value))} data-form-control>{editableDays.map(day => <option key={day.dayOfWeek} value={day.dayOfWeek}>{weekdays[day.dayOfWeek - 1]} · {day.date}</option>)}</select>
+          </label>
           <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-600 px-3 text-sm font-bold text-emerald-700 disabled:opacity-40" disabled={!targetId} onClick={add}><Plus size={16} aria-hidden="true" />เพิ่มรายการใน Week {weekNumber}</button>
         </fieldset> : null}
         {notice || duplicate ? <p role="alert" className="text-sm text-red-600">{duplicate ? "เป้าหมายซ้ำในวันเดียวกัน กรุณาแก้ไขก่อนบันทึก" : notice}</p> : null}
         {editableDays.length ? <>
-          <label className="grid gap-1 text-sm font-bold">เหตุผลที่แก้ไข Week นี้<input className={field} name="reason" required={active} placeholder={active ? "จำเป็นสำหรับแผน Active" : "ระบุเหตุผล (ถ้ามี)"} /></label>
+          <label className="grid gap-1 text-sm font-bold" data-form-field><span data-field-caption>เหตุผลที่แก้ไข Week นี้</span><input className={field} name="reason" required={active} placeholder={active ? "จำเป็นสำหรับแผน Active" : "ระบุเหตุผล (ถ้ามี)"} data-form-control /></label>
           <SaveWeek disabled={duplicate} week={weekNumber} />
         </> : null}
       </PreserveListPositionForm>

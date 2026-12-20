@@ -46,7 +46,7 @@ export async function loadWorkDetailPageData(
       plant: { select: { name: true, code: true } },
       category: true,
       zone: true,
-      claimant: true,
+      claimant: { include: { profilePhoto: { select: { updatedAt: true } } } },
       reviewer: true,
       originatingPmWork: { select: { id: true, number: true } },
       statusHistory: { orderBy: { changedAt: "asc" } },

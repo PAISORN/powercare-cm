@@ -60,7 +60,11 @@ describe("PM dashboard query", () => {
         },
       ])
       .mockResolvedValueOnce([
+        annualWork("2025-12-04", PmWorkStatus.COMPLETED),
+        annualWork("2025-12-05", PmWorkStatus.CANCELED),
         annualWork("2026-01-10", PmWorkStatus.COMPLETED),
+        annualWork("2026-08-12", PmWorkStatus.COMPLETED),
+        annualWork("2026-09-28", PmWorkStatus.COMPLETED),
         annualWork("2026-09-01", PmWorkStatus.COMPLETED),
         annualWork("2026-09-20", PmWorkStatus.IN_PROGRESS),
         annualWork("2026-09-29", PmWorkStatus.PLANNED),
@@ -84,25 +88,32 @@ describe("PM dashboard query", () => {
       planned: 1,
       total: 4,
       completionPercent: 50,
-      annualTotal: 6,
-      annualCompleted: 2,
-      annualCompletionPercent: 33,
-      monthTotal: 5,
-      monthCompleted: 1,
-      monthCompletionPercent: 20,
+      annualTotal: 8,
+      annualCompleted: 4,
+      annualCompletionPercent: 50,
+      monthTotal: 6,
+      monthCompleted: 2,
+      monthCompletionPercent: 33,
       canceledDays: 1,
       canceledWorks: 2,
-      cancellationPercent: 33,
+      cancellationPercent: 25,
       todayTotal: 1,
       todayCompleted: 0,
       todayCompletionPercent: 0,
     });
+    expect(result.previousMetrics).toEqual({
+      annualTotal: 2,
+      annualCompleted: 1,
+      monthTotal: 1,
+      todayTotal: 1,
+      canceledDays: 1,
+    });
     expect(result.statusOverview).toEqual({
-      total: 6,
+      total: 8,
       rows: [
         expect.objectContaining({ status: PmWorkStatus.PLANNED, value: 1 }),
         expect.objectContaining({ status: PmWorkStatus.IN_PROGRESS, value: 1 }),
-        expect.objectContaining({ status: PmWorkStatus.COMPLETED, value: 2 }),
+        expect.objectContaining({ status: PmWorkStatus.COMPLETED, value: 4 }),
         expect.objectContaining({ status: PmWorkStatus.CANCELED, value: 2 }),
       ],
     });

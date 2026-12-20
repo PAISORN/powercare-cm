@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../workspace-artwork";
 import { ShieldCheck, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { AutoSubmitSelect } from "../auto-submit-select";
@@ -31,7 +32,7 @@ export function PermissionCenterWorkspace({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-2 text-sm font-bold text-[var(--primary)]"><ShieldCheck size={18} /> Owner Admin Control</p>
-          <h1 className="mt-2 text-3xl font-extrabold">Permission Center</h1>
+          <h1 className="mt-2 text-3xl font-extrabold"><WorkspaceArtwork name="settings" placement="title" />Permission Center</h1>
           <p className="mt-2 max-w-3xl text-[var(--muted)]">กำหนดสิทธิ์มาตรฐานตาม Role แล้วปรับเฉพาะราย User ได้ โดย User override มีลำดับสูงสุด</p>
         </div>
         {saved ? <span className="rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-bold text-emerald-600">บันทึกแล้ว</span> : null}
@@ -46,22 +47,22 @@ export function PermissionCenterWorkspace({
         <input name="mode" type="hidden" value={mode} />
         {mode === "role" ? (
           <>
-            <label className={`grid gap-1.5 text-sm font-bold ${role === RoleName.ADMIN ? "opacity-50" : ""}`}>Organization
-              <select className={selectClass} defaultValue={organizationId} name="organizationId">
+            <label className={`grid gap-1.5 text-sm font-bold ${role === RoleName.ADMIN ? "opacity-50" : ""}`} data-form-field><span data-field-caption>Organization</span>
+              <select className={selectClass} defaultValue={organizationId} name="organizationId" data-form-control>
                 {organizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
               {role === RoleName.ADMIN ? <span className="text-xs font-normal text-[var(--muted)]">Owner Admin ใช้สิทธิ์ระดับระบบ</span> : null}
             </label>
-            <label className="grid gap-1.5 text-sm font-bold">Role
-              <select className={selectClass} defaultValue={role} name="role">
+            <label className="grid gap-1.5 text-sm font-bold" data-form-field><span data-field-caption>Role</span>
+              <select className={selectClass} defaultValue={role} name="role" data-form-control>
                 {permissionRoles.map((item) => <option key={item} value={item}>{friendlyPermissionName(item)}</option>)}
               </select>
             </label>
           </>
         ) : (
           <>
-            <label className="grid gap-1.5 text-sm font-bold">Site
-              <AutoSubmitSelect className={selectClass} defaultValue={plantId} name="plantId">
+            <label className="grid gap-1.5 text-sm font-bold" data-form-field><span data-field-caption>Site</span>
+              <AutoSubmitSelect className={selectClass} defaultValue={plantId} name="plantId" data-form-control>
                 {plants.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.code} · {item.name} · {item.organization.name}
@@ -69,8 +70,8 @@ export function PermissionCenterWorkspace({
                 ))}
               </AutoSubmitSelect>
             </label>
-            <label className="grid gap-1.5 text-sm font-bold">User
-              <select className={selectClass} defaultValue={userId} name="userId">
+            <label className="grid gap-1.5 text-sm font-bold" data-form-field><span data-field-caption>User</span>
+              <select className={selectClass} defaultValue={userId} name="userId" data-form-control>
                 {!users.length ? <option value="">ไม่พบ User ใน Site นี้</option> : null}
                 {users.map((item) => <option key={item.id} value={item.id}>{item.fullName} · {friendlyPermissionName(item.role)}</option>)}
               </select>

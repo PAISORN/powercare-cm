@@ -130,17 +130,13 @@ describe("Store stock page", () => {
     expect(hiddenFields).toContain('name="stockKey"');
   });
 
-  it("uses the shared jewel KPI cards for important stock summaries", () => {
+  it("uses the shared metric cards for important stock summaries", () => {
     const source = readFileSync("app/dashboardstore/stock/page.tsx", "utf8");
 
-    expect(source).toContain("dashboard-kpi-carousel stock-summary-grid");
-    expect(source).toContain(
-      "dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide",
-    );
-    expect(source).toContain('blue: "#3b82f6"');
-    expect(source).toContain('green: "#10b981"');
-    expect(source).toContain('orange: "#f59e0b"');
-    expect(source).toContain('red: "#ef4444"');
+    expect(source).toContain("dashboard-workspace-metrics");
+    expect(source).toContain("<DashboardMetricBody");
+    expect(source).toContain('artwork="warning"');
+    expect(source).toContain('artwork="canceled"');
   });
 
   it("preserves filters, pagination, and the edited row position after saving", () => {
@@ -248,7 +244,7 @@ describe("Store stock page", () => {
       'canViewValue ? formatMoney(quantity * unitPrice) : "-"',
     );
     expect(source).toContain(
-      'canEditValue ? formatMoney(summary.totalValue) : "-"',
+      'canEditValue ? formatCompactBaht(summary.totalValue) : "-"',
     );
     expect(source).toContain("disabled={!canEditValue}");
   });
@@ -301,7 +297,7 @@ describe("Store stock page", () => {
     const actions = readFileSync("app/dashboardstore/stock/actions.ts", "utf8");
     const loader = readFileSync("modules/store/stock-page-data.ts", "utf8");
 
-    expect(source).toContain("Home &gt; Inventory &gt; Stock");
+    expect(source).toContain("<InventoryHeading");
     expect(source).toContain("typeId");
     expect(source).toContain("categoryId");
     expect(source).toContain('name="unit"');
@@ -335,7 +331,7 @@ describe("Store stock page", () => {
     expect(source).toContain('data-testid="stock-filter-bar"');
     expect(source).toContain('aria-label="ตัวกรอง"');
     expect(
-      source.indexOf("dashboard-kpi-carousel stock-summary-grid"),
+      source.indexOf("dashboard-workspace-metrics"),
     ).toBeLessThan(source.indexOf('data-testid="stock-filter-bar"'));
     expect(source.indexOf('data-testid="stock-filter-bar"')).toBeLessThan(
       source.indexOf('id="stock-table-region"'),

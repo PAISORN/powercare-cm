@@ -1,105 +1,261 @@
 "use client";
 
-import type { CSSProperties, PointerEvent } from "react";
-import { useMemo, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Minus } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { formatCompactBaht } from "../lib/compact-baht";
+import { formatDashboardMetricComparison } from "../modules/dashboard/dashboard-metric-comparison";
+import { WorkspaceArtwork } from "./workspace-artwork";
 
 export type StoreTrendMode = "threeMonths" | "day" | "week" | "month" | "year";
-export type StoreTrendRow = { label: string; tooltipLabel: string; issued: number; previous: number; quantity: number };
+export type StoreTrendRow = {
+  label: string;
+  tooltipLabel: string;
+  issued: number;
+  previous: number;
+  quantity: number;
+  estimated?: boolean;
+  pending?: boolean;
+};
 export type StoreTrendSeries = Record<StoreTrendMode, StoreTrendRow[]>;
 export type StoreCategoryRow = { label: string; value: number; detail: string; color: string };
 
+const previousPeriodLabels: Record<StoreTrendMode, string> = {
+  threeMonths: "3 เดือนก่อนหน้า",
+  day: "วันก่อน",
+  week: "สัปดาห์ก่อน",
+  month: "เดือนก่อน",
+  year: "ปีก่อน",
+};
+
 export function StoreIssueTrend({ initialBucket, series, showValue }: { initialBucket: StoreTrendMode; series: StoreTrendSeries; showValue: boolean }) {
   const [bucket, setBucket] = useState(initialBucket);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const rows = series[bucket];
-  const width = 760;
-  const height = 285;
-  const plot = { left: 58, right: 18, top: 20, bottom: 42 };
-  const chartWidth = width - plot.left - plot.right;
-  const chartHeight = height - plot.top - plot.bottom;
-  const smoothingRadius = trendSmoothingRadius[bucket];
-  const displayedIssued = smoothValues(rows.map((row) => row.issued), smoothingRadius);
-  const displayedPrevious = smoothValues(rows.map((row) => row.previous), smoothingRadius);
-  const displayedQuantity = smoothValues(rows.map((row) => row.quantity), smoothingRadius);
-  const maximum = Math.max(1, ...displayedIssued, ...displayedPrevious);
-  const axisMaximum = niceMaximum(maximum);
-  const quantityMaximum = niceMaximum(Math.max(1, ...displayedQuantity));
-  const x = (index: number) => plot.left + (rows.length <= 1 ? chartWidth / 2 : (index / (rows.length - 1)) * chartWidth);
-  const y = (value: number) => plot.top + chartHeight - (value / axisMaximum) * chartHeight;
-  const quantityY = (value: number) => plot.top + chartHeight - (value / quantityMaximum) * chartHeight;
-  const currentPoints = displayedIssued.map((value, index) => ({ x: x(index), y: y(value) }));
-  const previousPoints = displayedPrevious.map((value, index) => ({ x: x(index), y: y(value) }));
-  const quantityPoints = displayedQuantity.map((value, index) => ({ x: x(index), y: quantityY(value) }));
-  const currentPath = smoothPath(currentPoints);
-  const previousPath = smoothPath(previousPoints);
-  const quantityPath = smoothPath(quantityPoints);
-  const areaPath = currentPoints.length ? `${currentPath} L ${currentPoints.at(-1)!.x} ${plot.top + chartHeight} L ${currentPoints[0].x} ${plot.top + chartHeight} Z` : "";
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
-  const visibleLabels = useMemo(() => {
-    if (rows.length <= 7) return new Set(rows.map((_, index) => index));
-    return new Set(Array.from({ length: 7 }, (_, index) => Math.round((index * (rows.length - 1)) / 6)));
-  }, [rows]);
-  const activeRow = activeIndex == null ? null : rows[activeIndex];
-  const previousLabel = showValue ? previousValueLabels[bucket] : previousQuantityLabels[bucket];
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(720);
+  const hintId = useId();
 
-  function trackPointer(event: PointerEvent<SVGSVGElement>) {
-    if (!rows.length) return;
+  useEffect(() => {
+    if (!chartRef.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(chartRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const rows = series[bucket];
+  const previousPeriod = previousPeriodLabels[bucket];
+  const comparisonLabel = bucket === "threeMonths" ? "เทียบ 3 เดือนก่อนหน้า" : `เทียบ${previousPeriod}`;
+  const totals = rows.reduce((sum, row) => ({
+    issued: sum.issued + row.issued,
+    previous: sum.previous + row.previous,
+  }), { issued: 0, previous: 0 });
+  const hasData = rows.some((row) => row.issued > 0 || row.previous > 0 || row.quantity > 0);
+  const hasEstimate = rows.some((row) => row.estimated);
+  const visibleValue = showValue ? formatCompactBaht(totals.issued) : formatNumber(totals.issued);
+  const activeIndex = hoveredIndex ?? selectedIndex;
+  const activeRow = activeIndex === null ? undefined : rows[activeIndex];
+  const selectedRow = selectedIndex === null ? undefined : rows[selectedIndex];
+  const selectedValue = selectedRow && (showValue ? formatMoneyFull(selectedRow.issued) : formatNumber(selectedRow.issued));
+  const height = width < 480 ? 210 : 252;
+  const plot = { left: showValue ? 56 : 42, right: 12, top: 10, bottom: 30 };
+  const plotWidth = width - plot.left - plot.right;
+  const baseline = height - plot.bottom;
+  const plotHeight = baseline - plot.top;
+  const bucketWidth = plotWidth / Math.max(1, rows.length);
+  const barWidth = Math.min(14, bucketWidth * 0.56);
+  const step = axisStep(Math.max(4, ...rows.map((row) => Math.max(row.issued, row.previous))));
+  const maximumCount = Math.max(1, ...rows.map((row) => row.quantity));
+  const x = (index: number) => plot.left + (index + 0.5) * bucketWidth;
+  const y = (value: number) => baseline - (value / (step * 4)) * plotHeight;
+  const currentPath = smoothPath(rows.flatMap((row, index) => row.pending ? [] : [{ x: x(index), y: y(row.issued) }]));
+  const previousPath = smoothPath(rows.map((row, index) => ({ x: x(index), y: y(row.previous) })));
+  const labelCount = Math.min(width < 480 ? 4 : 7, rows.length);
+  const labelIndexes = Array.from({ length: labelCount }, (_, index) =>
+    Math.round((index * (rows.length - 1)) / Math.max(1, labelCount - 1)),
+  );
+  const activePoint = activeIndex !== null && activeRow ? { x: x(activeIndex), y: y(activeRow.issued) } : null;
+  const tooltipWidth = Math.min(188, width - 8);
+
+  function pointerIndex(event: MouseEvent<SVGSVGElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
-    const svgX = ((event.clientX - rect.left) / rect.width) * width;
-    const ratio = Math.max(0, Math.min(1, (svgX - plot.left) / chartWidth));
-    setActiveIndex(Math.round(ratio * (rows.length - 1)));
+    const pointerX = (event.clientX - rect.left) * width / rect.width;
+    return clamp(Math.floor((pointerX - plot.left) / bucketWidth), 0, rows.length - 1);
+  }
+
+  function handleChartKey(event: KeyboardEvent<HTMLDivElement>) {
+    const nextIndex = event.key === "ArrowLeft" ? (activeIndex ?? rows.length) - 1
+      : event.key === "ArrowRight" ? (activeIndex ?? -1) + 1
+      : event.key === "Home" ? 0
+      : event.key === "End" ? rows.length - 1
+      : null;
+    if (nextIndex === null && event.key !== "Escape") return;
+    event.preventDefault();
+    setHoveredIndex(null);
+    setSelectedIndex(nextIndex === null ? null : clamp(nextIndex, 0, rows.length - 1));
   }
 
   return (
-    <div>
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs font-bold text-[var(--muted)]">
-        <span className="inline-flex items-center gap-2"><i className="h-0.5 w-6 rounded bg-blue-600" />{showValue ? "มูลค่า (บาท)" : "จำนวนที่เบิก"}</span>
-        <span className="inline-flex items-center gap-2"><i className="relative h-0.5 w-6 rounded bg-orange-500 after:absolute after:left-1/2 after:top-1/2 after:size-1.5 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:bg-orange-500" />จำนวนรายการที่เบิก</span>
-        <span className="inline-flex items-center gap-2"><i className="w-6 border-t-2 border-dashed border-slate-400" />{previousLabel}</span>
-        <span className="text-[10px] font-semibold opacity-80">เส้นแสดงแนวโน้ม · ชี้เพื่อดูค่าจริง</span>
-        <label className="relative ml-auto">
-          <span className="sr-only">รูปแบบการแสดงกราฟ</span>
-          <select className="min-h-10 cursor-pointer appearance-none rounded-xl border border-[var(--line)] bg-[var(--surface)] py-2 pl-3 pr-9 font-bold text-[var(--ink)] outline-none transition focus-visible:ring-2 focus-visible:ring-blue-500" onChange={(event) => { setBucket(event.target.value as StoreTrendMode); setActiveIndex(null); }} value={bucket}>
+    <section className="dashboard-workspace-panel store-issue-trend" aria-labelledby={`${hintId}-title`}>
+      <header className="dashboard-workspace-panel-heading">
+        <h2 id={`${hintId}-title`}>
+          <WorkspaceArtwork name="chart" placement="metric" />
+          {showValue ? "มูลค่าการเบิกจ่ายสินค้า" : "จำนวนการเบิกจ่ายสินค้า"}
+        </h2>
+        <label className="store-issue-trend-period" data-form-field>
+          <span className="sr-only" data-field-caption>รูปแบบการแสดงกราฟ</span>
+          <select onChange={(event) => {
+            setBucket(event.target.value as StoreTrendMode);
+            setHoveredIndex(null);
+            setSelectedIndex(null);
+          }} value={bucket} data-form-control>
             <option value="threeMonths">3 เดือนย้อนหลัง</option>
             <option value="day">รายวัน</option>
             <option value="week">รายสัปดาห์</option>
             <option value="month">รายเดือน</option>
             <option value="year">รายปี</option>
           </select>
-          <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)]">⌄</span>
+          <ChevronDown aria-hidden="true" size={15} />
         </label>
+      </header>
+
+      <div className="store-issue-trend-summary">
+        <div className="store-issue-trend-total">
+          <strong title={showValue ? formatMoneyFull(totals.issued) : undefined}>{visibleValue}</strong>
+          {hasData ? <TrendChange current={totals.issued} previous={totals.previous} label={comparisonLabel} showValue={showValue} /> : null}
+          {hasEstimate ? (
+            <span className="store-issue-trend-estimate" title="ใช้ราคาล่าสุดสำหรับรายการที่ไม่มีราคาบันทึกในใบเบิก">
+              รวมมูลค่าประมาณการ
+            </span>
+          ) : null}
+        </div>
+        <ul className="store-issue-trend-legend" aria-label="คำอธิบายกราฟ">
+          <li><i data-series="current" />ช่วงที่เลือก</li>
+          <li><i data-series="previous" />{previousPeriod}</li>
+          <li title="แท่งใช้สเกลจำนวนใบเบิกแยกจากแกนด้านซ้าย"><i data-series="count" />จำนวนรายการที่เบิก</li>
+        </ul>
       </div>
 
-      <svg aria-label="กราฟมูลค่าการเบิกจ่ายสินค้าเปรียบเทียบช่วงก่อนหน้า" className="h-auto w-full touch-pan-y overflow-visible" onPointerLeave={() => setActiveIndex(null)} onPointerMove={trackPointer} role="img" viewBox={`0 0 ${width} ${height}`}>
-        <defs>
-          <linearGradient id="store-issue-area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#2563eb" stopOpacity="0.01" />
-          </linearGradient>
-        </defs>
-        {ticks.map((tick) => {
-          const tickY = plot.top + chartHeight - tick * chartHeight;
-          return <g key={tick}><line stroke="var(--line)" strokeDasharray="4 6" x1={plot.left} x2={width - plot.right} y1={tickY} y2={tickY} /><text fill="var(--muted)" fontSize="10" textAnchor="end" x={plot.left - 10} y={tickY + 4}>{formatCompact(axisMaximum * tick)}</text></g>;
-        })}
-        {areaPath ? <path d={areaPath} fill="url(#store-issue-area)" /> : null}
-        {previousPath ? <path d={previousPath} fill="none" stroke="#94a3b8" strokeDasharray="5 6" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /> : null}
-        {currentPath ? <path d={currentPath} fill="none" stroke="#2563eb" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" /> : null}
-        {quantityPath ? <path d={quantityPath} fill="none" stroke="#f97316" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" /> : null}
-        {rows.map((row, index) => visibleLabels.has(index) ? <text fill="var(--muted)" fontSize="10" key={`${row.label}-${index}`} textAnchor={index === 0 ? "start" : index === rows.length - 1 ? "end" : "middle"} x={x(index)} y={height - 12}>{row.label}</text> : null)}
+      <div
+        aria-describedby={hasData ? hintId : undefined}
+        aria-label={hasData ? "สำรวจกราฟการเบิกจ่าย" : undefined}
+        className="store-issue-trend-plot"
+        onBlur={() => setSelectedIndex(null)}
+        onKeyDown={hasData ? handleChartKey : undefined}
+        ref={chartRef}
+        role={hasData ? "group" : undefined}
+        tabIndex={hasData ? 0 : undefined}
+      >
+        {hasData ? <span className="sr-only" id={hintId}>ใช้ปุ่มลูกศรซ้ายและขวาเพื่อดูข้อมูลแต่ละช่วง</span> : null}
+        <svg
+          aria-label={showValue ? "กราฟมูลค่าการเบิกจ่ายสินค้าเปรียบเทียบช่วงก่อนหน้า" : "กราฟจำนวนที่เบิกเปรียบเทียบช่วงก่อนหน้า"}
+          className="store-issue-trend-svg"
+          height={height}
+          onClick={(event) => {
+            if (!hasData) return;
+            const index = pointerIndex(event);
+            setHoveredIndex(null);
+            setSelectedIndex(index);
+          }}
+          onPointerLeave={() => setHoveredIndex(null)}
+          onPointerMove={(event) => {
+            if (hasData && event.pointerType === "mouse") setHoveredIndex(pointerIndex(event));
+          }}
+          role="img"
+          viewBox={`0 0 ${width} ${height}`}
+          width="100%"
+        >
+          {Array.from({ length: 5 }, (_, index) => {
+            const value = step * index;
+            const tickY = y(value);
+            return (
+              <g key={index}>
+                <line className="store-issue-trend-gridline" x1={plot.left} x2={width - plot.right} y1={tickY} y2={tickY} />
+                <text textAnchor="end" x={plot.left - 8} y={tickY + 4}>{showValue ? formatCompactBaht(value) : formatCompact(value)}</text>
+              </g>
+            );
+          })}
+          {hasData ? (
+            <>
+              {rows.map((row, index) => {
+                const barHeight = row.quantity / maximumCount * plotHeight * 0.56;
+                return row.quantity > 0 ? (
+                  <rect
+                    className="store-issue-trend-bar"
+                    data-highlight={activeIndex !== null && Math.abs(index - activeIndex) <= 2 ? true : undefined}
+                    height={barHeight}
+                    key={index}
+                    rx={Math.min(2, barWidth / 2)}
+                    width={barWidth}
+                    x={x(index) - barWidth / 2}
+                    y={baseline - barHeight}
+                  />
+                ) : null;
+              })}
+              <path className="store-issue-trend-line" data-series="previous" d={previousPath} />
+              <path className="store-issue-trend-line" data-series="current" d={currentPath} />
+              {activePoint && !activeRow?.pending ? (
+                <g aria-hidden="true">
+                  <line className="store-issue-trend-guide" strokeDasharray="3 4" x1={activePoint.x} x2={activePoint.x} y1={activePoint.y} y2={baseline} />
+                  <circle className="store-issue-trend-dot" cx={activePoint.x} cy={activePoint.y} r="4.5" />
+                </g>
+              ) : null}
+            </>
+          ) : null}
+          {labelIndexes.map((index) => (
+            <text key={index} textAnchor={index === 0 ? "start" : index === rows.length - 1 ? "end" : "middle"} x={x(index)} y={height - 9}>
+              {rows[index].label}
+            </text>
+          ))}
+        </svg>
+        {activeRow && activePoint ? (
+          <div
+            aria-hidden="true"
+            className="store-issue-trend-tooltip"
+            style={{
+              left: clamp(activePoint.x < width / 2 ? activePoint.x + 8 : activePoint.x - tooltipWidth - 8, 4, width - tooltipWidth - 4),
+              top: activePoint.y < 104 ? activePoint.y + 10 : activePoint.y - 94,
+              width: tooltipWidth,
+            }}
+          >
+            <span>{activeRow.tooltipLabel}</span>
+            {activeRow.pending ? <span>ยังไม่ถึงช่วงนี้</span> : (
+              <>
+                <div>
+                  <strong>{showValue ? formatMoneyFull(activeRow.issued) : formatNumber(activeRow.issued)}</strong>
+                  <TrendChange current={activeRow.issued} previous={activeRow.previous} label={comparisonLabel} showValue={showValue} compact />
+                </div>
+                <span>{formatNumber(activeRow.quantity)} ใบเบิก</span>
+              </>
+            )}
+          </div>
+        ) : null}
+        {!hasData ? <p className="store-issue-trend-empty">ยังไม่มีข้อมูลการเบิกจ่ายในช่วงที่เลือก</p> : null}
+        <span aria-live="polite" className="sr-only">
+          {selectedRow?.tooltipLabel}
+          {selectedRow && (selectedRow.pending ? " ยังไม่ถึงช่วงนี้" : ` ${selectedValue} ${selectedRow.quantity} ใบเบิก`)}
+        </span>
+      </div>
+    </section>
+  );
+}
 
-        {activeRow && activeIndex != null ? <g className="pointer-events-none">
-          <line stroke="#2563eb" strokeDasharray="3 4" strokeOpacity="0.42" x1={x(activeIndex)} x2={x(activeIndex)} y1={plot.top} y2={plot.top + chartHeight} />
-          <circle cx={x(activeIndex)} cy={currentPoints[activeIndex].y} fill="#2563eb" r="5" stroke="var(--surface)" strokeWidth="3" />
-          <circle cx={x(activeIndex)} cy={quantityPoints[activeIndex].y} fill="#f97316" r="5" stroke="var(--surface)" strokeWidth="3" />
-          <g transform={`translate(${tooltipX(x(activeIndex), width)}, ${Math.max(8, Math.min(currentPoints[activeIndex].y, quantityPoints[activeIndex].y) - 92)})`}>
-            <rect fill="var(--surface-raised)" height="78" rx="10" stroke="var(--line)" width="176" />
-            <text fill="var(--ink)" fontSize="11" fontWeight="700" x="12" y="22">{activeRow.tooltipLabel}</text>
-            <text fill="#2563eb" fontSize="12" fontWeight="800" x="12" y="43">{showValue ? formatMoneyFull(activeRow.issued) : `${formatNumber(activeRow.issued)} หน่วย`}</text>
-            <text fill="#f97316" fontSize="12" fontWeight="800" x="12" y="64">{formatNumber(activeRow.quantity)} รายการเบิก</text>
-          </g>
-        </g> : null}
-      </svg>
-    </div>
+function TrendChange({ current, previous, label, showValue, compact }: { current: number; previous: number; label: string; showValue: boolean; compact?: boolean }) {
+  const fromZero = showValue && previous === 0 && current !== 0;
+  const change = formatDashboardMetricComparison({
+    current,
+    previous,
+    label: fromZero ? `${label} (จาก 0)` : label,
+    currency: showValue ? "THB" : undefined,
+    display: fromZero ? "amount" : undefined,
+  });
+  const Icon = change.direction === "up" ? ArrowUpRight : change.direction === "down" ? ArrowDownRight : Minus;
+  return (
+    <span className="store-issue-trend-comparison" data-direction={change.direction} title={compact ? change.label : undefined}>
+      <strong><Icon aria-hidden="true" size={14} />{change.value}</strong>
+      {compact ? null : <span>{change.label}</span>}
+    </span>
   );
 }
 
@@ -108,8 +264,8 @@ export function StoreCategoryDonut({ rows, total, showValue }: { rows: StoreCate
 
   let offset = 0;
   return (
-    <div className="grid items-center gap-7">
-      <div className="relative mx-auto aspect-square w-full max-w-[20rem]">
+    <div className="grid items-center gap-5">
+      <div className="relative mx-auto aspect-square w-full max-w-[18rem]">
         <svg aria-label="สัดส่วน Stock แยกตามประเภท" className="size-full -rotate-90" role="img" viewBox="0 0 120 120">
           <circle cx="60" cy="60" fill="none" r="45" stroke="var(--soft)" strokeWidth="18" />
           {rows.map((row) => {
@@ -151,46 +307,13 @@ function smoothPath(points: Array<{ x: number; y: number }>) {
   }, `M ${pathCoordinate(points[0].x)} ${pathCoordinate(points[0].y)}`);
 }
 function pathCoordinate(value: number) { return Number(value.toFixed(3)); }
-const previousValueLabels: Record<StoreTrendMode, string> = {
-  threeMonths: "มูลค่า 3 เดือนก่อนหน้า (บาท)",
-  day: "มูลค่าวันก่อน (บาท)",
-  week: "มูลค่าสัปดาห์ก่อน (บาท)",
-  month: "มูลค่าเดือนก่อน (บาท)",
-  year: "มูลค่าปีก่อน (บาท)",
-};
-const previousQuantityLabels: Record<StoreTrendMode, string> = {
-  threeMonths: "จำนวน 3 เดือนก่อนหน้า",
-  day: "จำนวนวันก่อน",
-  week: "จำนวนสัปดาห์ก่อน",
-  month: "จำนวนเดือนก่อน",
-  year: "จำนวนปีก่อน",
-};
-const trendSmoothingRadius: Record<StoreTrendMode, number> = {
-  threeMonths: 14,
-  day: 4,
-  week: 1,
-  month: 5,
-  year: 5,
-};
-function smoothValues(values: number[], radius: number) {
-  if (radius <= 0 || values.length < 3) return values;
-  const sigma = Math.max(1, radius / 2.4);
-  return values.map((_, index) => {
-    let weightedTotal = 0;
-    let totalWeight = 0;
-    for (let offset = -radius; offset <= radius; offset += 1) {
-      const sourceIndex = index + offset;
-      if (sourceIndex < 0 || sourceIndex >= values.length) continue;
-      const weight = Math.exp(-(offset * offset) / (2 * sigma * sigma));
-      weightedTotal += values[sourceIndex] * weight;
-      totalWeight += weight;
-    }
-    return totalWeight ? weightedTotal / totalWeight : values[index];
-  });
-}
 function clamp(value: number, minimum: number, maximum: number) { return Math.max(minimum, Math.min(maximum, value)); }
-function niceMaximum(value: number) { const magnitude = 10 ** Math.floor(Math.log10(value)); return Math.ceil(value / magnitude) * magnitude; }
-function tooltipX(pointX: number, width: number) { return Math.max(4, Math.min(width - 180, pointX - 88)); }
+function axisStep(maximum: number) {
+  const target = maximum / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 2.5, 5, 10].find((value) => value * magnitude >= target) ?? 10;
+  return step * magnitude;
+}
 function ChartEmpty({ text }: { text: string }) { return <div className="grid min-h-64 place-items-center rounded-2xl bg-[var(--soft)] text-center text-sm font-semibold text-[var(--muted)]">{text}</div>; }
 function formatCompact(value: number) { return new Intl.NumberFormat("th-TH", { notation: "compact", maximumFractionDigits: 1 }).format(value); }
 function formatMoney(value: number) { return `฿${new Intl.NumberFormat("th-TH", { notation: "compact", maximumFractionDigits: 1 }).format(value)}`; }

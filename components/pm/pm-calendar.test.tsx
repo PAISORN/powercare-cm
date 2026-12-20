@@ -31,7 +31,7 @@ describe("PM calendar views", () => {
         }}
       />,
     );
-    const scheduleHeading = screen.getByText("Monthly PM Schedule");
+    const scheduleHeading = screen.getByRole("heading", { name: "แผนบำรุงรักษาเชิงป้องกันประจำเดือน" });
     const viewHeading = screen.getByText("Calendar view");
     const monthHeading = screen.getByText("สิงหาคม 2569");
     const calendarControls = viewHeading.closest("section");
@@ -73,9 +73,8 @@ describe("PM calendar views", () => {
         .getAllByRole("columnheader")
         .every((item) => item.className.includes("rounded-full")),
     ).toBe(true);
-    expect(screen.getByText("วันที่มี PM").parentElement?.className).toContain(
-      "rounded-full",
-    );
+    const daysMetric = screen.getByText("วันที่มี PM").closest(".calendar-summary-metric");
+    expect(daysMetric?.querySelector("img")?.getAttribute("src")).toBe("/brand/workspace-icons/pm.webp");
     expect(screen.getAllByRole("gridcell")).toHaveLength(42);
     expect(
       screen.getAllByRole("columnheader").map((item) => item.textContent),

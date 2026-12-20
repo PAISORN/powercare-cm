@@ -1,11 +1,21 @@
-import { PackageSearch } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { IssueRequestForm } from "../../../../../components/store/issue-request-form";
+import { PublicStorePage } from "../../../../../components/store/public-store-page";
+import { WorkspaceArtwork } from "../../../../../components/workspace-artwork";
 import { db } from "../../../../../lib/db";
 import { storeIssueActionError } from "../../../../../modules/store/store-issue-action-error";
 import { parseStoreIssueFormData } from "../../../../../modules/store/store-issue-form-data";
 import { createPublicStoreIssue } from "../../../../../modules/store/store-issue-prisma";
+import "../../../../dashboardstore/inventory-workspace.css";
+import "./public-store-issue.css";
+
+export const metadata: Metadata = {
+  title: "สร้างใบเบิก | PowerCare",
+  icons: { icon: "/brand/powercare-mark.png" },
+};
 
 type PageQuery = { created?: string; error?: string; itemKind?: string };
 
@@ -51,10 +61,13 @@ export default async function PublicStoreIssuePage({
       id: true,
       name: true,
       organizationId: true,
-      organization: { select: { name: true } },
     },
   });
   if (!plant) notFound();
+  const issueHref = `/p/${encodeURIComponent(inventoryCode.toLowerCase())}/store/issue`;
+  const trackingHref = query.created
+    ? `/store/tracking?number=${encodeURIComponent(query.created)}`
+    : "/store/tracking";
 
   const [stocks, issueZones] = await Promise.all([
     db.storeStock.findMany({
@@ -86,17 +99,28 @@ export default async function PublicStoreIssuePage({
   ]);
 
   return (
-    <main className="issue-request-page-gradient min-h-screen px-5 pb-6 pt-5 text-[var(--ink)] sm:px-6">
-      <div className="mx-auto max-w-5xl space-y-5">
+    <PublicStorePage
+      artwork="issue"
+      detail={`${plant.name} · ${inventoryCode}`}
+      title="สร้างใบเบิก"
+      action={
+          <Link className="public-store-link" href={trackingHref}>
+            ติดตามสถานะ <ArrowRight aria-hidden="true" size={17} />
+          </Link>
+      }
+    >
         {query.created ? (
-          <section className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-            <PackageSearch className="mx-auto text-emerald-600" size={48} />
-            <h2 className="mt-3 text-2xl font-extrabold text-emerald-700">ส่งคำขอเบิกสำเร็จ</h2>
-            <p className="mt-2">เลขที่ใบเบิก</p>
-            <p className="mt-1 font-mono text-xl font-extrabold">{query.created}</p>
-            <Link className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-emerald-600 px-5 font-bold text-white" href={`/store/tracking?number=${encodeURIComponent(query.created)}`}>
-              ติดตามสถานะ
-            </Link>
+          <section className="inventory-data-panel public-issue-success">
+            <WorkspaceArtwork name="complete" placement="title" />
+            <h2 className="text-xl font-extrabold">ส่งคำขอเบิกสำเร็จ</h2>
+            <p className="text-sm text-[var(--muted)]">เลขที่ใบเบิก</p>
+            <p className="break-all font-mono text-lg font-bold">{query.created}</p>
+            <div className="flex flex-wrap justify-center gap-2 pt-2">
+              <Link className="dashboard-workspace-control dashboard-workspace-control-primary" href={trackingHref}>
+                ติดตามสถานะ <ArrowRight aria-hidden="true" size={16} />
+              </Link>
+              <Link className="dashboard-workspace-control" href={issueHref}>สร้างใบเบิกใหม่</Link>
+            </div>
           </section>
         ) : null}
 
@@ -107,19 +131,19 @@ export default async function PublicStoreIssuePage({
         ) : null}
 
         {!query.created ? (
-          <section>
+          <div className="module-workspace">
               <IssueRequestForm
                 action={createPublicIssueAction}
                 cmWorks={[]}
                 directOnly
+                hideHeader
+                inventoryLayout
                 inventoryCode={inventoryCode}
                 initialItemKind={resolveItemKind(query.itemKind)}
                 organizationId={plant.organizationId}
                 plantId={plant.id}
                 issueZones={issueZones.map((item) => ({ ...item.zone, code: item.code }))}
                 publicRequester={{}}
-                siteSummary={{ organizationName: plant.organization.name, plantName: plant.name, inventoryCode }}
-                singleCard
                 stocks={stocks.map((stock) => ({
                   storeId: stock.storeId,
                   sparePartId: stock.sparePartId,
@@ -139,10 +163,9 @@ export default async function PublicStoreIssuePage({
                   stockStatus: buildStoreStockStatus(Number(stock.quantity), Number(stock.sparePart.minStock)),
                 }))}
               />
-          </section>
+          </div>
         ) : null}
-      </div>
-    </main>
+    </PublicStorePage>
   );
 }
 

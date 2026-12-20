@@ -21,7 +21,7 @@ export function PmSetupNavigation() {
   return <div aria-label="งาน Annual PM Setup" className={`mt-3 grid ${hasPattern ? "grid-cols-3" : "grid-cols-2"} gap-1 border-t border-slate-200 pt-1 sm:flex`} ref={nav} role="group">
     {tasks.map(({ value, label }, index) => <button
       aria-pressed={task === value} id={`pm-setup-tab-${value}`}
-      className={`min-h-12 min-w-0 border-b-2 px-1 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600 ${task === value ? "border-emerald-600 text-emerald-700" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+      className={`min-h-12 min-w-0 border-b-2 px-1 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)] ${task === value ? "border-[var(--primary)] text-[var(--primary)]" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
       key={value} type="button" onClick={() => select(value)}
       onKeyDown={event => {
         const offset = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;

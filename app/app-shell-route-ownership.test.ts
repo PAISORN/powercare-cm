@@ -27,7 +27,12 @@ describe("AppShell route ownership", () => {
   it("assigns authenticated subtrees to remounting route templates", () => {
     for (const directory of templateDirectories) {
       const source = fs.readFileSync(path.join(directory, "template.tsx"), "utf8");
-      expect(source, directory).toContain("AuthenticatedRouteShell as default");
+      const useModuleWorkspace = directory === "app/assets"
+        || directory === "app/dashboardpm"
+        || directory === "app/notifications"
+        || directory.startsWith("app/dashboardstore/");
+      const shell = useModuleWorkspace ? "ModuleRouteShell" : "AuthenticatedRouteShell";
+      expect(source, directory).toContain(`${shell} as default`);
     }
   });
 
@@ -38,7 +43,7 @@ describe("AppShell route ownership", () => {
       "app/reports/page.tsx",
       "app/request/request-page-content.tsx",
       "app/request/success/[number]/page.tsx",
-      "app/tracking/page.tsx",
+      "app/tracking/tracking-page-content.tsx",
       "app/work/[id]/page.tsx",
       "app/work/page.tsx",
       "components/authenticated-route-shell.tsx",

@@ -5,6 +5,7 @@ import {
   loadWorkDetailPageData,
   type WorkDetailQuery,
 } from "../../../modules/cm-work/work-detail-page-data";
+import "./work-detail.css";
 
 export default async function WorkDetailPage({
   params,
@@ -17,7 +18,7 @@ export default async function WorkDetailPage({
   const user = await requireUser();
   const data = await loadWorkDetailPageData(user, id, await searchParams);
   return (
-    <AppShell>
+    <AppShell moduleWorkspace>
       <WorkDetailWorkspace data={data} />
     </AppShell>
   );

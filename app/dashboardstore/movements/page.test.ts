@@ -6,8 +6,9 @@ describe("Inventory movements page", () => {
     expect(existsSync("app/dashboardstore/movements/page.tsx")).toBe(true);
     const source = readFileSync("app/dashboardstore/movements/page.tsx", "utf8");
 
-    expect(source).toContain("Home &gt; Inventory &gt; Stock Movement");
-    expect(source).toContain("Stock Movement ล่าสุด");
+    expect(source).toContain('title="Stock Movement"');
+    expect(source).toContain("ความเคลื่อนไหวของสต็อก");
+    expect(source).toContain('name="movementType"');
     expect(source).toContain("db.stockMovement.findMany");
     expect(source).toContain("VIEW_STORE_STOCK");
     expect(source).toContain('StockHeaderReplacementController regionId="stock-movement-table-region"');

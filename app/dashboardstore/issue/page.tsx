@@ -19,6 +19,7 @@ import { IssueCreateWorkspace } from "./issue-create-workspace";
 import { IssuePageFeedback } from "./issue-page-feedback";
 import { IssuePageHeader } from "./issue-page-header";
 import { IssueTrackingResults } from "./issue-tracking-results";
+import "../inventory-workspace.css";
 
 type PageQuery = {
   organizationId?: string;
@@ -123,7 +124,8 @@ export default async function IssuePage({
   };
 
   return (
-    <AppShell>
+    <AppShell moduleWorkspace>
+      <div className="module-workspace inventory-workspace">
       <RestoreListPosition
         enabled={trackingOnly}
         key={`${trackingQuery.itemKind}:${trackingQuery.status}:${trackingQuery.search}:${trackingQuery.page}:${trackingQuery.inspectIssueId ?? ""}`}
@@ -175,6 +177,7 @@ export default async function IssuePage({
           viewer={issueRowViewer}
         />
       ) : null}
+      </div>
     </AppShell>
   );
 }

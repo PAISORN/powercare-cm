@@ -9,6 +9,7 @@ type AdminSiteScopeSelectorProps = {
   scope: AdminSiteScope;
   title?: string;
   description?: string;
+  hiddenFields?: Record<string, string>;
 };
 
 export function AdminSiteScopeSelector({
@@ -18,6 +19,7 @@ export function AdminSiteScopeSelector({
   scope,
   title = "Site scope",
   description = "เลือก Organization และ Site ที่ต้องการจัดการ",
+  hiddenFields,
 }: AdminSiteScopeSelectorProps) {
   const locked = !scope.canSelectOrganization && !scope.canSelectPlant;
 
@@ -46,13 +48,14 @@ export function AdminSiteScopeSelector({
         className={`mt-4 grid min-w-0 gap-3 ${compact ? "grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"}`}
         method="get"
       >
-        <label className="grid min-w-0 gap-1 text-sm font-semibold">
-          <span className="flex items-center gap-2 text-[var(--muted)]">
+        {Object.entries(hiddenFields ?? {}).map(([name, value]) => <input key={name} name={name} type="hidden" value={value} />)}
+        <label className="grid min-w-0 gap-1 text-sm font-semibold" data-form-field>
+          <span className="flex items-center gap-2 text-[var(--muted)]" data-field-caption>
             <Building2 aria-hidden="true" size={15} />
             Organization
           </span>
           {scope.canSelectOrganization ? (
-            <AutoSubmitSelect className="min-h-12 w-full min-w-0 max-w-full rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 text-[var(--ink)]" defaultValue={scope.organization.id} name="organizationId">
+            <AutoSubmitSelect className="min-h-12 w-full min-w-0 max-w-full rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 text-[var(--ink)]" defaultValue={scope.organization.id} name="organizationId" data-form-control>
               {scope.organizations.map((organization) => (
                 <option key={organization.id} value={organization.id}>
                   {organization.name}
@@ -66,13 +69,13 @@ export function AdminSiteScopeSelector({
           )}
         </label>
 
-        <label className="grid min-w-0 gap-1 text-sm font-semibold">
-          <span className="flex items-center gap-2 text-[var(--muted)]">
+        <label className="grid min-w-0 gap-1 text-sm font-semibold" data-form-field>
+          <span className="flex items-center gap-2 text-[var(--muted)]" data-field-caption>
             <Factory aria-hidden="true" size={15} />
             Site
           </span>
           {scope.canSelectPlant ? (
-            <AutoSubmitSelect className="min-h-12 w-full min-w-0 max-w-full rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 text-[var(--ink)]" defaultValue={scope.plant.id} name="plantId">
+            <AutoSubmitSelect className="min-h-12 w-full min-w-0 max-w-full rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 text-[var(--ink)]" defaultValue={scope.plant.id} name="plantId" data-form-control>
               {scope.plants.map((plant) => (
                 <option key={plant.id} value={plant.id}>
                   {plant.name}

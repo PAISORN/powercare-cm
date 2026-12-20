@@ -152,11 +152,12 @@ export function CmDateRangePicker({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative grid gap-1 text-sm font-semibold md:col-span-2 xl:col-span-1">
-      <span className="text-[var(--muted)]">{label}</span>
+    <div ref={rootRef} className="relative grid gap-1 text-sm font-semibold md:col-span-2 xl:col-span-1" data-form-field>
+      <span className="text-[var(--muted)]" data-field-caption>{label}</span>
       <button
         aria-expanded={open}
         className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3 text-left text-[var(--ink)] outline-none"
+        data-form-trigger
         type="button"
         onClick={() => (open ? setOpen(false) : openPicker())}
       >
@@ -189,24 +190,24 @@ export function CmDateRangePicker({
                 onSelectDate={selectCalendarDate}
               />
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <label className="grid gap-1 text-xs text-[var(--muted)]">
-                  วันเริ่มต้น
+                <label className="grid gap-1 text-xs text-[var(--muted)]" data-form-field>
+                  <span data-field-caption>วันเริ่มต้น</span>
                   <input
                     aria-label="วันเริ่มต้น"
                     className="cm-date-picker-input min-h-9 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3 text-sm text-[var(--ink)]"
                     readOnly
                     type="text"
-                    value={formatCompactThaiDate(draftStartDate)}
+                    value={formatCompactThaiDate(draftStartDate)} data-form-control placeholder=" "
                   />
                 </label>
-                <label className="grid gap-1 text-xs text-[var(--muted)]">
-                  วันสิ้นสุด
+                <label className="grid gap-1 text-xs text-[var(--muted)]" data-form-field>
+                  <span data-field-caption>วันสิ้นสุด</span>
                   <input
                     aria-label="วันสิ้นสุด"
                     className="cm-date-picker-input min-h-9 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3 text-sm text-[var(--ink)]"
                     readOnly
                     type="text"
-                    value={formatCompactThaiDate(draftEndDate)}
+                    value={formatCompactThaiDate(draftEndDate)} data-form-control placeholder=" "
                   />
                 </label>
               </div>

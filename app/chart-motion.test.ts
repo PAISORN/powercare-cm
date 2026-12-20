@@ -13,6 +13,7 @@ describe("chart entry motion", () => {
     const content = [
       readProjectFile("app/dashboardcm/page.tsx"),
       readProjectFile("app/dashboardcm/cm-dashboard-visuals.tsx"),
+      readProjectFile("components/dashboard-workspace-trend.tsx"),
     ].join("\n");
 
     expect(content).toContain("cm-donut-motion");

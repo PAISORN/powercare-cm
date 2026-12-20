@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { Clock, Save } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AdminScopeHiddenFields, AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
@@ -63,7 +64,7 @@ export default async function AdminSlaPage({
           <Clock aria-hidden="true" size={17} />
           Admin Settings
         </p>
-        <h1 className="mt-3 text-3xl font-extrabold">SLA Settings</h1>
+        <h1 className="mt-3 text-3xl font-extrabold"><WorkspaceArtwork name="clock" placement="title" />SLA Settings</h1>
         <p className="mt-2 max-w-2xl text-[var(--muted)]">
           กำหนดจำนวนวันแจ้งเตือนงานค้างตาม Site เพื่อให้แต่ละหน่วยงานมี SLA ที่เหมาะกับงานของตัวเอง
         </p>
@@ -77,17 +78,17 @@ export default async function AdminSlaPage({
 
       <form action={updateSla} className="mt-6 grid max-w-3xl gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:grid-cols-3">
         <AdminScopeHiddenFields scope={scope} />
-        <label className="grid gap-2 text-sm font-semibold">
-          ค้างรับงาน
-          <input className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" min={1} name="claimDays" type="number" defaultValue={sla.claimDays} />
+        <label className="grid gap-2 text-sm font-semibold" data-form-field>
+          <span data-field-caption>ค้างรับงาน</span>
+          <input className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" min={1} name="claimDays" type="number" defaultValue={sla.claimDays} data-form-control placeholder=" " />
         </label>
-        <label className="grid gap-2 text-sm font-semibold">
-          ค้างดำเนินการ
-          <input className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" min={1} name="executionDays" type="number" defaultValue={sla.executionDays} />
+        <label className="grid gap-2 text-sm font-semibold" data-form-field>
+          <span data-field-caption>ค้างดำเนินการ</span>
+          <input className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" min={1} name="executionDays" type="number" defaultValue={sla.executionDays} data-form-control placeholder=" " />
         </label>
-        <label className="grid gap-2 text-sm font-semibold">
-          ค้างตรวจปิด
-          <input className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" min={1} name="reviewDays" type="number" defaultValue={sla.reviewDays} />
+        <label className="grid gap-2 text-sm font-semibold" data-form-field>
+          <span data-field-caption>ค้างตรวจปิด</span>
+          <input className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" min={1} name="reviewDays" type="number" defaultValue={sla.reviewDays} data-form-control placeholder=" " />
         </label>
         <button className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-[var(--primary)] px-5 font-bold text-white transition hover:bg-[var(--primary-strong)] sm:col-span-3" type="submit">
           <Save aria-hidden="true" size={18} />

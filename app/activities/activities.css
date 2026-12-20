@@ -1,0 +1,170 @@
+.my-activities .dashboard-workspace-heading { align-items: center; }
+
+.my-activities-panel { padding: clamp(0.85rem, 2cqw, 1.35rem); }
+.my-activities-panel-header,
+.my-activities-panel-header > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+.my-activities-panel-header { justify-content: space-between; }
+.my-activities-panel-header h2 { margin: 0; color: var(--ink); font-size: clamp(1.12rem, 2.4cqw, 1.4rem); font-weight: 740; }
+.my-activities-panel-header > div:first-child > span { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+.my-activities-view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface);
+}
+.my-activities-view-toggle a,
+.my-activities-tabs a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 670;
+  text-decoration: none;
+}
+.my-activities-view-toggle a { min-width: 4.3rem; padding-inline: 0.65rem; border-radius: 0.55rem; }
+.my-activities-view-toggle a[aria-current] { background: #e0ecff; color: var(--primary-strong); }
+
+.my-activities-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  margin-top: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.my-activities-tabs a { padding: 0.55rem clamp(0.45rem, 1.4cqw, 1rem); gap: 0.35rem; border-bottom: 3px solid transparent; }
+.my-activities-tabs a span { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.my-activities-tabs a[aria-current] { border-bottom-color: var(--primary); color: var(--primary-strong); }
+.my-activities-tabs a[aria-current] span { color: inherit; }
+.my-activities-tabs a:hover,
+.my-activities-view-toggle a:not([aria-current]):hover { background: var(--soft); }
+
+.my-activities-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-block: 0.85rem 1rem; }
+.my-activities-filters label { position: relative; display: block; min-width: 0; }
+.my-activities-filters :is(.my-activities-search, button) { grid-column: 1 / -1; }
+.my-activities-filters :is(input, select) {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+.my-activities-filters input { padding: 0.5rem 0.65rem 0.5rem 2.1rem; }
+.my-activities-filters select { padding: 0.5rem 2rem 0.5rem 0.65rem; appearance: none; }
+.my-activities-filters button { min-width: 5.4rem; min-height: 2.75rem; cursor: pointer; }
+.my-activities-filters svg { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.my-activities-search svg { left: 0.65rem; }
+.my-activities-select svg { right: 0.65rem; }
+.my-activities :is(a, input, select):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.my-activities-feed { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.my-activities-feed > li { min-width: 0; }
+.my-activity-entry {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "identity badges" "subject subject" "date chevron";
+  align-items: start;
+  gap: 0.55rem 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.my-activity-entry:hover,
+.my-activity-entry[aria-current] { border-color: #a9c2e7; background: #f7faff; }
+.my-activity-id { display: flex; grid-area: identity; min-width: 0; align-items: center; gap: 0.45rem; color: var(--muted); font-size: 0.77rem; font-weight: 640; overflow-wrap: anywhere; }
+.my-activity-id .workspace-artwork-icon { width: 2rem; }
+.my-activity-badges { display: flex; grid-area: badges; max-width: 10rem; flex-wrap: wrap; align-self: center; justify-content: flex-end; gap: 0.25rem; }
+.my-activity-status {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--activity-color) 14%, var(--surface));
+  color: color-mix(in srgb, var(--activity-color) 53%, #101828);
+  font-size: 0.72rem;
+  font-weight: 660;
+  line-height: 1.4;
+}
+.my-activity-status.activity-tone-cyan { --activity-color: #2671cc; }
+.my-activity-subject { grid-area: subject; min-width: 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line); }
+.my-activity-subject h3 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 730; line-height: 1.35; overflow-wrap: anywhere; }
+.my-activity-subject p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; }
+.my-activity-date { grid-area: date; align-self: center; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.my-activity-chevron { grid-area: chevron; align-self: center; justify-self: end; color: var(--muted); }
+.my-activity-entry:hover .my-activity-chevron { color: var(--primary); }
+
+.my-activities-feed[data-view="current"] { gap: 0; border-block: 1px solid var(--line); }
+.my-activities-feed[data-view="current"] > li + li { border-top: 1px solid var(--line); }
+.my-activities-feed[data-view="current"] .my-activity-entry { border-color: transparent; border-radius: 0.4rem; }
+
+.my-activities-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.85rem; color: var(--muted); font-size: 0.8rem; }
+.my-activities-footer p { margin: 0; }
+.my-activities-pagination { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.my-activities-pagination > * { display: inline-grid; min-width: 2.6rem; min-height: 2.6rem; place-items: center; border: 1px solid var(--line); border-radius: 0.5rem; color: var(--ink); font-weight: 650; }
+.my-activities-pagination a[aria-current], .my-activities-pagination a:hover { background: #e0ecff; color: var(--primary-strong); }
+.my-activities-pagination span { opacity: 0.45; }
+
+.my-activities-empty { display: grid; min-height: 10.5rem; justify-items: center; align-content: center; gap: 0.7rem; padding: 1rem; border: 1px dashed var(--line); border-radius: 0.75rem; color: var(--muted); text-align: center; }
+.my-activities-empty p { margin: 0; font-size: 0.88rem; }
+.my-activities-notice { margin: 0; padding: 0.75rem 1rem; border: 1px solid #baddcf; border-radius: 0.65rem; background: #ebf7f0; color: #145837; }
+.my-activities-notice[data-error] { border-color: #f2c6cc; background: #fff1f2; color: #9e273b; }
+
+.activity-action-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 36rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 2rem rgb(20 40 68 / 20%);
+}
+.activity-action-drawer::backdrop { background: rgb(15 23 42 / 33%); }
+.my-activities-drawer-content { min-height: 100%; padding: clamp(0.9rem, 3vw, 1.35rem); }
+.my-activities-drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; }
+.my-activities-drawer-header h2 { margin: 0; font-size: 1.18rem; font-weight: 740; }
+
+@container dashboard-workspace (min-width: 37rem) {
+  .my-activities-feed[data-view="visual"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container dashboard-workspace (min-width: 44rem) {
+  .my-activities-filters { grid-template-columns: minmax(0, 1fr) minmax(8rem, 0.37fr) minmax(6rem, 0.26fr) auto; }
+  .my-activities-filters :is(.my-activities-search, button) { grid-column: auto; }
+  .my-activities-feed[data-view="current"] .my-activity-entry {
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 1.9fr) minmax(6rem, 0.8fr) auto auto;
+    grid-template-rows: auto;
+    grid-template-areas: "identity subject badges date chevron";
+    align-items: center;
+  }
+  .my-activities-feed[data-view="current"] .my-activity-subject { padding-bottom: 0; border-bottom: 0; }
+  .my-activities-feed[data-view="current"] .my-activity-badges { justify-content: flex-start; }
+}
+
+@container dashboard-workspace (min-width: 66rem) {
+  .my-activities-feed[data-view="visual"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-activity-entry { transition: none; }
+}

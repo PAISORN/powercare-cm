@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { CmDateFilterBar } from "./cm-date-filter-bar";
+import { WorkspaceArtwork } from "./workspace-artwork";
 import type { CmDateFilterInput } from "../modules/filters/cm-date-filter";
 
 export function StoreDashboardFilter({
@@ -15,12 +16,12 @@ export function StoreDashboardFilter({
   const clearHref = `/dashboardstore?organizationId=${encodeURIComponent(organizationId)}&plantId=${encodeURIComponent(plantId)}`;
 
   return (
-    <details className="group relative z-20" data-testid="store-dashboard-filter">
-      <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
-        <SlidersHorizontal aria-hidden="true" size={17} />
+    <details className="dashboard-workspace-filter group" data-testid="store-dashboard-filter" name="dashboard-controls">
+      <summary className="dashboard-workspace-control cursor-pointer list-none">
+        <WorkspaceArtwork name="settings" placement="icon" />
         ตัวกรอง
         {activeDateFilter ? (
-          <span className="grid size-6 place-items-center rounded-full bg-white/20 text-[11px]">
+          <span className="grid size-5 place-items-center rounded-full bg-[var(--soft)] text-[11px] text-[var(--primary)]">
             1
           </span>
         ) : null}
@@ -31,7 +32,7 @@ export function StoreDashboardFilter({
         />
       </summary>
 
-      <form className="dashboard-glass-card mt-4 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow)]" method="get">
+      <form className="dashboard-workspace-filter-data" method="get">
         <input name="organizationId" type="hidden" value={organizationId} />
         <input name="plantId" type="hidden" value={plantId} />
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
@@ -46,7 +47,7 @@ export function StoreDashboardFilter({
             label="ช่วงวันที่ของรายการเคลื่อนไหว"
           />
           <button className="inline-flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-5 font-extrabold text-white shadow-sm transition hover:bg-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]" type="submit">
-            <SlidersHorizontal aria-hidden="true" size={18} />
+            <WorkspaceArtwork name="search" placement="icon" />
             แสดงข้อมูล
           </button>
           <Link className="inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-2xl border border-[var(--line)] px-5 font-bold transition hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]" href={clearHref}>

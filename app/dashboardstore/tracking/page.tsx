@@ -1,16 +1,21 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import {
   CheckCircle2,
-  ClipboardCheck,
   ClipboardList,
   PackageCheck,
-  PackageSearch,
+  Printer,
   Search,
   ShoppingCart,
   UserRound,
   XCircle,
 } from "lucide-react";
+import Form from "next/form";
+import Link from "next/link";
+import { canPrintSparePartIssueDocument } from "../../../modules/store/store-issue-print-permission";
+import { InventoryHeading } from "../inventory-heading";
+import "../inventory-workspace.css";
 import { redirect } from "next/navigation";
-import { AdminScopeHiddenFields, AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
+import { AdminScopeHiddenFields } from "../../../components/admin-site-scope-selector";
 import { formatThaiMediumDateTime } from "../../../lib/date-time/bangkok-time";
 import { db } from "../../../lib/db";
 import { requireUser } from "../../../lib/session";
@@ -67,33 +72,22 @@ export default async function StoreTrackingPage({ searchParams }: { searchParams
 
   return (
     <>
-      <div className="space-y-6">
-        <AdminSiteScopeSelector action="/dashboardstore/tracking" scope={scope} title="Site สำหรับติดตามใบเบิก" />
-
-        <section className="menu-heading-plain rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-7">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[var(--soft)] px-3 py-1.5 text-sm font-bold text-[var(--primary)]">
-            <PackageSearch size={16} />
-            Store Inventory
-          </p>
-          <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">Issue Tracking</h1>
-          <p className="mt-1 font-bold text-[var(--primary)]">ติดตามสถานะใบเบิก</p>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            ค้นหาเลขที่ใบเบิก เพื่อดูสถานะล่าสุด รายละเอียดอะไหล่ และประวัติการดำเนินงานภายใน Site
-          </p>
-        </section>
-
-        <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)]">
-          <form action="/dashboardstore/tracking" className="flex flex-col gap-3 sm:flex-row">
+      <div className="module-workspace inventory-workspace">
+        <InventoryHeading artwork="search" title="Issue Tracking" description="ติดตามสถานะใบเบิกด้วยเลขที่ใบเบิก" route="/dashboardstore/tracking" scope={scope}
+          actions={issue && canPrintSparePartIssueDocument(user, issue) ? <Link className="dashboard-workspace-control" href={"/dashboardstore/issue/" + issue.id + "/print"} target="_blank" rel="noreferrer"><Printer aria-hidden="true" size={17} />Print / PDF</Link> : undefined}
+        />
+        <section className="dashboard-workspace-panel">
+          <Form action="/dashboardstore/tracking" className="inventory-toolbar-row" scroll={false}>
             <AdminScopeHiddenFields scope={scope} />
-            <label className="flex-1">
-              <span className="sr-only">เลขที่ใบเบิก</span>
-              <input className={inputClass} defaultValue={number} name="number" placeholder="เช่น SI-RTB-2026-07-0001" required />
+            <label className="inventory-field" data-form-field>
+              <span data-field-caption>เลขที่ใบเบิก</span>
+              <input className={inputClass} defaultValue={number} name="number" placeholder="เช่น SI-RTB-2026-07-0001" required data-form-control />
             </label>
             <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 font-bold text-white transition hover:brightness-105">
               <Search size={18} />
               ค้นหา
             </button>
-          </form>
+          </Form>
         </section>
 
         {number && !issue ? (
@@ -103,29 +97,17 @@ export default async function StoreTrackingPage({ searchParams }: { searchParams
         ) : null}
 
         {issue ? (
-          <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-7">
-            <div className="grid gap-5 xl:grid-cols-[1fr_auto]">
-              <div>
-                <p className="text-sm font-semibold text-[var(--muted)]">สถานะล่าสุด</p>
-                <h2 className={`mt-1 text-3xl font-extrabold ${statusTextClass(issue.status)}`}>{statusLabel(issue.status)}</h2>
-                <p className="mt-2 font-mono text-lg font-extrabold text-[var(--primary)]">{issue.number}</p>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  {issue.cmWork ? `${issue.cmWork.machineName} · ${issue.cmWork.problemTitle}` : "ใบเบิกอะไหล่โดยตรง"}
-                </p>
-              </div>
-              <div className="grid content-start gap-1 text-sm xl:text-right">
-                <p><strong>Organization:</strong> {issue.organization.name}</p>
-                <p><strong>Site:</strong> {issue.plant.name}</p>
-                <p><strong>ประเภท:</strong> {issueTypeLabel(issue.issueType)}</p>
-                <p><strong>เลขที่ CM:</strong> {issue.cmWork?.number ?? "-"}</p>
-              </div>
-            </div>
-
-            <StoreTrackingStepper issue={issue} />
-
-            <div className="mt-8 grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 sm:p-5">
-                <h3 className="flex items-center gap-2 text-lg font-bold"><ClipboardList size={19} /> รายละเอียดใบเบิก</h3>
+          <>
+            <div className="inventory-two-columns">
+              <article className="dashboard-workspace-panel" aria-label="รายละเอียดใบเบิก">
+                <header className="border-b border-[var(--line)] pb-3">
+                  <h2 className="inventory-section-title"><WorkspaceArtwork name="work-order" placement="icon" />{issue.number}</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="inventory-pill" data-tone={issueStatusTone(issue.status)}>{statusLabel(issue.status)}</span>
+                    <span className="text-sm text-[var(--muted)]">{issueTypeLabel(issue.issueType)}</span>
+                  </div>
+                  {issue.cmWork ? <p className="mt-2 text-sm text-[var(--muted)]">{issue.cmWork.number} · {issue.cmWork.machineName} · {issue.cmWork.problemTitle}</p> : null}
+                </header>
                 <dl className="mt-4 grid gap-3 text-sm">
                   <InfoRow label="ผู้ขอเบิก" value={issue.requesterUser?.fullName ?? issue.requesterName} />
                   <InfoRow label="หน่วยงาน / แผนก" value={issue.requesterUser?.department ?? issue.requesterDepartment ?? "-"} />
@@ -146,10 +128,10 @@ export default async function StoreTrackingPage({ searchParams }: { searchParams
                     <strong>เหตุผล:</strong> {issue.rejectReason}
                   </p>
                 ) : null}
-              </div>
+              </article>
 
-              <div>
-                <h3 className="flex items-center gap-2 text-lg font-bold"><ClipboardCheck size={19} /> ประวัติสถานะ</h3>
+              <article className="dashboard-workspace-panel">
+                <h2 className="inventory-section-title"><WorkspaceArtwork name="clock" placement="icon" />ประวัติสถานะ</h2>
                 <div className="mt-4 grid gap-0">
                   {auditEvents.length ? auditEvents.map((event, index) => {
                     const details = readAuditDetails(event.afterJson);
@@ -167,15 +149,19 @@ export default async function StoreTrackingPage({ searchParams }: { searchParams
                     <TimelineRow active actor={issue.requesterName} note={issue.note} time={issue.requestedAt} title="ส่งคำขอเบิก" />
                   )}
                 </div>
-              </div>
+                <details className="border-t border-[var(--line)] pt-3">
+                  <summary className="cursor-pointer text-sm font-semibold">ขั้นตอนการดำเนินการ</summary>
+                  <StoreTrackingStepper issue={issue} />
+                </details>
+              </article>
             </div>
 
-            <div className="mt-8">
+            <section className="dashboard-workspace-panel">
               <div className="flex flex-wrap items-end justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-lg font-bold"><ShoppingCart size={19} /> รายการอะไหล่</h3>
+                <h2 className="inventory-section-title"><WorkspaceArtwork name="inventory" placement="icon" />รายการอะไหล่</h2>
                 <p className="text-sm font-semibold text-[var(--muted)]">{formatQty(issue.items.length)} รายการ</p>
               </div>
-              <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--line)]">
+              <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--line)]">
                 {issue.items.map((item, index) => (
                   <article className="grid gap-3 border-b border-[var(--line)] bg-[var(--card)] p-4 last:border-b-0 lg:grid-cols-[44px_minmax(190px,1.3fr)_minmax(150px,0.85fr)_minmax(130px,0.8fr)_auto] lg:items-center" key={item.id}>
                     <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--soft)] text-sm font-extrabold text-[var(--primary)]">{index + 1}</span>
@@ -200,8 +186,8 @@ export default async function StoreTrackingPage({ searchParams }: { searchParams
                   </article>
                 ))}
               </div>
-            </div>
-          </section>
+            </section>
+          </>
         ) : null}
       </div>
     </>
@@ -305,11 +291,11 @@ function statusLabel(status: string) {
   return labels[status] ?? status;
 }
 
-function statusTextClass(status: string) {
-  if (status === StoreIssueStatus.ISSUED) return "text-emerald-500";
-  if ([StoreIssueStatus.ENGINEER_REJECTED, StoreIssueStatus.STORE_REJECTED, StoreIssueStatus.NOT_ENOUGH_STOCK, StoreIssueStatus.CANCELED].includes(status as never)) return "text-red-500";
-  if (status === StoreIssueStatus.RETURNED_FOR_EDIT) return "text-amber-500";
-  return "text-[var(--primary)]";
+function issueStatusTone(status: string) {
+  if (status === StoreIssueStatus.ISSUED) return "green";
+  if ([StoreIssueStatus.ENGINEER_REJECTED, StoreIssueStatus.STORE_REJECTED, StoreIssueStatus.NOT_ENOUGH_STOCK, StoreIssueStatus.CANCELED].includes(status as never)) return "red";
+  if (status === StoreIssueStatus.RETURNED_FOR_EDIT) return "amber";
+  return "blue";
 }
 
 function issueTypeLabel(type: string) {

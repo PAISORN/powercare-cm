@@ -29,7 +29,7 @@ describe("Inventory issue page", () => {
     expect(source).toContain("{!trackingOnly ? (");
     expect(source).toContain("{trackingOnly ? (");
     expect(source).toContain("IssuePageHeader");
-    expect(headerSource).toContain("all-work-heading stock-issue-heading");
+    expect(headerSource).toContain("<InventoryHeading");
     expect(headerSource).toContain('aria-label="Stock Issue views"');
     expect(headerSource).toContain("IssueTrackingFilterPanel");
     expect(source).toContain("IssuePageFeedback");
@@ -40,19 +40,19 @@ describe("Inventory issue page", () => {
     expect(resultsSource).toContain('id="issue-tracking"');
     expect(resultsSource).toContain("TrackingStat");
     expect(resultsSource).toContain('aria-label="Issue status KPI strip"');
-    expect(resultsSource).toContain("dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide");
-    expect(resultsSource).toContain("dashboard-kpi-carousel");
-    expect(filterSource).toContain("Issue Filters");
+    expect(resultsSource).toContain("<DashboardMetricBody");
+    expect(resultsSource).toContain("dashboard-workspace-metrics");
+    expect(filterSource).toContain('aria-label="ค้นหาใบเบิก"');
     expect(filterSource).toContain('data-testid="issue-filter-bar"');
     expect(filterSource).toContain('aria-label="ตัวกรอง Stock Issue"');
-    expect(filterSource).toMatch(
+    expect(filterSource).not.toMatch(
       /<details[^>]*data-testid="issue-filter-bar"[^>]*\bopen>/,
     );
     expect(filterSource).toContain(
       "ตัวกรอง · {issueKindLabel(query.itemKind)}",
     );
     expect(source).toContain("defaultInventoryItemKind(user)");
-    expect(resultsSource).toContain("Issue Results");
+    expect(resultsSource).toContain("ผลการค้นหาใบเบิก");
     expect(createSource).toContain("hideHeader");
     expect(createSource).toContain("IssueRequestForm");
     expect(createSource).toContain("createIssueAction");
@@ -77,7 +77,7 @@ describe("Inventory issue page", () => {
     expect(filterSource).toContain("PreserveListPositionForm");
   });
 
-  it("renders the latest issue list as compact two-line rows", () => {
+  it("renders the latest issue list in responsive columns with a details drawer", () => {
     const source = readFileSync("app/dashboardstore/issue/page.tsx", "utf8");
     const rowSource = readFileSync(
       "app/dashboardstore/issue/issue-tracking-row.tsx",
@@ -95,15 +95,10 @@ describe("Inventory issue page", () => {
     expect(source).toContain("IssueTrackingResults");
     expect(resultsSource).toContain("IssueTrackingRow");
     expect(rowSource).toContain("issue-row-two-line");
-    expect(rowSource).toContain(
-      "rounded-2xl border border-[var(--line)] bg-[var(--soft)]",
-    );
+    expect(rowSource).toContain("inventory-issue-queue-row");
     expect(rowSource).toContain("const rowId = `issue-row-${issue.id}`");
-    expect(resultsSource).toContain('className="mt-4 grid gap-4"');
-    expect(resultsSource).not.toContain(
-      'className="mt-4 overflow-hidden rounded-2xl border border-[var(--line)]"',
-    );
-    expect(rowSource).toContain("truncate");
+    expect(resultsSource).toContain('className="inventory-issue-queue-columns"');
+    expect(rowSource).toContain('className="inventory-issue-queue-columns"');
     expect(resultsSource).toContain("buildIssueTrackingInspectHref");
     expect(resultsSource).toContain("inspectIssueId");
     expect(rowSource).toContain("PreserveListPositionLink");

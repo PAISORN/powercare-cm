@@ -125,8 +125,8 @@ export function SparePartBarcodeScanner({
 
             {message ? <p className="mt-3 rounded-xl bg-amber-500/10 px-3 py-2 text-sm font-bold text-amber-700 dark:text-amber-300" role="status">{message}</p> : null}
 
-            <div className="mt-4 grid gap-2">
-              <label className="text-sm font-bold" htmlFor="manual-barcode">กรอกรหัสแทนการสแกน</label>
+            <div className="mt-4 grid gap-2" data-form-field>
+              <label className="text-sm font-bold" htmlFor="manual-barcode" data-field-caption>กรอกรหัสแทนการสแกน</label>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                 <span className="relative">
                   <Keyboard className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={17} />
@@ -142,7 +142,7 @@ export function SparePartBarcodeScanner({
                       }
                     }}
                     placeholder="Item code หรือรหัสอะไหล่"
-                    value={manualCode}
+                    value={manualCode} data-form-control
                   />
                 </span>
                 <button className="min-h-12 rounded-xl bg-[var(--primary)] px-4 font-bold text-white" onClick={submitManualCode} type="button">เลือก</button>

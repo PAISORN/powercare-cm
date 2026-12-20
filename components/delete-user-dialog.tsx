@@ -44,14 +44,14 @@ export function DeleteUserDialog({ action, fullName, userId, username }: DeleteU
 
             <form action={action} className="mt-5 grid gap-3">
               <input name="userId" type="hidden" value={userId} />
-              <label className="grid gap-1 text-sm font-semibold">
-                กรอกรหัสผ่าน Admin เพื่อยืนยัน
+              <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                <span data-field-caption>กรอกรหัสผ่าน Admin เพื่อยืนยัน</span>
                 <input
                   autoComplete="current-password"
                   name="adminPassword"
                   required
                   type="password"
-                  className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]"
+                  className="rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 text-[var(--ink)]" data-form-control placeholder=" "
                 />
               </label>
               <div className="mt-2 flex flex-wrap justify-end gap-2">

@@ -73,8 +73,8 @@ export function StockPagination({
                 plantId: scope.plant.id,
               }}
             />
-            <label className="inline-flex items-center gap-1 font-bold">
-              ไปหน้า
+            <label className="inline-flex items-center gap-1 font-bold" data-form-field>
+              <span data-field-caption>ไปหน้า</span>
               <input
                 aria-label="เลขหน้า"
                 className="h-9 w-16 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-center font-bold text-[var(--ink)] outline-none focus:border-[var(--primary)]"
@@ -83,7 +83,7 @@ export function StockPagination({
                 min="1"
                 name="page"
                 required
-                type="number"
+                type="number" data-form-control placeholder=" "
               />
             </label>
             <button

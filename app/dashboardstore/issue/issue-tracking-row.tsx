@@ -86,35 +86,27 @@ export function IssueTrackingRow({
 
   return (
     <article
-      className="issue-row-two-line rounded-2xl border border-[var(--line)] bg-[var(--soft)] transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-[var(--surface)] hover:shadow-[var(--shadow)]"
+      className="issue-row-two-line inventory-issue-queue-row"
       data-drawer-open={inspected ? "true" : undefined}
       id={rowId}
     >
-      <div className="hidden h-1 bg-[var(--primary)]" />
-      <div className="p-4">
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <div>
+        <div className="inventory-issue-queue-columns">
           <div className="min-w-0">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <p className="truncate font-mono text-lg font-black tracking-tight text-[var(--ink)] sm:text-xl">
-                {issue.number}
-              </p>
-              <StoreIssueStatusBadge status={issue.status} />
-            </div>
-            <p className="mt-1 truncate text-sm text-[var(--muted)]">
-              {issue.cmWork?.number
-                ? `CM: ${issue.cmWork.number}`
-                : "Direct issue"}{" "}
-              · {issue.requesterUser?.fullName ?? issue.requesterName} ·{" "}
-              {formatThaiMediumDateTime(issue.requestedAt)}
-            </p>
-            <p className="mt-2 line-clamp-2 text-sm font-semibold sm:text-base">
-              {issue.note ?? itemSummary ?? "-"}
-            </p>
-            <p className="mt-2 truncate text-xs font-bold text-[var(--muted)]">
-              {issueKindLabel(issue.itemKind)} {issue.items.length} รายการ
-            </p>
+            <p className="wrap-anywhere font-bold text-[var(--ink)]">{issue.number}</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">{formatThaiMediumDateTime(issue.requestedAt)}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="min-w-0">
+            <p className="font-semibold">{issue.requesterUser?.fullName ?? issue.requesterName}</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">{issue.requesterDepartment ?? "—"}</p>
+          </div>
+          <p className="text-sm text-[var(--muted)]">{issue.cmWork?.number ?? "เบิกโดยตรง"}</p>
+          <div className="min-w-0">
+            <p className="line-clamp-2 text-sm font-semibold">{itemSummary ?? issue.note ?? "—"}</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">{issueKindLabel(issue.itemKind)} {issue.items.length} รายการ</p>
+          </div>
+          <div><StoreIssueStatusBadge status={issue.status} /></div>
+          <div className="flex flex-wrap items-center gap-2">
             {canPrintSparePartIssueDocument(viewer, issue) ? (
               <Link
                 className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--line)] px-4 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
@@ -132,7 +124,7 @@ export function IssueTrackingRow({
               storageKey={storageKey}
               targetId={rowId}
             >
-              ตรวจสอบใบเบิก
+              เปิดใบเบิก
             </PreserveListPositionLink>
           </div>
           {inspected ? (
@@ -218,9 +210,9 @@ export function IssueTrackingRow({
                         returnTo={returnTo}
                         scope={scope}
                       />
-                      <label className="grid gap-1 text-sm font-bold">
-                        Reason
-                        <input className={inputClass} name="reason" />
+                      <label className="grid gap-1 text-sm font-bold" data-form-field>
+                        <span data-field-caption>Reason</span>
+                        <input className={inputClass} name="reason" data-form-control placeholder=" " />
                       </label>
                       <DecisionButton
                         decision="APPROVE"
@@ -275,12 +267,12 @@ export function IssueTrackingRow({
                           returnTo={returnTo}
                           scope={scope}
                         />
-                        <label className="grid gap-1 text-sm font-bold">
-                          Not enough reason
+                        <label className="grid gap-1 text-sm font-bold" data-form-field>
+                          <span data-field-caption>Not enough reason</span>
                           <input
                             className={inputClass}
                             name="reason"
-                            required
+                            required data-form-control placeholder=" "
                           />
                         </label>
                         <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-500/30 px-4 font-bold text-red-600 transition hover:bg-red-500/10">
@@ -303,9 +295,9 @@ export function IssueTrackingRow({
                         returnTo={returnTo}
                         scope={scope}
                       />
-                      <label className="grid gap-1 text-sm font-bold">
-                        เหตุผลการยกเลิก
-                        <input className={inputClass} name="reason" required />
+                      <label className="grid gap-1 text-sm font-bold" data-form-field>
+                        <span data-field-caption>เหตุผลการยกเลิก</span>
+                        <input className={inputClass} name="reason" required data-form-control placeholder=" " />
                       </label>
                       <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-500/35 px-4 font-bold text-red-600 transition hover:bg-red-500/10">
                         <XCircle size={17} /> ยกเลิกใบเบิก

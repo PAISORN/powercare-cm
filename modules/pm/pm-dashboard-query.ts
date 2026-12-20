@@ -23,6 +23,9 @@ export async function getPmDashboardSummary(
   const yearKey = todayDateKey.slice(0, 4);
   const yearStart = `${yearKey}-01-01`;
   const yearEnd = `${yearKey}-12-31`;
+  const previousYearStart = `${Number(yearKey) - 1}-01-01`;
+  const previousMonthKey = shiftMonth(monthStart, -1).slice(0, 7);
+  const previousDateKey = shiftDate(todayDateKey, -1);
   const trendStart = shiftMonth(monthStart, -5);
   const nextWeekEnd = shiftDate(todayDateKey, 6);
   const scopedPlan = {
@@ -40,7 +43,7 @@ export async function getPmDashboardSummary(
     upcomingWorks,
     trendWorks,
     commentWorks,
-    annualWorks,
+    comparableWorks,
   ] = await Promise.all([
     db.pmWork.findMany({
       where: {
@@ -153,7 +156,7 @@ export async function getPmDashboardSummary(
         ...scopedWork,
         pmPlan: {
           ...scopedPlan,
-          plannedDateKey: { gte: yearStart, lte: yearEnd },
+          plannedDateKey: { gte: previousYearStart, lte: yearEnd },
         },
       },
       select: {
@@ -181,6 +184,8 @@ export async function getPmDashboardSummary(
     (work) => work.pmPlan.plannedDateKey === todayDateKey,
   ).length;
   const total = monthlyWorks.length;
+  const annualWorks = comparableWorks.filter((work) => work.pmPlan.plannedDateKey >= yearStart);
+  const previousAnnualWorks = comparableWorks.filter((work) => work.pmPlan.plannedDateKey < yearStart);
   const annualCompleted = annualWorks.filter(
     (work) => work.status === PmWorkStatus.COMPLETED,
   ).length;
@@ -262,6 +267,15 @@ export async function getPmDashboardSummary(
       todayTotal: todayWorks.length,
       todayCompleted,
       todayCompletionPercent: percent(todayCompleted, todayWorks.length),
+    },
+    previousMetrics: {
+      annualTotal: previousAnnualWorks.length,
+      annualCompleted: previousAnnualWorks.filter((work) => work.status === PmWorkStatus.COMPLETED).length,
+      monthTotal: comparableWorks.filter((work) => work.pmPlan.plannedDateKey.startsWith(previousMonthKey)).length,
+      todayTotal: comparableWorks.filter((work) => work.pmPlan.plannedDateKey === previousDateKey).length,
+      canceledDays: new Set(previousAnnualWorks
+        .filter((work) => work.status === PmWorkStatus.CANCELED)
+        .map((work) => work.pmPlan.plannedDateKey)).size,
     },
     statusOverview: {
       total: annualWorks.length,

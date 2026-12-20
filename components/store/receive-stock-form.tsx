@@ -2,6 +2,7 @@
 
 import { Beaker, Droplets, FilterX, Minus, Package, PackagePlus, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { WorkspaceArtwork } from "../workspace-artwork";
 
 type StoreOption = { id: string; name: string; code: string; categoryName?: string };
 type SparePartOption = {
@@ -17,7 +18,9 @@ type SparePartOption = {
   typeName?: string;
   stocks: Array<{ storeId: string; quantity: number }>;
 };
-type ReceiveLine = { id: number; storeId: string; sparePartId: string; sparePartSearch: string };
+type ReceiveLine = { id: number; storeId: string; sparePartId: string; sparePartSearch: string; quantity: string; unitPrice: string };
+const emptyLine = { storeId: "", sparePartId: "", sparePartSearch: "", quantity: "", unitPrice: "" };
+const baht = new Intl.NumberFormat("th-TH", { style: "currency", currency: "THB" });
 type StockStatus = "ALL" | "ENOUGH" | "LOW" | "OUT";
 type ReceiveFilters = {
   search: string;
@@ -54,7 +57,7 @@ export function ReceiveStockForm({
   stores,
   spareParts,
 }: ReceiveStockFormProps) {
-  const [lines, setLines] = useState<ReceiveLine[]>([{ id: 1, storeId: "", sparePartId: "", sparePartSearch: "" }]);
+  const [lines, setLines] = useState<ReceiveLine[]>([{ ...emptyLine, id: 1 }]);
   const [filters, setFilters] = useState<ReceiveFilters>(initialFilters);
   const [itemKind, setItemKind] = useState<"SPARE_PART" | "CHEMICAL" | "OIL">("SPARE_PART");
   const canSubmit = stores.length > 0 && spareParts.length > 0;
@@ -75,13 +78,18 @@ export function ReceiveStockForm({
   const filteredStores = filters.storeId === "ALL"
     ? stores
     : stores.filter((store) => store.id === filters.storeId);
+  const selectedLines = lines.filter((line) => line.sparePartId);
+  const totalValue = selectedLines.reduce((sum, line) => sum + Number(line.quantity) * Number(line.unitPrice), 0);
+
+  function updateLine(id: number, inputs: Partial<Omit<ReceiveLine, "id">>) {
+    setLines((current) => current.map((line) => line.id === id ? { ...line, ...inputs } : line));
+  }
 
   function addLine() {
     setLines((current) => [...current, {
+      ...emptyLine,
       id: Math.max(...current.map((line) => line.id)) + 1,
       storeId: filters.storeId === "ALL" ? "" : filters.storeId,
-      sparePartId: "",
-      sparePartSearch: "",
     }]);
   }
 
@@ -90,39 +98,39 @@ export function ReceiveStockForm({
   }
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="inventory-receive-form space-y-4">
       <input name="organizationId" type="hidden" value={organizationId} />
       <input name="plantId" type="hidden" value={plantId} />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <label className={labelClass}>
-          วันที่รับเข้า
+        <label className={labelClass} data-form-field>
+          <span data-field-caption>วันที่รับเข้า</span>
           <input
             className={inputClass}
             defaultValue={toLocalDateTimeInput(new Date())}
             name="receivedAt"
             required
-            type="datetime-local"
+            type="datetime-local" data-form-control
           />
         </label>
-        <label className={labelClass}>
-          เลขที่เอกสารอ้างอิง
-          <input className={inputClass} name="referenceNo" />
+        <label className={labelClass} data-form-field>
+          <span data-field-caption>เลขที่เอกสารอ้างอิง</span>
+          <input className={inputClass} name="referenceNo" data-form-control placeholder=" " />
         </label>
-        <label className={labelClass}>
-          ผู้ขาย / Supplier
-          <input className={inputClass} name="supplierName" />
+        <label className={labelClass} data-form-field>
+          <span data-field-caption>ผู้ขาย / Supplier</span>
+          <input className={inputClass} name="supplierName" data-form-control placeholder=" " />
         </label>
-        <label className={labelClass}>
-          หมายเหตุ
-          <input className={inputClass} name="note" />
+        <label className={labelClass} data-form-field>
+          <span data-field-caption>หมายเหตุ</span>
+          <input className={inputClass} name="note" data-form-control placeholder=" " />
         </label>
       </div>
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-extrabold">รายการรับเข้า</h3>
+            <h2 className="inventory-section-title"><WorkspaceArtwork name="receive" placement="icon" />รายการรับเข้า</h2>
             <p className="text-sm text-[var(--muted)]">เพิ่มหลายรายการได้ในเอกสารเดียว</p>
           </div>
           <button className={secondaryButtonClass} onClick={addLine} type="button">
@@ -146,7 +154,7 @@ export function ReceiveStockForm({
               onClick={() => {
                 setItemKind(value);
                 setFilters(initialFilters);
-                setLines([{ id: 1, storeId: "", sparePartId: "", sparePartSearch: "" }]);
+                setLines([{ ...emptyLine, id: 1 }]);
               }}
               role="tab"
               type="button"
@@ -158,8 +166,8 @@ export function ReceiveStockForm({
         </div>
 
         <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 sm:grid-cols-2 xl:grid-cols-3">
-          <label className={labelClass}>
-            ค้นหาอะไหล่
+          <label className={labelClass} data-form-field>
+            <span data-field-caption>ค้นหาอะไหล่</span>
             <span className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={17} />
               <input
@@ -167,7 +175,7 @@ export function ReceiveStockForm({
                 className={`${inputClass} pl-10`}
                 onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))}
                 placeholder="รหัส, Item code, ชื่ออะไหล่"
-                value={filters.search}
+                value={filters.search} data-form-control
               />
             </span>
           </label>
@@ -205,16 +213,16 @@ export function ReceiveStockForm({
           return (
           <div
             key={line.id}
-            className="grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 lg:grid-cols-[minmax(160px,0.8fr)_minmax(240px,1.5fr)_110px_140px_auto]"
+            className="inventory-receive-line"
           >
-            <label className={labelClass}>
-              คลัง
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>คลัง</span>
               <select
                 className={inputClass}
                 name="storeId"
-                onChange={(event) => setLines((current) => current.map((item) => item.id === line.id ? { ...item, storeId: event.target.value } : item))}
+                onChange={(event) => updateLine(line.id, { storeId: event.target.value })}
                 required
-                value={line.storeId}
+                value={line.storeId} data-form-control
               >
                 <option disabled value="">
                   เลือกคลัง
@@ -226,8 +234,8 @@ export function ReceiveStockForm({
                 ))}
               </select>
             </label>
-            <label className={labelClass}>
-              อะไหล่
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>อะไหล่</span>
               <input name="sparePartId" type="hidden" value={line.sparePartId} />
               <span className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={17} />
@@ -238,13 +246,11 @@ export function ReceiveStockForm({
                   onChange={(event) => {
                     const text = event.target.value;
                     const selected = lineParts.find((part) => receivePartLabel(part) === text);
-                    setLines((current) => current.map((item) => item.id === line.id
-                      ? { ...item, sparePartSearch: text, sparePartId: selected?.id ?? "" }
-                      : item));
+                    updateLine(line.id, { sparePartSearch: text, sparePartId: selected?.id ?? "" });
                   }}
                   placeholder="พิมพ์รหัส Item code หรือชื่อ"
                   required
-                  value={line.sparePartSearch}
+                  value={line.sparePartSearch} data-form-control
                 />
                 <datalist id={`receive-parts-${line.id}`}>
                   {lineParts.map((part) => <option key={part.id} value={receivePartLabel(part)}>{receivePartLabel(part)}</option>)}
@@ -252,14 +258,15 @@ export function ReceiveStockForm({
               </span>
               {line.sparePartSearch && !line.sparePartId ? <span className="text-xs text-amber-600">กรุณาเลือกรายการจากคำแนะนำ</span> : null}
             </label>
-            <label className={labelClass}>
-              จำนวน
-              <input className={inputClass} min="0.01" name="quantity" required step="0.01" type="number" />
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>จำนวน</span>
+              <input className={inputClass} min="0.01" name="quantity" onChange={(event) => updateLine(line.id, { quantity: event.target.value })} required step="0.01" type="number" value={line.quantity} data-form-control placeholder=" " />
             </label>
-            <label className={labelClass}>
-              ราคาต่อหน่วย
-              <input className={inputClass} min="0" name="unitPrice" step="0.01" type="number" />
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>ราคาต่อหน่วย</span>
+              <input className={inputClass} min="0" name="unitPrice" onChange={(event) => updateLine(line.id, { unitPrice: event.target.value })} step="0.01" type="number" value={line.unitPrice} data-form-control placeholder=" " />
             </label>
+            <p className="self-end text-sm font-bold"><span className="block text-xs text-[var(--muted)]">รวม</span>{baht.format(Number(line.quantity) * Number(line.unitPrice))}</p>
             <button
               aria-label={`ลบรายการที่ ${index + 1}`}
               className="mt-auto flex size-12 items-center justify-center rounded-2xl border border-red-500/30 text-red-600 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-35"
@@ -281,7 +288,8 @@ export function ReceiveStockForm({
         </p>
       ) : null}
 
-      <div className="sticky bottom-3 z-10 flex justify-end rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-3 shadow-lg backdrop-blur">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)]/95 p-3 shadow-md backdrop-blur">
+        <p className="text-sm font-semibold" aria-live="polite">{selectedLines.length} รายการ · มูลค่ารวม <strong>{baht.format(totalValue)}</strong></p>
         <button
           className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--primary)] px-6 font-bold text-white transition hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!canSubmit}
@@ -308,9 +316,9 @@ function FilterSelect({
   value: string;
 }) {
   return (
-    <label className={labelClass}>
-      {label}
-      <select className={inputClass} disabled={disabled} onChange={(event) => onChange(event.target.value)} value={value}>
+    <label className={labelClass} data-form-field>
+      <span data-field-caption>{label}</span>
+      <select className={inputClass} disabled={disabled} onChange={(event) => onChange(event.target.value)} value={value} data-form-control>
         <option value="ALL">ทั้งหมด</option>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>

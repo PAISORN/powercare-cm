@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminStructureTabs } from "../../../components/admin-structure-tabs";
@@ -178,7 +179,7 @@ export default async function AdminSitesPage({
     <>
       <section className="menu-heading-plain rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow)]">
         <p className="text-sm font-semibold text-[var(--primary)]">Owner Admin</p>
-        <h1 className="mt-2 text-3xl font-extrabold">Sites</h1>
+        <h1 className="mt-2 text-3xl font-extrabold"><WorkspaceArtwork name="team" placement="title" />Sites</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
           Manage site records for {organization.name}. Each site can later have its own Site Admin, QR link, zones, users, and CM work.
         </p>
@@ -188,9 +189,9 @@ export default async function AdminSitesPage({
 
       {user.role === RoleName.ADMIN ? (
         <form className="mt-6 grid gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] md:grid-cols-[1fr_auto] md:items-end">
-          <label className="grid gap-1 text-sm font-semibold">
-            Organization
-            <AutoSubmitSelect name="organizationId" defaultValue={organization.id} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]">
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Organization</span>
+            <AutoSubmitSelect name="organizationId" defaultValue={organization.id} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control>
               {organizations.map((item) => (
                 <option key={item.id} value={item.id}>{item.name}</option>
               ))}
@@ -221,9 +222,9 @@ export default async function AdminSitesPage({
         ) : null}
         <form aria-label="Create site" action={createSite} className="mt-5 grid gap-3 md:grid-cols-[minmax(180px,260px)_1fr_1fr_auto]">
           {user.role === RoleName.ADMIN ? (
-            <label className="grid gap-1 text-sm font-semibold" data-create-site-organization>
-              Create this Site under
-              <select name="organizationId" defaultValue={organization.id} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]">
+            <label className="grid gap-1 text-sm font-semibold" data-create-site-organization data-form-field>
+              <span data-field-caption>Create this Site under</span>
+              <select name="organizationId" defaultValue={organization.id} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control>
                 {organizations.map((item) => (
                   <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
@@ -232,13 +233,13 @@ export default async function AdminSitesPage({
           ) : (
             <input name="organizationId" type="hidden" value={organization.id} />
           )}
-          <label className="grid gap-1 text-sm font-semibold">
-            Site name
-            <input name="name" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="Rungtiva Biomass" />
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Site name</span>
+            <input name="name" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="Rungtiva Biomass" data-form-control />
           </label>
-          <label className="grid gap-1 text-sm font-semibold">
-            Site code
-            <input name="code" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="rungtiva-main" />
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Site code</span>
+            <input name="code" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="rungtiva-main" data-form-control />
           </label>
           <button className="self-end rounded-2xl bg-[var(--primary)] px-5 py-3 font-bold text-white" type="submit">
             Add Site
@@ -270,22 +271,22 @@ export default async function AdminSitesPage({
                   <span className="rounded-full bg-[var(--surface)] px-3 py-1">Works {site._count.works}</span>
                   <span className="rounded-full bg-[var(--surface)] px-3 py-1">Zones {site._count.zones}</span>
                 </div>
-                <label className="grid gap-1 text-sm font-semibold">
-                  Site name
-                  <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" name="name" defaultValue={site.name} required />
+                <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                  <span data-field-caption>Site name</span>
+                  <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" name="name" defaultValue={site.name} required data-form-control placeholder=" " />
                 </label>
-                <label className="grid gap-1 text-sm font-semibold">
-                  Site code
-                  <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" name="code" defaultValue={site.code} required />
+                <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                  <span data-field-caption>Site code</span>
+                  <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" name="code" defaultValue={site.code} required data-form-control placeholder=" " />
                 </label>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="grid gap-1 text-sm font-semibold">
-                    Max users
-                    <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" min="1" name="maxUsers" placeholder="Unlimited" type="number" defaultValue={site.maxUsers ?? ""} />
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>Max users</span>
+                    <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" min="1" name="maxUsers" placeholder="Unlimited" type="number" defaultValue={site.maxUsers ?? ""} data-form-control />
                   </label>
-                  <label className="grid gap-1 text-sm font-semibold">
-                    Max requests
-                    <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" min="1" name="maxWorkRequests" placeholder="Unlimited" type="number" defaultValue={site.maxWorkRequests ?? ""} />
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>Max requests</span>
+                    <input className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3" min="1" name="maxWorkRequests" placeholder="Unlimited" type="number" defaultValue={site.maxWorkRequests ?? ""} data-form-control />
                   </label>
                 </div>
                 <button className="rounded-2xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--primary-strong)]" type="submit">

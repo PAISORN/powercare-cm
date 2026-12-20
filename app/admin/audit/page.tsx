@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { CheckCircle2, ClipboardList, Database, History, ShieldCheck, UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { db } from "../../../lib/db";
@@ -63,7 +64,7 @@ export default async function AdminAuditPage() {
               <History size={16} />
               Back Office Timeline
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold">Audit Trail</h1>
+            <h1 className="mt-4 text-3xl font-extrabold"><WorkspaceArtwork name="work-order" placement="title" />Audit Trail</h1>
             <p className="mt-2 text-[var(--muted)]">บันทึกเหตุการณ์หลังบ้าน เรียงตามเวลาล่าสุด สำหรับตรวจสอบการทำงานของระบบ</p>
           </div>
           <div className="rounded-2xl bg-[var(--soft)] px-4 py-3 text-right">

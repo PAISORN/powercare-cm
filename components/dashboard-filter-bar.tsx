@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { AutoSubmitSelect } from "./auto-submit-select";
 import { CmDateFilterBar } from "./cm-date-filter-bar";
+import { WorkspaceArtwork } from "./workspace-artwork";
 import type { DashboardCategoryFilter } from "../modules/dashboard/dashboard-query";
 import type { CmDateFilterInput } from "../modules/filters/cm-date-filter";
 
@@ -22,13 +23,11 @@ export function DashboardFilterBar({
   activeCategory,
   activeDateFilter,
   clearHref,
-  placement = "default",
   preservedParams,
 }: {
   activeCategory?: DashboardCategoryFilter;
   activeDateFilter?: CmDateFilterInput;
   clearHref: string;
-  placement?: "default" | "hero";
   preservedParams?: Record<string, string>;
 }) {
   const router = useRouter();
@@ -61,14 +60,15 @@ export function DashboardFilterBar({
 
   return (
     <details
-      className={`group ${placement === "hero" ? "lg:static" : ""}`}
+      className="dashboard-workspace-filter group"
       data-testid="dashboard-filter-bar"
+      name="dashboard-controls"
     >
-      <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
-        <SlidersHorizontal aria-hidden="true" size={17} />
+      <summary className="dashboard-workspace-control cursor-pointer list-none">
+        <WorkspaceArtwork name="settings" placement="icon" />
         ตัวกรอง
         {activeFilterCount ? (
-          <span className="grid size-6 place-items-center rounded-full bg-white/20 text-[11px]">
+          <span className="grid size-5 place-items-center rounded-full bg-[var(--soft)] text-[11px] text-[var(--primary)]">
             {activeFilterCount}
           </span>
         ) : null}
@@ -80,11 +80,7 @@ export function DashboardFilterBar({
       </summary>
 
       <form
-        className={
-          placement === "hero"
-            ? "mt-4 pt-4 lg:absolute lg:right-0 lg:top-full lg:z-50 lg:w-[min(1100px,calc(100vw-2rem))]"
-            : "mt-4 border-t border-[var(--line)] pt-4"
-        }
+        className="dashboard-workspace-filter-data"
         method="get"
         onSubmit={applyFilters}
       >
@@ -134,12 +130,12 @@ function SelectField({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="grid gap-1 text-sm font-semibold">
-      <span className="text-[var(--muted)]">{label}</span>
+    <label className="grid gap-1 text-sm font-semibold" data-form-field>
+      <span className="text-[var(--muted)]" data-field-caption>{label}</span>
       <AutoSubmitSelect
         className="min-h-[52px] rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 py-3 outline-none"
         defaultValue={value}
-        name={name}
+        name={name} data-form-control
       >
         {options.map((option) => (
           <option key={option.label} value={option.value}>

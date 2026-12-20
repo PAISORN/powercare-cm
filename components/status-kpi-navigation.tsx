@@ -6,6 +6,7 @@ import { useTransition, type MouseEvent, type ReactNode } from "react";
 
 export function StatusKpiNavigation({
   ariaLabel,
+  ariaDescription,
   children,
   className,
   href,
@@ -14,6 +15,7 @@ export function StatusKpiNavigation({
   unreadCount,
 }: {
   ariaLabel: string;
+  ariaDescription?: string;
   children: ReactNode;
   className: string;
   href: string;
@@ -39,6 +41,7 @@ export function StatusKpiNavigation({
   return (
     <Link
       aria-busy={pending || undefined}
+      aria-description={ariaDescription}
       aria-label={ariaLabel}
       className={`${className} ${pending ? "pointer-events-none opacity-80" : ""}`}
       href={href}

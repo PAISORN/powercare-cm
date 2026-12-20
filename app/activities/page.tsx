@@ -9,6 +9,7 @@ import {
   PermissionKey,
 } from "../../modules/auth/site-admin-permissions";
 import { resolveStorePageScope } from "../../modules/store/store-page-scope";
+import "./activities.css";
 
 export default async function ActivitiesPage({
   searchParams,

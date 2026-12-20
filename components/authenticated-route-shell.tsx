@@ -7,3 +7,7 @@ export function AuthenticatedRouteShell({
 }) {
   return <AppShell>{children}</AppShell>;
 }
+
+export function ModuleRouteShell({ children }: { children: React.ReactNode }) {
+  return <AppShell moduleWorkspace>{children}</AppShell>;
+}

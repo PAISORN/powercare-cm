@@ -73,47 +73,47 @@ export function StockEditDrawer({
                 type="hidden"
                 value={`${stockPageHref(currentPage)}#stock-row-${editPart.id}`}
               />
-              <label className={labelClass}>
-                ชนิดรายการ
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ชนิดรายการ</span>
                 <select
                   aria-disabled={user.role !== "ADMIN"}
                   className={`${inputClass} ${user.role === "ADMIN" ? "" : "pointer-events-none bg-[var(--soft)] text-[var(--muted)]"}`}
                   defaultValue={editPart.itemKind}
                   name="itemKind"
                   required
-                  tabIndex={user.role === "ADMIN" ? 0 : -1}
+                  tabIndex={user.role === "ADMIN" ? 0 : -1} data-form-control
                 >
                   <option value="SPARE_PART">อะไหล่</option>
                   <option value="CHEMICAL">สารเคมี</option>
                   <option value="OIL">น้ำมัน</option>
                 </select>
               </label>
-              <label className={labelClass}>
-                ชื่ออะไหล่
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ชื่ออะไหล่</span>
                 <input
                   className={inputClass}
                   defaultValue={editPart.name}
                   name="name"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
-              <label className={labelClass}>
-                Item code
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>Item code</span>
                 <input
                   className={inputClass}
                   defaultValue={editPart.itemCode ?? ""}
                   maxLength={20}
                   name="itemCode"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
-              <label className={labelClass}>
-                คลังอะไหล่
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>คลังอะไหล่</span>
                 <select
                   className={inputClass}
                   defaultValue={editPart.defaultStoreId ?? ""}
                   name="defaultStoreId"
-                  required
+                  required data-form-control
                 >
                   <option value="" disabled>
                     เลือกคลังอะไหล่
@@ -125,13 +125,13 @@ export function StockEditDrawer({
                   ))}
                 </select>
               </label>
-              <label className={labelClass}>
-                ประเภทอะไหล่ / ค่าใช้จ่าย
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ประเภทอะไหล่ / ค่าใช้จ่าย</span>
                 <select
                   className={inputClass}
                   defaultValue={editPart.typeId ?? ""}
                   name="typeId"
-                  required
+                  required data-form-control
                 >
                   <option value="" disabled>
                     เลือกประเภท
@@ -151,29 +151,29 @@ export function StockEditDrawer({
                 groups={materialGroups}
                 key={editPart.id}
               />
-              <label className={labelClass}>
-                หน่วยนับ
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>หน่วยนับ</span>
                 <input
                   className={inputClass}
                   defaultValue={editPart.unit}
                   name="unit"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
               <div className="grid gap-4 sm:grid-cols-3">
-                <label className={labelClass}>
-                  Min
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>Min</span>
                   <input
                     className={inputClass}
                     defaultValue={Number(editPart.minStock)}
                     min="0"
                     name="minStock"
                     step="0.01"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
-                <label className={labelClass}>
-                  Max
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>Max</span>
                   <input
                     className={inputClass}
                     defaultValue={
@@ -182,11 +182,11 @@ export function StockEditDrawer({
                     min="0"
                     name="maxStock"
                     step="0.01"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
-                <label className={labelClass}>
-                  Reorder Point
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>Reorder Point</span>
                   <input
                     className={inputClass}
                     defaultValue={Number(editPart.reorderPoint)}
@@ -194,12 +194,12 @@ export function StockEditDrawer({
                     name="reorderPoint"
                     step="0.01"
                     type="number"
-                    required
+                    required data-form-control placeholder=" "
                   />
                 </label>
               </div>
-              <label className={labelClass}>
-                ราคาล่าสุด
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ราคาล่าสุด</span>
                 <input
                   className={`${inputClass} ${canEditValue ? "" : "cursor-not-allowed bg-[var(--soft)] text-[var(--muted)]"}`}
                   defaultValue={
@@ -211,15 +211,15 @@ export function StockEditDrawer({
                   min="0"
                   name="latestUnitPrice"
                   step="0.01"
-                  type="number"
+                  type="number" data-form-control placeholder=" "
                 />
               </label>
-              <label className={labelClass}>
-                รายละเอียด
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>รายละเอียด</span>
                 <textarea
                   className={`${inputClass} min-h-24 py-3`}
                   defaultValue={editPart.description ?? ""}
-                  name="description"
+                  name="description" data-form-control placeholder=" "
                 />
               </label>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4">

@@ -126,7 +126,7 @@ export async function loadActivityPageData(
           },
           include: {
             items: {
-              include: { sparePart: { select: { code: true, name: true } } },
+              include: { sparePart: { select: { code: true, name: true, unit: true } } },
             },
           },
           orderBy: { requestedAt: "asc" },
@@ -158,7 +158,7 @@ export async function loadActivityPageData(
           },
           include: {
             items: {
-              include: { sparePart: { select: { code: true, name: true } } },
+              include: { sparePart: { select: { code: true, name: true, unit: true } } },
             },
           },
           orderBy: { requestedAt: "asc" },
@@ -179,7 +179,7 @@ export async function loadActivityPageData(
           },
           include: {
             items: {
-              include: { sparePart: { select: { code: true, name: true } } },
+              include: { sparePart: { select: { code: true, name: true, unit: true } } },
             },
           },
           orderBy: { updatedAt: "desc" },

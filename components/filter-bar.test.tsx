@@ -1,6 +1,9 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { FilterBar } from "./filter-bar";
+
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 describe("FilterBar date range", () => {
   it("uses the shared date range picker instead of a native month input", () => {
@@ -30,26 +33,27 @@ describe("FilterBar date range", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: /Default dashboard periods/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Default dashboard periods/i, hidden: true })).toBeTruthy();
     expect(container.querySelector<HTMLInputElement>('input[name="startDate"]')?.disabled).toBe(true);
   });
 
-  it("keeps the hero filter inside the app workspace at every breakpoint", () => {
+  it("shows search outside the advanced filters and submits them together", () => {
     const { container } = render(
-      <FilterBar
-        categories={[]}
-        claimants={[]}
-        placement="hero"
-        values={{}}
-        zones={[]}
-      />,
+      <FilterBar categories={[]} claimants={[]} values={{}} zones={[]} />,
     );
 
-    const form = container.querySelector("form");
-    expect(form?.className).toContain("w-[calc(100vw-2.5rem)]");
-    expect(form?.className).toContain(
-      "md:w-[calc(100vw-var(--app-sidebar-width,18rem)-4rem)]",
-    );
-    expect(form?.className).not.toContain("calc(100vw-2rem)");
+    const search = screen.getByRole("textbox", { name: "ค้นหางาน CM" });
+    const status = container.querySelector('select[name="status"]');
+    expect(search.closest("details")).toBeNull();
+    expect(status?.closest("details")).toBe(screen.getByTestId("work-filter-bar"));
+    expect(search.closest("form")).toBe(status?.closest("form"));
+  });
+
+  it("applies a search in place and retains the selected work group", () => {
+    render(<FilterBar categories={[]} claimants={[]} initiallyUnset values={{ statusGroup: "IN_PROCESS" }} zones={[]} />);
+    const search = screen.getByRole("textbox", { name: "ค้นหางาน CM" });
+    fireEvent.change(search, { target: { value: " Pump " } });
+    fireEvent.submit(search.closest("form")!);
+    expect(push).toHaveBeenLastCalledWith("/work?statusGroup=IN_PROCESS&search=Pump", { scroll: false });
   });
 });

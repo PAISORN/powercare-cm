@@ -1,0 +1,165 @@
+/* Native controls retain their form, validation, and keyboard behavior. */
+:is(input, select, textarea)[data-form-control]:not(.sr-only, .module-search input, .cm-report-filter-input input, .issue-quantity-control input),
+.issue-form-fields :is(input:not([type="hidden"]), select, textarea):not(.sr-only, .issue-quantity-control input),
+[data-form-field] > button[data-form-trigger] {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+:is(input, select, textarea)[data-form-control]:not(.sr-only, .module-search input, .cm-report-filter-input input):focus-visible,
+[data-form-field] > button[data-form-trigger]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+:is(input, select, textarea)[data-form-control]:disabled { opacity: 0.65; }
+
+[data-form-field] {
+  --field-caption-center: 1.375rem;
+  --field-caption-start: 0.75rem;
+  --field-caption-idle-start: var(--field-caption-start);
+  position: relative;
+  min-width: 0;
+}
+
+:where(label[data-form-field]) { display: block; }
+
+[data-form-field] > :is(input, select, textarea)[data-form-control]:not(.sr-only, .module-search input) {
+  width: 100%;
+}
+
+[data-form-field] :is(input, select)[data-form-control]:not(.sr-only) { min-height: 2.75rem; }
+:is([data-form-field].module-search, .cm-report-filter-input) input[data-form-control] { min-height: 0; outline: none; }
+
+[data-form-field].module-search,
+[data-form-field]:has(> .cm-report-filter-input > svg),
+[data-form-field]:has(> :is(span, div) > input:is([class*="pl-9"], [class*="pl-10"], [class*="pl-11"], [class*="pl-12"])) {
+  --field-caption-idle-start: 2.5rem;
+}
+
+[data-form-field].module-search {
+  min-height: 2.75rem;
+  border-radius: 0.875rem;
+  background: var(--surface);
+}
+
+.cm-report-filter-field[data-form-field] > .cm-report-filter-input { border-radius: 0.875rem; background: var(--surface); }
+
+.login-field[data-form-field] {
+  --field-caption-center: 1.6875rem;
+  --field-caption-start: 1rem;
+  --surface: var(--login-surface);
+  --muted: var(--login-muted);
+  --ink: var(--login-heading);
+  --line: var(--login-border);
+  --primary: var(--login-accent);
+}
+
+.login-field input[data-form-control][aria-invalid="true"] { border-color: #dc2626; }
+
+[data-form-field]:not(.module-search):has(> [data-field-caption] + select:not([multiple], [size]))::after {
+  position: absolute;
+  inset-block-start: var(--field-caption-center);
+  inset-inline-end: 1rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: translateY(-70%) rotate(45deg);
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  content: "";
+  pointer-events: none;
+}
+
+[data-form-field] > [data-field-caption] + select:not([multiple], [size]) {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+}
+
+[data-form-field]:has([data-form-control], [data-form-trigger]) > [data-field-caption],
+.issue-form-fields .issue-field-caption {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-start: var(--field-caption-start, 0.75rem);
+  max-width: calc(100% - 1.5rem);
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  margin: 0;
+  padding-inline: 0.25rem;
+  clip: auto;
+  transform: translateY(-50%);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: inset-block-start 140ms ease, color 140ms ease;
+}
+
+[data-form-field]:focus-within > [data-field-caption],
+.issue-form-fields :focus-within > .issue-field-caption { color: var(--primary); }
+
+[data-form-field]:not(:focus-within):has(:is(input, textarea)[data-form-control]:enabled:placeholder-shown) > [data-field-caption],
+.issue-form-fields :is(label, .issue-stock-search):not(:focus-within):has(
+  > :is(input, textarea):placeholder-shown,
+  > select:enabled > option[value=""]:checked
+) > .issue-field-caption {
+  inset-block-start: var(--field-caption-center, 1.5rem);
+  inset-inline-start: var(--field-caption-idle-start, 0.75rem);
+  max-width: calc(100% - var(--field-caption-idle-start, 0.75rem) - 0.75rem);
+  padding-inline: 0;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+[data-form-field]:not(:focus-within) :is(input, textarea)[data-form-control]:enabled::placeholder,
+.issue-form-fields :is(label, .issue-stock-search):has(> .issue-field-caption):not(:focus-within) > :is(input, textarea)::placeholder {
+  color: transparent;
+}
+
+.issue-form-fields :is(label, .issue-stock-search):has(> .issue-field-caption) {
+  position: relative;
+  min-width: 0;
+  gap: 0;
+}
+
+.issue-form-fields .issue-stock-search:not(:focus-within):has(> input:placeholder-shown) > .issue-field-caption {
+  inset-inline-start: 2.5rem;
+  max-width: calc(100% - 3.25rem);
+}
+
+.issue-form-fields label:has(> .issue-field-caption):not(:focus-within) > select:enabled:has(> option[value=""]:checked) {
+  color: transparent;
+}
+
+.issue-form-fields label:has(> .issue-field-caption) > select {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+}
+
+.issue-form-fields label:has(> .issue-field-caption) > select > option { color: var(--ink); }
+
+.issue-form-fields label:has(> .issue-field-caption + select)::after {
+  position: absolute;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 1rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: translateY(-70%) rotate(45deg);
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  content: "";
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-form-field]:has([data-form-control], [data-form-trigger]) > [data-field-caption],
+  .issue-form-fields .issue-field-caption { transition: none; }
+}

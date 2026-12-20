@@ -1,35 +1,4 @@
-import {
-  Archive,
-  Activity,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  BarChart3,
-  Boxes,
-  Building2,
-  CalendarDays,
-  ClipboardCheck,
-  ClipboardList,
-  FileSpreadsheet,
-  Factory,
-  History,
-  Bell,
-  LogOut,
-  Megaphone,
-  MessageSquareText,
-  MessageCircleMore,
-  Package,
-  PlusCircle,
-  QrCode,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Tags,
-  UserRound,
-  UsersRound,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import type { WorkspaceArtworkName } from "../workspace-artwork";
 import {
   RoleName,
   type RoleName as RoleValue,
@@ -45,7 +14,7 @@ import {
 export type AppLink = {
   label: string;
   href?: string;
-  icon?: LucideIcon;
+  artwork?: WorkspaceArtworkName;
   accent?: "danger";
   kind?: "link" | "section";
   nested?: boolean;
@@ -93,7 +62,7 @@ export function getAppLinks(
     dashboardLinks.push({
       label: "Dashboard CM",
       href: "/dashboardcm",
-      icon: BarChart3,
+      artwork: "cm",
       nested: true,
       parentSectionId: "dashboard",
     });
@@ -102,7 +71,7 @@ export function getAppLinks(
     dashboardLinks.push({
       label: "Dashboard PM",
       href: "/dashboardpm",
-      icon: CalendarDays,
+      artwork: "pm",
       nested: true,
       parentSectionId: "dashboard",
     });
@@ -111,7 +80,7 @@ export function getAppLinks(
     dashboardLinks.push({
       label: "Dashboard Store",
       href: "/dashboardstore",
-      icon: Archive,
+      artwork: "inventory",
       nested: true,
       parentSectionId: "dashboard",
     });
@@ -121,7 +90,7 @@ export function getAppLinks(
       {
         label: "Dashboard",
         kind: "section",
-        icon: BarChart3,
+        artwork: "chart",
         sectionId: "dashboard",
       },
       ...dashboardLinks,
@@ -132,7 +101,7 @@ export function getAppLinks(
     baseLinks.push({
       label: "My Activities",
       href: "/activities",
-      icon: ClipboardList,
+      artwork: "checklist",
     });
   }
 
@@ -142,7 +111,7 @@ export function getAppLinks(
     maintenanceLinks.push({
       label: "All Work",
       href: "/work",
-      icon: Wrench,
+      artwork: "cm",
       nested: true,
       parentSectionId: "maintenance",
     });
@@ -156,7 +125,7 @@ export function getAppLinks(
     maintenanceLinks.push({
       label: "Create Request",
       href: `/p/${encodeURIComponent(permissionContext.plantCode.toLowerCase())}/request`,
-      icon: PlusCircle,
+      artwork: "work-order",
       nested: true,
       parentSectionId: "maintenance",
     });
@@ -170,7 +139,7 @@ export function getAppLinks(
     maintenanceLinks.push({
       label: "Track Work",
       href: `/p/${encodeURIComponent(permissionContext.plantCode.toLowerCase())}/tracking`,
-      icon: Search,
+      artwork: "search",
       nested: true,
       parentSectionId: "maintenance",
     });
@@ -180,7 +149,7 @@ export function getAppLinks(
     maintenanceLinks.push({
       label: "Notifications",
       href: "/notifications",
-      icon: Bell,
+      artwork: "bell",
       nested: true,
       parentSectionId: "maintenance",
     });
@@ -190,7 +159,7 @@ export function getAppLinks(
     maintenanceLinks.push({
       label: "Report",
       href: "/reports",
-      icon: FileSpreadsheet,
+      artwork: "checklist",
       nested: true,
       parentSectionId: "maintenance",
     });
@@ -198,18 +167,18 @@ export function getAppLinks(
 
   if (maintenanceLinks.length > 0) {
     baseLinks.push(
-      { label: "CM", kind: "section", icon: Wrench, sectionId: "maintenance" },
+      { label: "Corrective Maintenance", kind: "section", artwork: "cm", sectionId: "maintenance" },
       ...maintenanceLinks,
     );
   }
 
   if (canUse(PermissionKey.VIEW_ASSETS)) {
     baseLinks.push(
-      { label: "Assets", kind: "section", icon: Boxes, sectionId: "assets" },
+      { label: "Assets", kind: "section", artwork: "assets", sectionId: "assets" },
       {
         label: "Assets",
         href: "/assets",
-        icon: Boxes,
+        artwork: "assets",
         nested: true,
         parentSectionId: "assets",
       },
@@ -218,7 +187,7 @@ export function getAppLinks(
       baseLinks.push({
         label: "Asset Master Data",
         href: "/assets/master-data",
-        icon: Factory,
+        artwork: "settings",
         nested: true,
         parentSectionId: "assets",
       });
@@ -227,7 +196,7 @@ export function getAppLinks(
       baseLinks.push({
         label: "QR Public Profile",
         href: "/assets/qr-settings",
-        icon: QrCode,
+        artwork: "qr",
         nested: true,
         parentSectionId: "assets",
       });
@@ -236,7 +205,7 @@ export function getAppLinks(
       {
         label: "Equipment",
         href: "#",
-        icon: Factory,
+        artwork: "assets",
         nested: true,
         disabled: true,
         parentSectionId: "assets",
@@ -244,7 +213,7 @@ export function getAppLinks(
       {
         label: "Meter Reading",
         href: "#",
-        icon: CalendarDays,
+        artwork: "clock",
         nested: true,
         disabled: true,
         parentSectionId: "assets",
@@ -252,7 +221,7 @@ export function getAppLinks(
       {
         label: "Asset Analytics",
         href: "#",
-        icon: BarChart3,
+        artwork: "chart",
         nested: true,
         disabled: true,
         parentSectionId: "assets",
@@ -266,14 +235,14 @@ export function getAppLinks(
       {
         label: "PM Calendar",
         href: "/dashboardpm/calendar",
-        icon: CalendarDays,
+        artwork: "pm",
         nested: true,
         parentSectionId: "pm",
       },
       {
         label: "PM Work",
         href: "/dashboardpm/work",
-        icon: ClipboardList,
+        artwork: "work-order",
         nested: true,
         parentSectionId: "pm",
       },
@@ -284,14 +253,14 @@ export function getAppLinks(
       {
         label: "PM Setup",
         href: "/dashboardpm/setup",
-        icon: Settings,
+        artwork: "settings",
         nested: true,
         parentSectionId: "pm",
       },
       {
         label: "PM Check Sheet",
         href: "/dashboardpm/check-sheets",
-        icon: ClipboardCheck,
+        artwork: "checklist",
         nested: true,
         parentSectionId: "pm",
       },
@@ -304,14 +273,14 @@ export function getAppLinks(
     pmLinks.splice(workIndex < 0 ? pmLinks.length : workIndex, 0, {
       label: "PM Groups",
       href: "/dashboardpm/groups",
-      icon: Boxes,
+      artwork: "team",
       nested: true,
       parentSectionId: "pm",
     });
   }
   if (pmLinks.length > 0) {
     baseLinks.push(
-      { label: "PM", kind: "section", icon: ClipboardList, sectionId: "pm" },
+      { label: "Preventive Maintenance", kind: "section", artwork: "pm", sectionId: "pm" },
       ...pmLinks,
     );
   }
@@ -321,7 +290,7 @@ export function getAppLinks(
     organizationLinks.push({
       label: "Members",
       href: "/members",
-      icon: UsersRound,
+      artwork: "team",
       nested: true,
       parentSectionId: "organization",
     });
@@ -333,7 +302,7 @@ export function getAppLinks(
     organizationLinks.unshift({
       label: "Organizations",
       href: "/admin/organization",
-      icon: Building2,
+      artwork: "team",
       nested: true,
       parentSectionId: "organization",
     });
@@ -342,7 +311,7 @@ export function getAppLinks(
     organizationLinks.push({
       label: "Sites",
       href: "/admin/sites",
-      icon: Factory,
+      artwork: "settings",
       nested: true,
       parentSectionId: "organization",
     });
@@ -351,7 +320,7 @@ export function getAppLinks(
     organizationLinks.push({
       label: "Permissions",
       href: "/admin/permissions",
-      icon: ShieldCheck,
+      artwork: "complete",
       nested: true,
       parentSectionId: "organization",
     });
@@ -362,7 +331,7 @@ export function getAppLinks(
       {
         label: "Organization",
         kind: "section",
-        icon: Building2,
+        artwork: "team",
         sectionId: "organization",
       },
       ...organizationLinks,
@@ -373,14 +342,14 @@ export function getAppLinks(
     {
       label: "Inventory",
       kind: "section",
-      icon: Archive,
+      artwork: "inventory",
       sectionId: "inventory",
     },
     inventoryLink(
       {
         label: "Spare Parts",
         href: "/dashboardstore/spare-parts",
-        icon: Package,
+        artwork: "inventory",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -393,7 +362,7 @@ export function getAppLinks(
       {
         label: "Stock",
         href: "/dashboardstore/stock",
-        icon: Boxes,
+        artwork: "stock",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -403,7 +372,7 @@ export function getAppLinks(
       {
         label: "Stock Issue",
         href: "/dashboardstore/issue?view=tracking",
-        icon: ClipboardList,
+        artwork: "work-order",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -417,7 +386,7 @@ export function getAppLinks(
       {
         label: "Issue",
         href: "/dashboardstore/issue?view=create",
-        icon: ArrowUpFromLine,
+        artwork: "issue",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -427,7 +396,7 @@ export function getAppLinks(
       {
         label: "Issue Public",
         href: "/dashboardstore/public-issue",
-        icon: QrCode,
+        artwork: "qr",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -444,7 +413,7 @@ export function getAppLinks(
       {
         label: "Receive",
         href: "/dashboardstore/receive",
-        icon: ArrowDownToLine,
+        artwork: "receive",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -454,7 +423,7 @@ export function getAppLinks(
       {
         label: "Issue Tracking",
         href: "/dashboardstore/tracking",
-        icon: Search,
+        artwork: "search",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -464,7 +433,7 @@ export function getAppLinks(
       {
         label: "Stock Movement",
         href: "/dashboardstore/movements",
-        icon: History,
+        artwork: "clock",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -478,7 +447,7 @@ export function getAppLinks(
       {
         label: "Store Reports",
         href: "/dashboardstore/reports",
-        icon: FileSpreadsheet,
+        artwork: "chart",
         nested: true,
         parentSectionId: "inventory",
       },
@@ -491,7 +460,7 @@ export function getAppLinks(
     masterDataLinks.push({
       label: "Categories",
       href: "/admin/categories",
-      icon: Tags,
+      artwork: "checklist",
       nested: true,
       parentSectionId: "master-data",
     });
@@ -500,7 +469,7 @@ export function getAppLinks(
     masterDataLinks.push({
       label: "Zones",
       href: "/admin/zones",
-      icon: Factory,
+      artwork: "search",
       nested: true,
       parentSectionId: "master-data",
     });
@@ -509,7 +478,7 @@ export function getAppLinks(
     masterDataLinks.push({
       label: "QR Codes",
       href: "/admin/qr-code",
-      icon: Search,
+      artwork: "qr",
       nested: true,
       parentSectionId: "master-data",
     });
@@ -518,7 +487,7 @@ export function getAppLinks(
     masterDataLinks.push({
       label: "SLA Settings",
       href: "/admin/sla",
-      icon: CalendarDays,
+      artwork: "pm",
       nested: true,
       parentSectionId: "master-data",
     });
@@ -528,7 +497,7 @@ export function getAppLinks(
       {
         label: "Master Data",
         kind: "section",
-        icon: Tags,
+        artwork: "checklist",
         sectionId: "master-data",
       },
       ...masterDataLinks,
@@ -540,7 +509,7 @@ export function getAppLinks(
     communicationLinks.push({
       label: "Announcements",
       href: "/admin/announcements",
-      icon: Megaphone,
+      artwork: "bell",
       nested: true,
       parentSectionId: "communication",
     });
@@ -549,7 +518,7 @@ export function getAppLinks(
     communicationLinks.push({
       label: "Feedback",
       href: "/admin/feedback",
-      icon: MessageSquareText,
+      artwork: "work-order",
       nested: true,
       parentSectionId: "communication",
     });
@@ -559,7 +528,7 @@ export function getAppLinks(
       {
         label: "Communication",
         kind: "section",
-        icon: MessageCircleMore,
+        artwork: "bell",
         sectionId: "communication",
       },
       ...communicationLinks,
@@ -571,7 +540,7 @@ export function getAppLinks(
     administrationLinks.push({
       label: "Status",
       href: "/admin/status",
-      icon: Activity,
+      artwork: "chart",
       nested: true,
       parentSectionId: "administration",
     });
@@ -583,7 +552,7 @@ export function getAppLinks(
     administrationLinks.push({
       label: "Admin Users",
       href: "/admin/users",
-      icon: Settings,
+      artwork: "team",
       nested: true,
       parentSectionId: "administration",
     });
@@ -595,7 +564,7 @@ export function getAppLinks(
     administrationLinks.push({
       label: "System Settings",
       href: "/admin/settings",
-      icon: SlidersHorizontal,
+      artwork: "settings",
       nested: true,
       parentSectionId: "administration",
     });
@@ -604,7 +573,7 @@ export function getAppLinks(
     administrationLinks.push({
       label: "LINE Settings",
       href: "/admin/line",
-      icon: MessageCircleMore,
+      artwork: "settings",
       nested: true,
       parentSectionId: "administration",
     });
@@ -616,7 +585,7 @@ export function getAppLinks(
     administrationLinks.push({
       label: "History",
       href: "/admin/history",
-      icon: History,
+      artwork: "clock",
       nested: true,
       parentSectionId: "administration",
     });
@@ -626,7 +595,7 @@ export function getAppLinks(
       {
         label: "Administration",
         kind: "section",
-        icon: Settings,
+        artwork: "settings",
         sectionId: "administration",
       },
       ...administrationLinks,
@@ -634,12 +603,12 @@ export function getAppLinks(
   }
 
   const orderedLinks = orderPrimaryNavigation(baseLinks);
-  orderedLinks.push({ label: "Settings", href: "/settings", icon: Settings });
-  orderedLinks.push({ label: "Profile", href: "/profile", icon: UserRound });
+  orderedLinks.push({ label: "Settings", href: "/settings", artwork: "settings" });
+  orderedLinks.push({ label: "Profile", href: "/profile", artwork: "team" });
   orderedLinks.push({
     label: "Logout",
     href: "/logout",
-    icon: LogOut,
+    artwork: "logout",
     accent: "danger",
   });
 
@@ -647,13 +616,13 @@ export function getAppLinks(
 }
 function orderPrimaryNavigation(links: AppLink[]) {
   const priority = new Map([
-    ["Dashboard", 0],
-    ["My Activities", 1],
-    ["CM", 2],
-    ["PM", 3],
-    ["Inventory", 4],
-    ["Assets", 5],
-    ["Organization", 6],
+    ["dashboard", 0],
+    ["/activities", 1],
+    ["maintenance", 2],
+    ["pm", 3],
+    ["inventory", 4],
+    ["assets", 5],
+    ["organization", 6],
   ]);
   const groups: AppLink[][] = [];
   for (const link of links) {
@@ -664,7 +633,7 @@ function orderPrimaryNavigation(links: AppLink[]) {
     .map((group, index) => ({
       group,
       index,
-      priority: priority.get(group[0].label) ?? 7,
+      priority: priority.get(group[0].sectionId ?? group[0].href ?? "") ?? 7,
     }))
     .sort((a, b) => a.priority - b.priority || a.index - b.index)
     .flatMap(({ group }) => group);

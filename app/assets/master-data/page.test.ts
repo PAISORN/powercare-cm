@@ -69,7 +69,7 @@ describe("Asset Master Data simplified names", () => {
     expect(assetTechnicalInputSource).toContain('field.dataType === "SELECT"');
     expect(assetTechnicalInputSource).toContain("parseAssetTechnicalOptions");
     expect(assetTechnicalInputSource).toContain(
-      "placeholder={field.helpText || undefined}",
+      'placeholder={field.helpText || " "}',
     );
     expect(assetTechnicalInputSource).toContain("{field.helpText}");
   });

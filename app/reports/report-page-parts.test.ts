@@ -5,7 +5,7 @@ describe("unified report layout", () => {
   it("places the compact daily summary above the CM report result table", () => {
     const source = readFileSync("app/reports/report-page-parts.tsx", "utf8");
     const filterIndex = source.indexOf("<ReportFilterForm");
-    const matchingResultsIndex = source.indexOf("Matching results");
+    const matchingResultsIndex = source.indexOf('id="cm-report-results-heading"');
     const reportPreviewIndex = source.indexOf("<ReportPreview rows={rows} />");
     const dailySummaryIndex = source.indexOf("{dailyReport ? <CmReportDailySummary report={dailyReport} /> : null}");
 
@@ -20,8 +20,8 @@ describe("unified report layout", () => {
     const source = readFileSync("app/reports/report-page-parts.tsx", "utf8");
     const summarySource = source.slice(source.indexOf("function CmReportDailySummary"));
 
-    expect(summarySource).toContain('DailyMetricCard label="แจ้งซ่อมใหม่"');
-    expect(summarySource).toContain('DailyMetricCard label="ปิดงาน"');
+    expect(summarySource).toContain('DailyMetricCard artwork="work-order" label="แจ้งซ่อมใหม่"');
+    expect(summarySource).toContain('DailyMetricCard artwork="complete" label="ปิดงานแล้ว"');
     expect(summarySource).not.toContain("<DailyWorkList");
   });
 });

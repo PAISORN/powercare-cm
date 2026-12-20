@@ -48,14 +48,14 @@ export function PmWeeklyPatternFields({
 
   return <div className="grid min-w-0 gap-4">
     <div className="grid min-w-0 gap-3 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-3 sm:grid-cols-2">
-      <label className="grid min-w-0 gap-1 text-sm font-bold">รูปแบบการวนซ้ำ
-        <select className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3" name="patternCycleWeeks" onChange={(event) => setCycleWeeks(Number(event.target.value))} value={cycleWeeks}>
+      <label className="grid min-w-0 gap-1 text-sm font-bold" data-form-field><span data-field-caption>รูปแบบการวนซ้ำ</span>
+        <select className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3" name="patternCycleWeeks" onChange={(event) => setCycleWeeks(Number(event.target.value))} value={cycleWeeks} data-form-control>
           <option value={1}>ทุกสัปดาห์</option>
           <option value={2}>สลับทุก 2 สัปดาห์ (Week A / Week B)</option>
         </select>
       </label>
-      {cycleWeeks === 2 ? <label className="grid min-w-0 gap-1 text-sm font-bold">วันจันทร์เริ่ม Week A
-        <input className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3" name="rotationAnchorDateKey" onChange={(event) => setAnchorDateKey(event.target.value)} required type="date" value={anchorDateKey} />
+      {cycleWeeks === 2 ? <label className="grid min-w-0 gap-1 text-sm font-bold" data-form-field><span data-field-caption>วันจันทร์เริ่ม Week A</span>
+        <input className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3" name="rotationAnchorDateKey" onChange={(event) => setAnchorDateKey(event.target.value)} required type="date" value={anchorDateKey} data-form-control />
       </label> : null}
       {cycleWeeks === 2 ? <p className="text-xs text-[var(--muted)] sm:col-span-2">Week A เป็นรายการหลักทุกสัปดาห์ เลือกสลับเฉพาะบางวันใน Week B ได้ วันอื่นจะใช้รายการเดิมของ Week A</p> : null}
     </div>
@@ -83,19 +83,22 @@ export function PmWeeklyPatternFields({
                   const selectedTarget = targets.find((target) => target.id === value);
                   const label = `${cycleWeeks === 2 ? `Week ${weekIndex === 1 ? "A" : "B"} ` : ""}${day} ${targetType} ${rowIndex + 1}`;
                   return <div className="flex min-w-0 items-center gap-1" key={`${day}-${rowIndex}`}>
-                    <select
-                      aria-label={label}
-                      className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-sm text-[var(--ink)]"
-                      onChange={(event) => updateDay(weekIndex, dayIndex, rows.map((row, index) => index === rowIndex ? event.target.value : row))}
-                      required={weekIndex === 2}
-                      value={value}
-                    >
-                      <option value="">เลือก {targetType}</option>
-                      {targets.filter((target) => target.active || target.id === value).map((target) =>
-                        <option disabled={selected.has(target.id) && target.id !== value} key={target.id} value={target.id}>{target.label}</option>,
-                      )}
-                      {value && !selectedTarget ? <option value={value}>{value} (ไม่พบรายการ)</option> : null}
-                    </select>
+                    <label data-form-field className="min-w-0 flex-1">
+                      <span data-field-caption aria-hidden="true">{label}</span>
+                      <select
+                        aria-label={label}
+                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 text-sm text-[var(--ink)]"
+                        onChange={(event) => updateDay(weekIndex, dayIndex, rows.map((row, index) => index === rowIndex ? event.target.value : row))}
+                        required={weekIndex === 2}
+                        value={value} data-form-control
+                      >
+                        <option value="">เลือก {targetType}</option>
+                        {targets.filter((target) => target.active || target.id === value).map((target) =>
+                          <option disabled={selected.has(target.id) && target.id !== value} key={target.id} value={target.id}>{target.label}</option>,
+                        )}
+                        {value && !selectedTarget ? <option value={value}>{value} (ไม่พบรายการ)</option> : null}
+                      </select>
+                    </label>
                     {value ? <input name="pattern" type="hidden" value={`${weekIndex}:${dayOfWeek(day)}:${value}`} /> : null}
                     <button
                       aria-label={`ลบ ${label}`}

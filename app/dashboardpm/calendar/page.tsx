@@ -5,6 +5,7 @@ import {
   AdminScopeHiddenFields,
   AdminSiteScopeSelector,
 } from "../../../components/admin-site-scope-selector";
+import { DashboardHeading, DashboardScopeControl } from "../../../components/dashboard-workspace";
 import { PmCalendar } from "../../../components/pm/pm-calendar";
 import { PmCalendarViewSwitcher } from "../../../components/pm/pm-calendar-view-switcher";
 import { PmAnnualReleasePanel } from "../../../components/pm/pm-annual-release-panel";
@@ -79,16 +80,23 @@ export default async function PmCalendarPage({
       : [];
   return (
     <>
-      <div className="mx-auto grid w-full max-w-[1680px] gap-5">
-        {scope.canSelectOrganization || scope.canSelectPlant ? (
-          <AdminSiteScopeSelector
-            action="/dashboardpm/calendar"
-            description="เลือก Organization และ Site สำหรับดู PM Calendar"
-            scope={scope}
-            title="PM scope"
-          />
-        ) : null}
-        <main className="grid min-w-0 gap-5">
+      <div className="module-workspace">
+        <DashboardHeading
+          artwork="pm"
+          title="PM Calendar"
+          detail={`${scope.plant.name} · แผนบำรุงรักษาเชิงป้องกัน`}
+          scopeControl={scope.canSelectOrganization || scope.canSelectPlant ? (
+            <DashboardScopeControl>
+              <AdminSiteScopeSelector
+                action="/dashboardpm/calendar"
+                description="เลือก Organization และ Site สำหรับดู PM Calendar"
+                scope={scope}
+                title="PM scope"
+              />
+            </DashboardScopeControl>
+          ) : null}
+        />
+        <div className="grid min-w-0 gap-5">
           {query.saved ? (
             <p
               className="rounded-2xl bg-emerald-500/10 p-4 text-sm font-bold text-emerald-700"
@@ -300,7 +308,7 @@ export default async function PmCalendarPage({
               </form>
             ) : null}
           </div>
-        </main>
+        </div>
       </div>
     </>
   );

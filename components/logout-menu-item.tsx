@@ -4,8 +4,9 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { LogOut, X } from "lucide-react";
 import { logoutAction } from "../app/logout/actions";
+import { WorkspaceArtwork } from "./workspace-artwork";
 
-export function LogoutMenuItem({ collapsed = false }: { collapsed?: boolean }) {
+export function LogoutMenuItem() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -20,7 +21,10 @@ export function LogoutMenuItem({ collapsed = false }: { collapsed?: boolean }) {
     cancelRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -30,16 +34,12 @@ export function LogoutMenuItem({ collapsed = false }: { collapsed?: boolean }) {
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open && mounted) triggerRef.current?.focus();
-  }, [mounted, open]);
-
   const dialog = open ? (
-    <div className="fixed inset-0 z-[100] grid place-items-center p-4" data-body-scroll-lock="true">
+    <div className="fixed inset-0 z-[100] grid place-items-center p-4" data-body-scroll-lock="true" data-logout-dialog>
       <button
         aria-label="Cancel logout"
         className="absolute inset-0 cursor-default bg-[#0d1b3d]/60 backdrop-blur-md"
-        onClick={() => setOpen(false)}
+        onClick={closeDialog}
         type="button"
       />
       <section
@@ -61,7 +61,7 @@ export function LogoutMenuItem({ collapsed = false }: { collapsed?: boolean }) {
           <button
             aria-label="Close logout dialog"
             className="grid size-11 place-items-center rounded-full border border-[var(--line)] bg-[var(--soft)] text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            onClick={() => setOpen(false)}
+            onClick={closeDialog}
             type="button"
           >
             <X aria-hidden="true" size={19} />
@@ -71,7 +71,7 @@ export function LogoutMenuItem({ collapsed = false }: { collapsed?: boolean }) {
           <button
             ref={cancelRef}
             className="min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 font-bold transition hover:bg-[var(--soft)]"
-            onClick={() => setOpen(false)}
+            onClick={closeDialog}
             type="button"
           >
             ยกเลิก
@@ -90,20 +90,22 @@ export function LogoutMenuItem({ collapsed = false }: { collapsed?: boolean }) {
     </div>
   ) : null;
 
+  function closeDialog() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
   return (
     <>
       <button
         ref={triggerRef}
         aria-label="Logout"
-        className={`mt-4 flex items-center rounded-xl text-sm font-bold text-red-400 transition hover:bg-red-500/15 hover:text-red-300 ${
-          collapsed ? "justify-center px-2 py-3" : "gap-3 px-3 py-3"
-        }`}
+        className="sidebar-item sidebar-logout"
         onClick={() => setOpen(true)}
-        title={collapsed ? "Logout" : undefined}
         type="button"
       >
-        <LogOut aria-hidden="true" size={17} />
-        {!collapsed ? <span>Logout</span> : null}
+        <WorkspaceArtwork name="logout" placement="sidebar" />
+        <span>Logout</span>
       </button>
       {mounted && dialog ? createPortal(dialog, document.body) : null}
     </>

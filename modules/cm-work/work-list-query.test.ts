@@ -8,8 +8,11 @@ import {
   buildWorkScopeWhere,
   buildWorkWhere,
   getStatusDate,
+  getWorkListDate,
   normalizePage,
   normalizeWorkFilters,
+  orderWorkListRows,
+  WORK_LIST_PAGE_SIZE,
   type WorkSearchParams,
 } from "./work-list-query";
 
@@ -92,5 +95,57 @@ describe("work list query model", () => {
         statusHistory: [{ changedAt }],
       }),
     ).toEqual(changedAt);
+  });
+
+  it("uses progress and edit dates for open work and the closing date for closed work", () => {
+    const createdAt = new Date("2026-09-01T00:00:00Z");
+    const closedAt = new Date("2026-09-03T00:00:00Z");
+    const progress = new Date("2026-09-04T00:00:00Z");
+    const edited = new Date("2026-09-05T00:00:00Z");
+    const work = {
+      status: WorkStatus.IN_PROGRESS,
+      createdAt,
+      claimedAt: null,
+      inProgressAt: createdAt,
+      waitingToCloseAt: null,
+      closedAt: null,
+      canceledAt: null,
+      statusHistory: [{ changedAt: progress }],
+      auditEvents: [],
+    };
+
+    expect(getWorkListDate(work)).toEqual(progress);
+    expect(getWorkListDate({ ...work, auditEvents: [{ createdAt: edited }] })).toEqual(edited);
+    const closed = { ...work, status: WorkStatus.CLOSED, closedAt, auditEvents: [{ createdAt: edited }] };
+    expect(getWorkListDate(closed)).toEqual(closedAt);
+    expect(getWorkListDate({ ...closed, closedAt: null })).toEqual(progress);
+    expect(getWorkListDate({ ...work, status: WorkStatus.CANCELED, canceledAt: closedAt })).toEqual(closedAt);
+  });
+
+  it("brings older work with fresh activity into the first page", () => {
+    const createdAt = new Date("2026-09-02T00:00:00Z");
+    const newerRows = Array.from({ length: WORK_LIST_PAGE_SIZE }, (_, index) => ({
+      id: `new-${index.toString().padStart(2, "0")}`,
+      status: WorkStatus.NEW,
+      createdAt,
+      claimedAt: null,
+      inProgressAt: null,
+      waitingToCloseAt: null,
+      closedAt: null,
+      canceledAt: null,
+      statusHistory: [],
+      auditEvents: [],
+    }));
+    const existing = {
+      ...newerRows[0],
+      id: "old-work",
+      status: WorkStatus.CLAIMED,
+      createdAt: new Date("2026-09-01T00:00:00Z"),
+      statusHistory: [{ changedAt: new Date("2026-09-03T00:00:00Z") }],
+    };
+
+    const ordered = orderWorkListRows([...newerRows.reverse(), existing]);
+    expect(ordered.slice(0, 2).map(({ id }) => id)).toEqual(["old-work", "new-00"]);
+    expect(ordered[WORK_LIST_PAGE_SIZE].id).toBe("new-49");
   });
 });

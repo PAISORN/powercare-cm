@@ -32,6 +32,14 @@ describe("CM dashboard page model", () => {
           { status: WorkStatus.IN_PROGRESS, count: 3 },
           { status: WorkStatus.CLOSED, count: 4 },
         ],
+        comparison: {
+          label: "เทียบช่วงก่อนหน้า",
+          byStatus: [
+            { status: WorkStatus.NEW, count: 4 },
+            { status: WorkStatus.CLAIMED, count: 1 },
+            { status: WorkStatus.CLOSED, count: 2 },
+          ],
+        },
         byCategory: [],
         byZone: [],
         monthlyTrend,
@@ -46,6 +54,8 @@ describe("CM dashboard page model", () => {
     expect(model.newCount).toBe(2);
     expect(model.inProcessCount).toBe(3);
     expect(model.closedCount).toBe(4);
+    expect(model.metricComparisons.total).toMatchObject({ current: 9, previous: 7 });
+    expect(model.metricComparisons.inProcess).toMatchObject({ current: 3, previous: 1 });
     expect(model.recentMonthlyTrend.map((row) => row.key)).toEqual([
       "2",
       "3",

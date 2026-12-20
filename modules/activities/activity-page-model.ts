@@ -76,12 +76,29 @@ export function storeFeedItem(
   };
 }
 
+const storeQuantityFormatter = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 6 });
+
+export function formatStoreRequestQuantity(quantity: number, unit: string) {
+  return [storeQuantityFormatter.format(quantity), unit.trim()].filter(Boolean).join(" ");
+}
+
+export function storeRequestQuantitySummary(items: StoreIssueActivity["items"]) {
+  const totalsByUnit = new Map<string, number>();
+  for (const item of items) {
+    const unit = item.sparePart.unit.trim();
+    totalsByUnit.set(unit, (totalsByUnit.get(unit) ?? 0) + Number(item.requestedQty));
+  }
+  return [...totalsByUnit]
+    .map(([unit, quantity]) => formatStoreRequestQuantity(quantity, unit))
+    .join(" · ");
+}
+
 export function resolveActivityBoardFilters(
   query: ActivityPageQuery,
 ): ActivityBoardFilter {
   const types: ActivityBoardFilter["type"][] = ["all", "cm", "store", "review"];
   return {
-    page: Math.max(1, Number(query.activityPage ?? 1) || 1),
+    page: Math.max(1, Math.floor(Number(query.activityPage ?? 1)) || 1),
     search: String(query.activitySearch ?? "").trim(),
     sort: query.activitySort === "oldest" ? "oldest" : "latest",
     status: String(query.activityStatus ?? "all"),
@@ -106,9 +123,10 @@ export function filterActivityBoardItems(
     )
     .filter((item) => {
       if (!search) return true;
-      const subject =
-        item.kind === "work" ? item.work.machineName : item.issue.requesterName;
-      return [item.title, item.subtitle, subject]
+      const details = item.kind === "work"
+        ? [item.work.machineName, item.work.problemTitle]
+        : [item.issue.requesterName, ...item.issue.items.map(({ sparePart }) => sparePart.name)];
+      return [item.title, item.subtitle, ...details]
         .join(" ")
         .toLowerCase()
         .includes(search);
@@ -125,6 +143,10 @@ export function activityBoardType(
 ): ActivityBoardItemType {
   if (item.kind === "store") return "store";
   return item.status === WorkStatus.WAITING_TO_CLOSE ? "review" : "cm";
+}
+
+export function activityItemSubject(item: ActivityFeedItem) {
+  return item.kind === "work" ? item.work.problemTitle : item.issue.items[0]?.sparePart.name ?? item.title;
 }
 
 export function activityStatusLabel(status: string) {
@@ -147,21 +169,6 @@ export function activityStatusLabel(status: string) {
   return labels[status] ?? status;
 }
 
-export function activityStatusPillClass(
-  status: string,
-  type: ActivityBoardItemType,
-) {
-  if (type === "store")
-    return "border-violet-400/35 bg-violet-500/15 text-violet-500";
-  if (status === WorkStatus.WAITING_TO_CLOSE)
-    return "border-emerald-400/35 bg-emerald-500/15 text-emerald-500";
-  if (status === WorkStatus.NEW)
-    return "border-blue-400/35 bg-blue-500/15 text-blue-500";
-  if (status === WorkStatus.IN_PROGRESS || status === WorkStatus.CLAIMED)
-    return "border-cyan-400/35 bg-cyan-500/15 text-cyan-500";
-  return "border-amber-400/35 bg-amber-500/15 text-amber-500";
-}
-
 export function activityFeedToneClass(
   status: string,
   kind: ActivityFeedItem["kind"],
@@ -179,18 +186,23 @@ export function activityFeedToneClass(
   return "activity-tone-orange";
 }
 
-export function activityBoardRedirect(
-  scope: ActivityScope,
-  filters: ActivityBoardFilter,
-) {
-  return activityRedirect(scope, {
+function activityBoardQuery(filters: ActivityBoardFilter, activityView: ActivityView) {
+  return {
     activityPage: String(filters.page),
     activitySearch: filters.search,
     activitySort: filters.sort,
     activityStatus: filters.status,
     activityType: filters.type,
-    activityView: "visual",
-  });
+    activityView,
+  };
+}
+
+export function activityBoardRedirect(
+  scope: ActivityScope,
+  filters: ActivityBoardFilter,
+  activityView: ActivityView = "visual",
+) {
+  return activityRedirect(scope, activityBoardQuery(filters, activityView));
 }
 
 export function activitySelectionHref(
@@ -199,15 +211,8 @@ export function activitySelectionHref(
   selectedActivity: string,
   activityView: ActivityView = "visual",
 ) {
-  if (!filters || activityView === "current")
-    return activityRedirect(scope, { activityView, selectedActivity });
   return activityRedirect(scope, {
-    activityPage: String(filters.page),
-    activitySearch: filters.search,
-    activitySort: filters.sort,
-    activityStatus: filters.status,
-    activityType: filters.type,
-    activityView,
+    ...(filters ? activityBoardQuery(filters, activityView) : { activityView }),
     selectedActivity,
   });
 }
@@ -217,9 +222,7 @@ export function activityCloseHref(
   filters: ActivityBoardFilter,
   activityView: ActivityView,
 ) {
-  return activityView === "current"
-    ? activityRedirect(scope, { activityView })
-    : activityBoardRedirect(scope, filters);
+  return activityBoardRedirect(scope, filters, activityView);
 }
 
 export function activityRedirect(

@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../../components/workspace-artwork";
 import Link from "next/link";
 import { Pencil, Save } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
@@ -93,7 +94,7 @@ export default async function EditAssetPage({
           <p className="text-sm font-bold uppercase tracking-[.18em] text-emerald-600">
             Edit asset
           </p>
-          <h1 className="mt-2 text-3xl font-black">แก้ไข Asset</h1>
+          <h1 className="mt-2 text-3xl font-black"><WorkspaceArtwork name="assets" placement="title" />แก้ไข Asset</h1>
           <p className="mt-2 font-mono text-sm font-bold text-emerald-700">
             {asset.code}
           </p>
@@ -147,21 +148,21 @@ export default async function EditAssetPage({
               className={inputClass}
               name="nameTh"
               defaultValue={asset.nameTh}
-              required
+              required data-form-control placeholder=" "
             />
           </Field>
           <Field label="English Name (ไม่บังคับ)">
             <input
               className={inputClass}
               name="nameEn"
-              defaultValue={asset.nameEn || ""}
+              defaultValue={asset.nameEn || ""} data-form-control placeholder=" "
             />
           </Field>
           <Field label="Area / Zone">
             <select
               className={inputClass}
               name="zoneId"
-              defaultValue={asset.zoneId || ""}
+              defaultValue={asset.zoneId || ""} data-form-control
             >
               <option value="">ไม่ระบุ</option>
               {zones.map((x) => (
@@ -175,7 +176,7 @@ export default async function EditAssetPage({
             <select
               className={inputClass}
               name="familyId"
-              defaultValue={asset.familyId || ""}
+              defaultValue={asset.familyId || ""} data-form-control
             >
               <option value="">ไม่ระบุ</option>
               {families.map((x) => (
@@ -189,7 +190,7 @@ export default async function EditAssetPage({
             <select
               className={inputClass}
               name="assetClassId"
-              defaultValue={asset.assetClassId || ""}
+              defaultValue={asset.assetClassId || ""} data-form-control
             >
               <option value="">ไม่ระบุ</option>
               {classes.map((x) => (
@@ -203,28 +204,28 @@ export default async function EditAssetPage({
             <input
               className={inputClass}
               name="installationLocation"
-              defaultValue={asset.installationLocation || ""}
+              defaultValue={asset.installationLocation || ""} data-form-control placeholder=" "
             />
           </Field>
           <Field label="ผู้ผลิต">
             <input
               className={inputClass}
               name="manufacturer"
-              defaultValue={asset.manufacturer || ""}
+              defaultValue={asset.manufacturer || ""} data-form-control placeholder=" "
             />
           </Field>
           <Field label="รุ่น">
             <input
               className={inputClass}
               name="model"
-              defaultValue={asset.model || ""}
+              defaultValue={asset.model || ""} data-form-control placeholder=" "
             />
           </Field>
           <Field label="Serial Number">
             <input
               className={inputClass}
               name="serialNumber"
-              defaultValue={asset.serialNumber || ""}
+              defaultValue={asset.serialNumber || ""} data-form-control placeholder=" "
             />
           </Field>
           <Field label="วันที่ติดตั้ง">
@@ -232,7 +233,7 @@ export default async function EditAssetPage({
               className={inputClass}
               type="date"
               name="installedAt"
-              defaultValue={assetFormDateValue(asset.installedAt)}
+              defaultValue={assetFormDateValue(asset.installedAt)} data-form-control
             />
           </Field>
           <Field label="วันที่เริ่มใช้งาน">
@@ -240,14 +241,14 @@ export default async function EditAssetPage({
               className={inputClass}
               type="date"
               name="commissionedAt"
-              defaultValue={assetFormDateValue(asset.commissionedAt)}
+              defaultValue={assetFormDateValue(asset.commissionedAt)} data-form-control
             />
           </Field>
           <Field label="สถานะ">
             <select
               className={inputClass}
               name="operatingStatus"
-              defaultValue={asset.operatingStatus}
+              defaultValue={asset.operatingStatus} data-form-control
             >
               <option value="IN_SERVICE">ใช้งาน</option>
               <option value="UNDER_REPAIR">ปิดซ่อม</option>
@@ -260,7 +261,7 @@ export default async function EditAssetPage({
             <select
               className={inputClass}
               name="criticality"
-              defaultValue={asset.criticality}
+              defaultValue={asset.criticality} data-form-control
             >
               <option>CRITICAL</option>
               <option>HIGH</option>
@@ -340,8 +341,8 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="grid gap-1.5 text-sm font-bold">
-      {label}
+    <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+      <span data-field-caption>{label}</span>
       {children}
     </label>
   );

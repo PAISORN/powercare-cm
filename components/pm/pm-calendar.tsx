@@ -1,3 +1,4 @@
+import { WorkspaceArtwork, type WorkspaceArtworkName } from "../workspace-artwork";
 import {
   CalendarDays,
   CheckCircle2,
@@ -7,6 +8,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { DashboardIcon } from "../dashboard-workspace";
 import type { CSSProperties } from "react";
 import {
   addCalendarMonths,
@@ -188,18 +190,13 @@ export function PmCalendar({
   };
 
   return (
-    <section aria-label="ปฏิทินแผน PM แบบรายเดือน" className="min-w-0">
+    <section aria-label="ปฏิทินแผน PM แบบรายเดือน" className="dashboard-workspace-panel">
       <header className="px-1 py-1 sm:px-2">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-300">
-              <CalendarDays aria-hidden="true" size={22} />
-            </span>
+            <DashboardIcon><CalendarDays /></DashboardIcon>
             <div className="min-w-0">
-              <p className="inline-flex rounded-full bg-white/35 px-4 py-2 text-sm font-semibold text-[var(--ink)] backdrop-blur-sm dark:bg-white/10">
-                Monthly PM Schedule
-              </p>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+              <h2 className="text-lg font-bold text-[var(--ink)]">
                 แผนบำรุงรักษาเชิงป้องกันประจำเดือน
               </h2>
               <p className="mt-1 text-sm text-[var(--muted)]">
@@ -217,12 +214,13 @@ export function PmCalendar({
             periodLabel={monthFormatter.format(isoDateAtUtcNoon(currentMonth))}
             summary={
               <div className="grid grid-cols-3 gap-2">
-                <CalendarMetric label="วันที่มี PM" value={scheduledDays} />
+                <CalendarMetric artwork="pm" label="วันที่มี PM" value={scheduledDays} />
                 <CalendarMetric
+                  artwork="checklist"
                   label="Annual PM"
                   value={visibleAnnualEntries.length}
                 />
-                <CalendarMetric label="PM Works" value={totalWorks} />
+                <CalendarMetric artwork="work-order" label="PM Works" value={totalWorks} />
               </div>
             }
             periodNavigation={
@@ -337,7 +335,7 @@ export function PmCalendar({
                   aria-current={isToday ? "date" : undefined}
                   aria-label={accessibleLabel}
                   className={[
-                    "group relative min-w-0 overflow-visible rounded-[1.75rem] border p-3.5 transition duration-200 ease-out hover:-translate-y-1 hover:scale-[1.01] focus-within:ring-2 focus-within:ring-[var(--primary)] motion-reduce:transform-none",
+                    "group relative min-w-0 overflow-visible rounded-[1.75rem] border p-3.5 transition duration-200 ease-out hover:shadow-[var(--card-hover-shadow)] focus-within:ring-2 focus-within:ring-[var(--primary)] motion-reduce:transform-none",
                     primaryAnnualHref ? "cursor-pointer" : "",
                     "lg:h-[156px]",
                     allAnnualComplete
@@ -374,7 +372,7 @@ export function PmCalendar({
                           return (
                           <Link
                             aria-label={`${item.targetName} ${item.mainAssetCount} Main Assets${complete ? " Complete" : ""}`}
-                            className={`pointer-events-auto flex min-h-8 min-w-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-black shadow-none transition duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-[1.03] hover:shadow-[0_8px_22px_var(--pm-target-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] motion-reduce:transform-none ${complete ? "border border-emerald-300" : "bg-white/55"}`}
+                            className={`pointer-events-auto flex min-h-8 min-w-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-black shadow-none transition duration-200 ease-out hover:shadow-[var(--card-hover-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] motion-reduce:transform-none ${complete ? "border border-emerald-300" : "bg-white/55"}`}
                             data-pm-target-row
                             href={annualPmCalendarHref(
                               item,
@@ -601,15 +599,14 @@ function initials(fullName: string) {
     .toUpperCase();
 }
 
-function CalendarMetric({ label, value }: { label: string; value: number }) {
+function CalendarMetric({ artwork, label, value }: { artwork: WorkspaceArtworkName; label: string; value: number }) {
   return (
-    <span className="rounded-full border border-[var(--line)] bg-[var(--soft)] px-4 py-2 text-center sm:min-w-28 sm:text-left">
-      <strong className="block text-base font-extrabold text-[var(--ink)]">
-        {value}
-      </strong>
-      <span className="block text-[10px] font-bold text-[var(--muted)] sm:text-xs">
-        {label}
+    <span className="calendar-summary-metric rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2" data-metric-artwork={artwork}>
+      <span>
+        <strong className="block text-base font-extrabold text-[var(--ink)]">{value}</strong>
+        <span className="block text-[10px] font-bold text-[var(--muted)] sm:text-xs">{label}</span>
       </span>
+      <WorkspaceArtwork name={artwork} placement="metric" />
     </span>
   );
 }

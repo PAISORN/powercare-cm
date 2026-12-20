@@ -73,6 +73,7 @@ test("creates, generates, and previews an Annual PM Monthly Pattern", async ({
   const weekOne = weekCard(page, 1);
   await page.setViewportSize({ width: 1536, height: 1024 });
   await page.screenshot({ path: testInfo.outputPath("setup-workspace-desktop.png"), caret: "initial" });
+  await weekOne.getByRole("button", { name: "รายการ Week 1", exact: true }).click();
   await weekOne.getByRole("button", { name: "เพิ่ม PM ใน Week 1", exact: true }).click();
   await weekOne.getByLabel("วันเพิ่ม PM Week 1").selectOption("3");
   const targetOptions = weekOne.getByRole("group", {
@@ -110,7 +111,7 @@ test("creates, generates, and previews an Annual PM Monthly Pattern", async ({
     path: testInfo.outputPath("monthly-pattern-builder-desktop.png"),
     caret: "initial",
   });
-  await page.getByRole("button", { name: "Save Monthly Pattern" }).click();
+  await page.getByRole("button", { name: "บันทึกต้นแบบ" }).click();
   await expect(page).toHaveURL(/saved=monthly-pattern(?:&|$)/);
   await expect(page.getByRole("status")).toContainText(
     "บันทึก Annual PM Setup แล้ว",
@@ -125,6 +126,7 @@ test("creates, generates, and previews an Annual PM Monthly Pattern", async ({
   await expect(page.locator(".app-workspace")).toHaveCSS("margin-left", "0px");
   await page.reload();
   await expect(page.locator("[data-pm-monthly-pattern]")).toBeVisible();
+  await weekOne.getByRole("button", { name: "รายการ Week 1", exact: true }).click();
   await weekOne.getByRole("button", { name: "เพิ่ม PM ใน Week 1", exact: true }).click();
   await weekOne.screenshot({ path: testInfo.outputPath("pattern-week-inline-mobile.png"), caret: "initial" });
   const builderWidth = await page.evaluate(() => ({

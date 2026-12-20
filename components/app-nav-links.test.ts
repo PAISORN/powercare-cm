@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import React from "react";
 import { RoleName } from "../modules/cm-work/cm-work-types";
 import { getAppLinks, isActivePath, isMostSpecificActiveLink } from "./app-nav-links";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { AppNavLinks } from "./app-nav-links";
 import {
   PermissionKey,
@@ -89,8 +89,8 @@ describe("getAppLinks", () => {
     expect(primaryLabels.slice(0, 7)).toEqual([
       "Dashboard",
       "My Activities",
-      "CM",
-      "PM",
+      "Corrective Maintenance",
+      "Preventive Maintenance",
       "Inventory",
       "Assets",
       "Organization",
@@ -462,7 +462,7 @@ describe("getAppLinks", () => {
     const links = getAppLinks(RoleName.ENGINEER);
 
     expect(
-      links.some((link) => link.kind === "section" && link.label === "CM"),
+      links.some((link) => link.kind === "section" && link.label === "Corrective Maintenance"),
     ).toBe(true);
     expect(
       links.some(
@@ -634,58 +634,55 @@ describe("getAppLinks", () => {
       deniedViewerLinks.some((link) => link.parentSectionId === "pm"),
     ).toBe(false);
     render(React.createElement(AppNavLinks, { role: RoleName.TECHNICIAN }));
-    fireEvent.click(screen.getByRole("button", { name: /^PM$/i }));
+    expect(screen.getByRole("heading", { name: "Preventive Maintenance" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "PM Setup" })).toBeNull();
     expect(
       screen.getByRole("link", { name: "PM Calendar" }).getAttribute("href"),
     ).toBe("/dashboardpm/calendar");
   });
 
-  it("opens the Assets section without turning future items into links", () => {
+  it("shows the Assets section without turning future items into links", () => {
     render(React.createElement(AppNavLinks, { role: RoleName.ADMIN }));
 
-    expect(screen.queryByText("Equipment")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: /^Assets$/i }));
-
-    expect(screen.getAllByText("Assets").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("Equipment")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Equipment/i })).toBeNull();
-    expect(screen.getAllByText("Soon").length).toBeGreaterThanOrEqual(3);
+    const assets = within(screen.getByRole("group", { name: "Assets" }));
+    expect(assets.getByRole("link", { name: "Assets" })).toBeTruthy();
+    expect(assets.getByText("Equipment")).toBeTruthy();
+    expect(assets.queryByRole("link", { name: /Equipment/i })).toBeNull();
+    expect(assets.getAllByText("Soon").length).toBeGreaterThanOrEqual(3);
   });
 
-  it("renders expanded desktop navigation with Asset-style tree branches", () => {
-    render(
-      React.createElement(AppNavLinks, {
-        role: RoleName.ADMIN,
-        treeStyle: true,
-      }),
-    );
+  it("renders dashboard links in Overview and keeps work modules in their own group", () => {
+    render(React.createElement(AppNavLinks, { role: RoleName.ADMIN }));
 
-    fireEvent.click(screen.getByRole("button", { name: /^CM$/i }));
-
-    const allWorkLink = screen.getByRole("link", { name: /All Work/i });
-    const reportLink = screen.getByRole("link", { name: /^Report$/i });
-    const firstBranch = allWorkLink.closest("[data-nav-tree-branch='true']");
-    const lastBranch = reportLink.closest("[data-nav-tree-branch='true']");
-
-    expect(firstBranch).toBeTruthy();
-    expect(firstBranch?.getAttribute("data-nav-tree-last")).toBe("false");
-    expect(lastBranch?.getAttribute("data-nav-tree-last")).toBe("true");
-    expect(allWorkLink.className).not.toContain("ml-6");
+    const overview = within(screen.getByRole("group", { name: "Overview" }));
+    const dashboardCm = overview.getByRole("link", { name: "Dashboard CM" });
+    expect(dashboardCm.getAttribute("href")).toBe("/dashboardcm");
+    expect(dashboardCm.querySelector("img")?.getAttribute("src")).toBe("/brand/workspace-icons/cm.webp");
+    expect(dashboardCm.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(overview.getByRole("link", { name: "Dashboard PM" }).getAttribute("href")).toBe("/dashboardpm");
+    expect(overview.getByRole("link", { name: "Dashboard Store" }).getAttribute("href")).toBe("/dashboardstore");
+    expect(overview.queryByRole("button", { name: "Dashboard" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "โมดูล" })).toBeNull();
+    expect(within(screen.getByRole("group", { name: "Corrective Maintenance" })).getByRole("link", { name: "All Work" })).toBeTruthy();
   });
 
   it("can render the sidebar as icon-only collapsed navigation", () => {
+    const onExpand = vi.fn();
     render(
       React.createElement(AppNavLinks, {
         role: RoleName.ADMIN,
         collapsed: true,
+        onExpand,
       }),
     );
 
-    expect(screen.getByRole("button", { name: /^Dashboard$/i })).toBeTruthy();
-    expect(screen.queryByText("Dashboard")).toBeNull();
-    expect(screen.getByRole("button", { name: /^CM$/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Dashboard CM" })).toBeTruthy();
+    expect(screen.queryByText("Dashboard CM")).toBeNull();
+    const shortcut = screen.getByRole("button", { name: /^Corrective Maintenance$/ });
+    expect(shortcut.querySelector("img")?.getAttribute("src")).toBe("/brand/workspace-icons/cm.webp");
+    expect(shortcut.hasAttribute("aria-expanded")).toBe(false);
+    fireEvent.click(shortcut);
+    expect(onExpand).toHaveBeenCalledExactlyOnceWith("maintenance");
   });
 
   it("shows My Activities to logged-in working roles", () => {
@@ -769,64 +766,43 @@ describe("getAppLinks", () => {
     expect(links.some((link) => link.href === "/activities")).toBe(false);
   });
 
-  it("hides administration links until the Administration trigger is clicked", () => {
+  it("shows permitted administration links under their own heading", () => {
     render(React.createElement(AppNavLinks, { role: RoleName.ADMIN }));
 
-    expect(screen.queryByRole("link", { name: /System Settings/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: /Administration/i }));
-
-    expect(screen.getByRole("link", { name: /System Settings/i })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Admin Users/i })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /LINE Settings/i })).toBeTruthy();
+    const administration = within(screen.getByRole("group", { name: "Administration" }));
+    expect(administration.getByRole("link", { name: /System Settings/i })).toBeTruthy();
+    expect(administration.getByRole("link", { name: /Admin Users/i })).toBeTruthy();
+    expect(administration.getByRole("link", { name: /LINE Settings/i })).toBeTruthy();
   });
 
-  it("renders submenu links as indented bullet items without submenu icons", () => {
+  it("shows an icon on each work link without a disclosure button", () => {
     render(React.createElement(AppNavLinks, { role: RoleName.ADMIN }));
+    const cm = within(screen.getByRole("group", { name: "Corrective Maintenance" }));
 
-    fireEvent.click(screen.getByRole("button", { name: /^CM$/i }));
-
-    const allWorkLink = screen.getByRole("link", { name: /All Work/i });
-
-    expect(allWorkLink.className).toContain("ml-6");
-    expect(
-      allWorkLink.querySelector("[data-nav-submenu-bullet='true']"),
-    ).toBeTruthy();
-    expect(allWorkLink.querySelector("svg")).toBeNull();
+    expect(cm.queryByRole("button")).toBeNull();
+    expect(cm.getAllByRole("link").every((link) => link.querySelector('img.workspace-artwork-sidebar[aria-hidden="true"]'))).toBe(true);
   });
 
-  it("hides organization links until the Organization trigger is clicked", () => {
+  it("shows organization links under the Organization heading", () => {
     render(React.createElement(AppNavLinks, { role: RoleName.ADMIN }));
-
-    expect(screen.queryByRole("link", { name: /Members/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: /^Organization$/i }));
-
-    expect(screen.getByRole("link", { name: /^Organizations$/i })).toBeTruthy();
+    const organization = within(screen.getByRole("group", { name: "Organization" }));
+    expect(organization.getByRole("link", { name: /^Organizations$/i })).toBeTruthy();
     expect(
-      screen.queryByRole("link", { name: /Organization Structure/i }),
+      organization.queryByRole("link", { name: /Organization Structure/i }),
     ).toBeNull();
-    expect(screen.getByRole("link", { name: /Sites/i })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Members/i })).toBeTruthy();
+    expect(organization.getByRole("link", { name: /Sites/i })).toBeTruthy();
+    expect(organization.getByRole("link", { name: /Members/i })).toBeTruthy();
   });
 
-  it("hides communication links until the Communication trigger is clicked", () => {
+  it("shows communication links under the Communication heading", () => {
     render(React.createElement(AppNavLinks, { role: RoleName.ADMIN }));
-
-    expect(screen.queryByRole("link", { name: /Feedback/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: /Communication/i }));
-
-    expect(screen.getByRole("link", { name: /Announcements/i })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Feedback/i })).toBeTruthy();
+    const communication = within(screen.getByRole("group", { name: "Communication" }));
+    expect(communication.getByRole("link", { name: /Announcements/i })).toBeTruthy();
+    expect(communication.getByRole("link", { name: /Feedback/i })).toBeTruthy();
   });
 
-  it("hides the Report link until the Maintenance trigger is clicked", () => {
+  it("keeps the Report link visible in CM without exposing extra report routes", () => {
     render(React.createElement(AppNavLinks, { role: RoleName.ENGINEER }));
-
-    expect(screen.queryByRole("link", { name: /^Report$/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: /^CM$/i }));
 
     expect(screen.getByRole("link", { name: /^Report$/i })).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Daily Report/i })).toBeNull();

@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { QrCode } from "lucide-react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -56,7 +57,7 @@ export default async function AdminQrCodePage({
               <QrCode size={18} />
               Admin Settings
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold">QR Code แจ้งซ่อมราย Site</h1>
+            <h1 className="mt-4 text-3xl font-extrabold"><WorkspaceArtwork name="cm" placement="title" />QR Code แจ้งซ่อมราย Site</h1>
             <p className="mt-2 max-w-2xl text-[var(--muted)]">
               สร้าง QR Code แยกตาม Site เพื่อให้ผู้แจ้งซ่อมสแกนแล้วเข้าหน้าแจ้งซ่อมของ Site นั้นโดยตรง ข้อมูลจะไม่ปนกับ Site อื่น
             </p>

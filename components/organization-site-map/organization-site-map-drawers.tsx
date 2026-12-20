@@ -85,9 +85,9 @@ export function OrganizationUserDrawer({
           <input name="userId" type="hidden" value={user.id} />
 
           {organizations.length > 0 ? (
-            <label className="grid gap-1 text-sm font-semibold">
-              Organization
-              <select name="organizationId" defaultValue={user.organizationId ?? ""} data-filters-scope-options="true" className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]">
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Organization</span>
+              <select name="organizationId" defaultValue={user.organizationId ?? ""} data-filters-scope-options="true" className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control>
                 {organizations.map((organization) => (
                   <option key={organization.id} value={organization.id}>{organization.name}</option>
                 ))}
@@ -96,26 +96,26 @@ export function OrganizationUserDrawer({
           ) : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-semibold">
-              Username
-              <input name="username" required defaultValue={user.username} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Username</span>
+              <input name="username" required defaultValue={user.username} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
             </label>
-            <label className="grid gap-1 text-sm font-semibold">
-              Full name
-              <input name="fullName" required defaultValue={user.fullName} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Full name</span>
+              <input name="fullName" required defaultValue={user.fullName} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
             </label>
           </div>
 
-          <label className="grid gap-1 text-sm font-semibold">
-            Department
-            <input name="department" defaultValue={user.department ?? ""} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Department</span>
+            <input name="department" defaultValue={user.department ?? ""} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
           </label>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-semibold">
-              Role
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Role</span>
               {userPermissions.canAssignRole ? (
-                <select name="role" required defaultValue={user.role} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]">
+                <select name="role" required defaultValue={user.role} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control>
                   {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                 </select>
               ) : (
@@ -125,10 +125,10 @@ export function OrganizationUserDrawer({
                 </>
               )}
             </label>
-            <label className="grid gap-1 text-sm font-semibold" data-site-scope-control>
-              Site
+            <label className="grid gap-1 text-sm font-semibold" data-site-scope-control data-form-field>
+              <span data-field-caption>Site</span>
               {userPermissions.canAssignPlant ? (
-                <select name="plantId" defaultValue={user.plantId ?? ""} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]">
+                <select name="plantId" defaultValue={user.plantId ?? ""} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control>
                   <option value="">No Site</option>
                   {plants.map((plant) => (
                     <option key={plant.id} value={plant.id} data-organization-id={plant.organizationId ?? ""}>{plant.name}</option>
@@ -161,10 +161,10 @@ export function OrganizationUserDrawer({
           ) : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-semibold">
-              <span className="inline-flex items-center gap-2"><KeyRound aria-hidden="true" size={16} /> Reset password</span>
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span className="inline-flex items-center gap-2" data-field-caption><KeyRound aria-hidden="true" size={16} /> Reset password</span>
               {userPermissions.canResetPassword ? (
-                <input name="password" placeholder="Enter new password to reset" type="password" className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+                <input name="password" placeholder="Enter new password to reset" type="password" className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control />
               ) : (
                 <span className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3 text-[var(--muted)]">No permission</span>
               )}
@@ -278,24 +278,24 @@ export function OrganizationCreateUserDrawer({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-semibold">
-              Username
-              <input name="username" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Username</span>
+              <input name="username" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
             </label>
-            <label className="grid gap-1 text-sm font-semibold">
-              Full name
-              <input name="fullName" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Full name</span>
+              <input name="fullName" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
             </label>
           </div>
 
-          <label className="grid gap-1 text-sm font-semibold">
-            Department
-            <input name="department" defaultValue={context.department} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Department</span>
+            <input name="department" defaultValue={context.department} className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
           </label>
 
-          <label className="grid gap-1 text-sm font-semibold">
-            Password
-            <input name="password" required type="password" className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" />
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Password</span>
+            <input name="password" required type="password" className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" data-form-control placeholder=" " />
           </label>
 
           {!isOrganizationAdmin && userPermissions.canAssignCategories ? (

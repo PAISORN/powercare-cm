@@ -41,10 +41,9 @@ describe("PM route authorization", () => {
     expect(dashboard).toContain("งานที่ต้องติดตาม");
     expect(dashboard).toContain("PmDashboardStatusOverview");
     expect(dashboard).toContain("dashboard.statusOverview");
-    expect(statusOverview).toContain("Status Overview");
-    expect(statusOverview).toContain("Current year");
-    expect(statusOverview).toContain("Total PM");
-    expect(statusOverview).not.toContain("Active Work");
+    expect(statusOverview).toContain('title="สถานะงาน PM"');
+    expect(statusOverview).toContain("overview.total");
+    expect(statusOverview).toContain("dashboard-workspace-bar-track");
     expect(dashboard).toContain('title="Comments PM"');
     expect(dashboard).toContain('label="งานทั้งปี"');
     expect(dashboard).toContain('label="ดำเนินการแล้วตลอดปี"');
@@ -63,28 +62,15 @@ describe("PM route authorization", () => {
     expect(metricCarousel).toContain("data-pm-metric-initial");
     expect(metricCarousel).toContain('window.matchMedia("(max-width: 639px)")');
     expect(metricCarousel).toContain("carousel.scrollTo({ left: centeredLeft");
-    expect(metricCarousel).toContain("snap-x snap-mandatory");
-    expect(metricCarousel).toContain("-mx-5 -my-6 flex snap-x");
-    expect(metricCarousel).toContain("pb-6 pl-5 pt-6");
-    expect(dashboard).toContain("w-[88%] shrink-0 snap-center");
-    expect(metricCarousel).toContain("sm:grid sm:grid-cols-2");
-    const globalCss = readFileSync("app/globals.css", "utf8");
-    expect(dashboard.match(/tone="/g)).toHaveLength(5);
-    expect(dashboard.match(/dashboard-content-surface/g)).toHaveLength(3);
-    expect(statusOverview).toContain("dashboard-content-surface");
-    expect(readFileSync("components/pm/pm-dashboard-monthly-trend.tsx", "utf8")).toContain(
-      "dashboard-content-surface",
-    );
-    expect(globalCss).toContain("--dashboard-content-background: linear-gradient(");
-    expect(globalCss).toContain("#edf6fb 52%");
-    expect(globalCss).toContain(".pm-jewel-metric:hover::before");
-    expect(dashboard.indexOf("<PmDashboardStatusOverview")).toBeLessThan(
-      dashboard.indexOf("<PmDashboardMonthlyTrend"),
-    );
-    expect(dashboard.indexOf('title="งานที่ต้องติดตาม"')).toBeLessThan(
-      dashboard.indexOf('title="Comments PM"'),
-    );
+    expect(metricCarousel).toContain("dashboard-workspace-metrics pm-workspace-metrics");
+    expect(dashboard).toContain("DashboardMetricBody");
+    expect(dashboard).toContain('className="dashboard-workspace-board"');
+    expect(dashboard).toContain('title="งานที่ต้องติดตาม" priority');
+    expect(readFileSync("components/pm/pm-dashboard-monthly-trend.tsx", "utf8")).toContain("<DashboardTrend");
+    expect(readFileSync("app/dashboard-workspace.css", "utf8")).toContain("scroll-snap-type: inline mandatory");
     expect(dashboard).toContain("ภาระงานผู้รับผิดชอบ");
+    const bottomRow = dashboard.split('className="dashboard-workspace-extra"')[1];
+    expect(bottomRow).toMatch(/title="Comments PM"[\s\S]+title="ภาระงานผู้รับผิดชอบ"/);
     expect(dashboard).toContain("/dashboardpm/calendar?");
     expect(dashboard).not.toContain("<PmCalendar");
     expect(calendar).toContain("<PmCalendar");
@@ -193,7 +179,7 @@ describe("PM route authorization", () => {
     expect(source).toMatch(/view === "month"\s*\?\s*\(\s*<PmCalendar/);
     expect(source).toContain("<PmDayColumn");
     expect(source).toContain("today={today}");
-    expect(source).toContain("max-w-[1680px]");
+    expect(source).toContain('className="module-workspace"');
     expect(source).not.toContain("min-[1900px]:grid-cols");
     expect(source).not.toContain("วันที่เลือก</p>");
   });

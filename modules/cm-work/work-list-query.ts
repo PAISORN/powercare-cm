@@ -85,6 +85,31 @@ export function getStatusDate(work: StatusDateInput) {
   }
 }
 
+type WorkListDateInput = StatusDateInput & {
+  auditEvents: { createdAt: Date }[];
+};
+
+export function getWorkListDate(work: WorkListDateInput) {
+  const statusDate = getStatusDate(work);
+  if (work.status === WorkStatus.CLOSED || work.status === WorkStatus.CANCELED) {
+    return statusDate;
+  }
+
+  return new Date(Math.max(
+    statusDate.getTime(),
+    work.createdAt.getTime(),
+    work.statusHistory[0]?.changedAt.getTime() ?? 0,
+    work.auditEvents[0]?.createdAt.getTime() ?? 0,
+  ));
+}
+
+export function orderWorkListRows(rows: (WorkListDateInput & { id: string })[]) {
+  return rows.map((work) => ({ id: work.id, listDate: getWorkListDate(work) }))
+    .sort((left, right) =>
+      right.listDate.getTime() - left.listDate.getTime() || left.id.localeCompare(right.id),
+    );
+}
+
 export function buildStatusFilterHref(
   filters: WorkSearchParams,
   status: WorkStatus,

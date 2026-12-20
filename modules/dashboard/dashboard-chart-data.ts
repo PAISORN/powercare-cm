@@ -3,6 +3,18 @@ import { WorkStatus } from "../cm-work/cm-work-types";
 
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+export const dashboardStatusColors: Record<WorkStatus, string> = {
+  [WorkStatus.NEW]: "#2158e6",
+  [WorkStatus.WAITING_TO_CLAIM]: "#718096",
+  [WorkStatus.CLAIMED]: "#8297dc",
+  [WorkStatus.IN_PROGRESS]: "#8055cc",
+  [WorkStatus.BACKLOG_SHUTDOWN]: "#eead42",
+  [WorkStatus.WAITING_TO_CLOSE]: "#147e9a",
+  [WorkStatus.RETURNED_FOR_CORRECTION]: "#ba668e",
+  [WorkStatus.CLOSED]: "#319777",
+  [WorkStatus.CANCELED]: "#da6e78",
+};
+
 export type CountInput = {
   label: string;
   count: number;

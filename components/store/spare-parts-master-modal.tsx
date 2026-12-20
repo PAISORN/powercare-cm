@@ -10,6 +10,7 @@ type SparePartsMasterModalProps = {
   icon: ReactNode;
   subtitle: string;
   title: string;
+  compact?: boolean;
 };
 
 export function SparePartsMasterModal({
@@ -18,6 +19,7 @@ export function SparePartsMasterModal({
   icon,
   subtitle,
   title,
+  compact = false,
 }: SparePartsMasterModalProps) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -73,11 +75,12 @@ export function SparePartsMasterModal({
     <>
       <button
         aria-haspopup="dialog"
-        className="group flex min-h-28 w-full items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-raised)] p-4 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)] hover:shadow-[var(--shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
+        className={compact ? "dashboard-workspace-control dashboard-workspace-control-primary" : "group flex min-h-28 w-full items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-raised)] p-4 text-left shadow-sm transition duration-200 hover:shadow-[var(--card-hover-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"}
         onClick={() => setOpen(true)}
         ref={triggerRef}
         type="button"
       >
+        {compact ? <>{icon}{title}</> : <>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary)]/10 text-[var(--primary)]">
           {icon}
         </span>
@@ -88,6 +91,7 @@ export function SparePartsMasterModal({
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--soft)] text-[var(--primary)] transition group-hover:bg-[var(--primary)] group-hover:text-white">
           <ArrowUpRight aria-hidden="true" size={17} />
         </span>
+        </>}
       </button>
 
       {mounted && open

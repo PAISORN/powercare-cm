@@ -106,4 +106,27 @@ describe("Store report page data", () => {
       },
     ]);
   });
+
+  it("scopes balances, movements, and issue items to the selected warehouse", async () => {
+    const { loadStoreReportPageData } = await import("./store-report-page-data");
+
+    await loadStoreReportPageData("site-1", range, true, {
+      storeId: "store-1",
+      movementType: "RECEIVE",
+    });
+
+    expect(mocks.storeStock.findMany.mock.calls[0][0].where).toEqual({
+      plantId: "site-1",
+      storeId: "store-1",
+    });
+    expect(mocks.stockMovement.findMany.mock.calls[0][0].where).toEqual({
+      plantId: "site-1",
+      storeId: "store-1",
+      movementType: "RECEIVE",
+      occurredAt: { gte: range.start, lte: range.end },
+    });
+    const issueQuery = mocks.sparePartIssue.findMany.mock.calls[0][0];
+    expect(issueQuery.where.items).toEqual({ some: { storeId: "store-1" } });
+    expect(issueQuery.include.items.where).toEqual({ storeId: "store-1" });
+  });
 });

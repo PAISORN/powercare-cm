@@ -1,0 +1,65 @@
+.public-tracking-content { display: grid; gap: 0.875rem; }
+
+.public-tracking-search {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.875rem;
+}
+
+.public-tracking-search input {
+  min-height: 3rem;
+  font-family: ui-monospace, monospace;
+  font-size: 1rem;
+}
+
+.public-tracking-search > button { min-height: 3rem; }
+.public-tracking-panel { padding: clamp(0.875rem, 3vw, 1.35rem); }
+.public-tracking-label { color: var(--muted); font-size: 0.8125rem; }
+
+.public-tracking-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.85rem;
+}
+
+.public-tracking-number {
+  color: var(--primary);
+  font-size: clamp(1.1rem, 2.8vw, 1.5rem);
+  font-weight: 780;
+  overflow-wrap: anywhere;
+}
+
+.public-tracking-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.public-tracking-details dd { margin-top: 0.2rem; overflow-wrap: anywhere; }
+.public-tracking-note { margin-top: 0.875rem; padding: 0.75rem; border-radius: 0.65rem; background: var(--soft); font-size: 0.875rem; overflow-wrap: anywhere; }
+.public-tracking-items { margin-top: 0.55rem; }
+
+.public-tracking-item {
+  display: grid;
+  gap: 0.45rem 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.public-tracking-item:last-child { padding-bottom: 0; }
+.public-tracking-quantity > :last-child { color: var(--primary); }
+
+@media (min-width: 36rem) {
+  .public-tracking-search { grid-template-columns: minmax(0, 1fr) auto; }
+  .public-tracking-search > button { padding-inline: 1.35rem; }
+  .public-tracking-item { grid-template-columns: minmax(0, 1fr) minmax(6rem, auto); }
+  .public-tracking-quantity { text-align: end; }
+}

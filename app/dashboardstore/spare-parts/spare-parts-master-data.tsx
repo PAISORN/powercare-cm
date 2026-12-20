@@ -69,12 +69,190 @@ export function SparePartsMasterData({
 
   return (
     <>
-      {" "}
+      {canManageParts && plantConfig.inventoryCode ? (
+        <SparePartsMasterModal
+          compact
+          eyebrow="Spare Parts"
+          icon={<CirclePlus size={17} />}
+          subtitle="กรอกข้อมูลอะไหล่ คลัง ประเภท และระดับ Stock"
+          title="เพิ่มอะไหล่"
+        >
+          <form
+            action={addSparePart}
+            className="grid gap-4 lg:grid-cols-2"
+          >
+            <AdminScopeHiddenFields scope={scope} />
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>ชนิดรายการ</span>
+              <select
+                className={inputClass}
+                defaultValue="SPARE_PART"
+                name="itemKind"
+                required data-form-control
+              >
+                <option value="SPARE_PART">อะไหล่</option>
+                <option value="CHEMICAL">สารเคมี</option>
+                <option value="OIL">น้ำมัน</option>
+              </select>
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>ชื่ออะไหล่</span>
+              <input
+                className={inputClass}
+                name="name"
+                placeholder="ระบุชื่ออะไหล่"
+                required data-form-control
+              />
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>Item code ฝ่ายบัญชี</span>
+              <input
+                className={inputClass}
+                maxLength={20}
+                name="itemCode"
+                placeholder="ระบุ Item code"
+                required data-form-control
+              />
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>คลังอะไหล่</span>
+              <select
+                className={inputClass}
+                name="defaultStoreId"
+                defaultValue=""
+                required data-form-control
+              >
+                <option value="" disabled>
+                  เลือกคลังอะไหล่
+                </option>
+                {activeStores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.code} · {store.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>ประเภทอะไหล่ / ค่าใช้จ่าย</span>
+              <select
+                className={inputClass}
+                name="typeId"
+                defaultValue=""
+                required data-form-control
+              >
+                <option value="" disabled>
+                  เลือกประเภท
+                </option>
+                {activePartTypes.map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {type.code} · {type.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SparePartClassificationFields
+              categories={activePartCategories}
+              className={inputClass}
+              groups={activeMaterialGroups}
+            />
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>หน่วยนับ</span>
+              <input
+                className={inputClass}
+                name="unit"
+                placeholder="PCS, SET, M"
+                required data-form-control
+              />
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>Stock ขั้นต่ำ</span>
+              <input
+                className={inputClass}
+                min="0"
+                name="minStock"
+                step="0.01"
+                type="number"
+                defaultValue="0" data-form-control placeholder=" "
+              />
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>Stock สูงสุด (Max)</span>
+              <input
+                className={inputClass}
+                min="0"
+                name="maxStock"
+                step="0.01"
+                type="number"
+                placeholder="ไม่บังคับ" data-form-control
+              />
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>จุดสั่งซื้อ (Reorder Point)</span>
+              <input
+                className={inputClass}
+                defaultValue="0"
+                min="0"
+                name="reorderPoint"
+                step="0.01"
+                type="number"
+                required data-form-control placeholder=" "
+              />
+            </label>
+            <label className={labelClass} data-form-field>
+              <span data-field-caption>ราคาล่าสุด</span>
+              <input
+                className={`${inputClass} ${canViewStockValue ? "" : "cursor-not-allowed bg-[var(--soft)] text-[var(--muted)]"}`}
+                disabled={!canViewStockValue}
+                min="0"
+                name="latestUnitPrice"
+                step="0.01"
+                type="number"
+                placeholder={
+                  canViewStockValue
+                    ? "ระบุราคาล่าสุด"
+                    : "ไม่มีสิทธิ์ดูราคา"
+                } data-form-control
+              />
+            </label>
+            <label className={`${labelClass} lg:col-span-2`} data-form-field>
+              <span data-field-caption>รายละเอียด</span>
+              <textarea
+                className={`${inputClass} min-h-24 py-3`}
+                name="description"
+                placeholder="ระบุรายละเอียด (ไม่บังคับ)" data-form-control
+              />
+            </label>
+            <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--line)] pt-4 lg:col-span-2">
+              <label className="mr-auto inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--soft)] px-4 text-sm font-bold">
+                <input
+                  className="size-4 accent-[var(--primary)]"
+                  defaultChecked
+                  name="active"
+                  type="checkbox"
+                />
+                เปิดใช้งาน
+              </label>
+              <button
+                className={secondaryButtonClass}
+                data-spare-parts-modal-close
+                type="reset"
+              >
+                <X size={17} />
+                ยกเลิก
+              </button>
+              <button className={primaryButtonClass}>
+                <Save size={17} />
+                บันทึกอะไหล่
+              </button>
+            </div>
+          </form>
+        </SparePartsMasterModal>
+      ) : null}
       {canManageParts || canManageStore ? (
         <details className="group" data-testid="spare-parts-master-data-panel">
           <summary
             aria-label="จัดการ Master Data"
-            className="absolute right-[8.5rem] top-0 flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:text-[var(--primary)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
+            className="dashboard-workspace-control cursor-pointer list-none"
           >
             <Grid3X3 aria-hidden="true" size={17} />
             <span>
@@ -86,7 +264,7 @@ export function SparePartsMasterData({
               size={16}
             />
           </summary>
-          <div className="mb-4 grid gap-5 pt-4">
+          <div className="dashboard-workspace-filter-data inventory-master-popover grid gap-3">
             {" "}
             {(canManageParts || canManageStore) && plantConfig.inventoryCode ? (
               <section
@@ -116,17 +294,20 @@ export function SparePartsMasterData({
                   className="grid gap-3 border-b border-[var(--line)] p-4 sm:grid-cols-[minmax(150px,260px)_auto] sm:p-5"
                 >
                   <AdminScopeHiddenFields scope={scope} />
-                  <input
-                    aria-label="Store Site Code"
-                    className={inputClass}
-                    defaultValue={plantConfig.inventoryCode ?? ""}
-                    maxLength={3}
-                    minLength={3}
-                    name="inventoryCode"
-                    pattern="[A-Za-z0-9]{3}"
-                    placeholder="Store Site Code เช่น RTB"
-                    required
-                  />
+                  <label data-form-field>
+                    <span data-field-caption aria-hidden="true">Store Site Code</span>
+                    <input
+                      aria-label="Store Site Code"
+                      className={inputClass}
+                      defaultValue={plantConfig.inventoryCode ?? ""}
+                      maxLength={3}
+                      minLength={3}
+                      name="inventoryCode"
+                      pattern="[A-Za-z0-9]{3}"
+                      placeholder="Store Site Code เช่น RTB"
+                      required data-form-control
+                    />
+                  </label>
                   <button className={secondaryButtonClass}>
                     แก้ไขข้อมูล Site
                   </button>
@@ -144,23 +325,32 @@ export function SparePartsMasterData({
                         className="grid gap-2 sm:grid-cols-[120px_1fr_1fr_auto]"
                       >
                         <AdminScopeHiddenFields scope={scope} />
-                        <input
-                          className={inputClass}
-                          name="code"
-                          placeholder="SP01"
-                          required
-                        />
-                        <input
-                          className={inputClass}
-                          name="name"
-                          placeholder="ชื่อคลัง"
-                          required
-                        />
-                        <input
-                          className={inputClass}
-                          name="location"
-                          placeholder="ตำแหน่ง (ถ้ามี)"
-                        />
+                        <label data-form-field>
+                          <span data-field-caption>SP01</span>
+                          <input
+                            className={inputClass}
+                            name="code"
+                            placeholder="SP01"
+                            required data-form-control
+                          />
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption>ชื่อคลัง</span>
+                          <input
+                            className={inputClass}
+                            name="name"
+                            placeholder="ชื่อคลัง"
+                            required data-form-control
+                          />
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption>ตำแหน่ง (ถ้ามี)</span>
+                          <input
+                            className={inputClass}
+                            name="location"
+                            placeholder="ตำแหน่ง (ถ้ามี)" data-form-control
+                          />
+                        </label>
                         <button className={compactPrimaryButtonClass}>
                           เพิ่ม
                         </button>
@@ -175,24 +365,33 @@ export function SparePartsMasterData({
                         >
                           <AdminScopeHiddenFields scope={scope} />
                           <input name="id" type="hidden" value={store.id} />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={store.code}
-                            name="code"
-                            required
-                          />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={store.name}
-                            name="name"
-                            required
-                          />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={store.location ?? ""}
-                            name="location"
-                            placeholder="ตำแหน่ง"
-                          />
+                          <label data-form-field>
+                            <span data-field-caption>รหัส</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={store.code}
+                              name="code"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
+                          <label data-form-field>
+                            <span data-field-caption>ชื่อ</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={store.name}
+                              name="name"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
+                          <label data-form-field>
+                            <span data-field-caption>ตำแหน่ง</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={store.location ?? ""}
+                              name="location"
+                              placeholder="ตำแหน่ง" data-form-control
+                            />
+                          </label>
                           <input
                             name="categoryId"
                             type="hidden"
@@ -220,18 +419,24 @@ export function SparePartsMasterData({
                         className="grid gap-2 sm:grid-cols-[150px_1fr_auto]"
                       >
                         <AdminScopeHiddenFields scope={scope} />
-                        <input
-                          className={inputClass}
-                          name="code"
-                          placeholder="GL630101"
-                          required
-                        />
-                        <input
-                          className={inputClass}
-                          name="name"
-                          placeholder="ชื่อประเภท"
-                          required
-                        />
+                        <label data-form-field>
+                          <span data-field-caption>GL630101</span>
+                          <input
+                            className={inputClass}
+                            name="code"
+                            placeholder="GL630101"
+                            required data-form-control
+                          />
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption>ชื่อประเภท</span>
+                          <input
+                            className={inputClass}
+                            name="name"
+                            placeholder="ชื่อประเภท"
+                            required data-form-control
+                          />
+                        </label>
                         <button className={compactPrimaryButtonClass}>
                           เพิ่ม
                         </button>
@@ -246,18 +451,24 @@ export function SparePartsMasterData({
                         >
                           <AdminScopeHiddenFields scope={scope} />
                           <input name="id" type="hidden" value={type.id} />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={type.code}
-                            name="code"
-                            required
-                          />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={type.name}
-                            name="name"
-                            required
-                          />
+                          <label data-form-field>
+                            <span data-field-caption>รหัส</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={type.code}
+                              name="code"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
+                          <label data-form-field>
+                            <span data-field-caption>ชื่อ</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={type.name}
+                              name="name"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
                           <ActiveToggle defaultChecked={type.active} />
                           <MasterRowActions
                             canEdit={canManageParts}
@@ -280,18 +491,24 @@ export function SparePartsMasterData({
                         className="grid gap-2 sm:grid-cols-[120px_1fr_auto]"
                       >
                         <AdminScopeHiddenFields scope={scope} />
-                        <input
-                          className={inputClass}
-                          name="code"
-                          placeholder="EI"
-                          required
-                        />
-                        <input
-                          className={inputClass}
-                          name="name"
-                          placeholder="ชื่อหมวดหมู่"
-                          required
-                        />
+                        <label data-form-field>
+                          <span data-field-caption>EI</span>
+                          <input
+                            className={inputClass}
+                            name="code"
+                            placeholder="EI"
+                            required data-form-control
+                          />
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption>ชื่อหมวดหมู่</span>
+                          <input
+                            className={inputClass}
+                            name="name"
+                            placeholder="ชื่อหมวดหมู่"
+                            required data-form-control
+                          />
+                        </label>
                         <button className={compactPrimaryButtonClass}>
                           เพิ่ม
                         </button>
@@ -306,18 +523,24 @@ export function SparePartsMasterData({
                         >
                           <AdminScopeHiddenFields scope={scope} />
                           <input name="id" type="hidden" value={category.id} />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={category.code ?? ""}
-                            name="code"
-                            required
-                          />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={category.name}
-                            name="name"
-                            required
-                          />
+                          <label data-form-field>
+                            <span data-field-caption>รหัส</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={category.code ?? ""}
+                              name="code"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
+                          <label data-form-field>
+                            <span data-field-caption>ชื่อ</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={category.name}
+                              name="name"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
                           <ActiveToggle defaultChecked={category.active} />
                           <MasterRowActions
                             canEdit={canManageParts}
@@ -340,36 +563,45 @@ export function SparePartsMasterData({
                         className="grid gap-2 sm:grid-cols-[1fr_100px_1fr_auto]"
                       >
                         <AdminScopeHiddenFields scope={scope} />
-                        <select
-                          className={inputClass}
-                          name="categoryId"
-                          required
-                          defaultValue=""
-                        >
-                          <option disabled value="">
-                            เลือกหมวดหมู่
-                          </option>
-                          {activePartCategories.map((category) => (
-                            <option key={category.id} value={category.id}>
-                              {category.code} · {category.name}
+                        <label data-form-field>
+                          <span data-field-caption>หมวดหมู่</span>
+                          <select
+                            className={inputClass}
+                            name="categoryId"
+                            required
+                            defaultValue="" data-form-control
+                          >
+                            <option disabled value="">
+                              เลือกหมวดหมู่
                             </option>
-                          ))}
-                        </select>
-                        <input
-                          className={inputClass}
-                          maxLength={40}
-                          name="code"
-                          pattern="[A-Za-z0-9][A-Za-z0-9._/-]*"
-                          placeholder="รหัส เช่น PIPE"
-                          required
-                          title="กรอกรหัสภาษาอังกฤษ ตัวเลข จุด ขีดล่าง เครื่องหมาย / หรือ - เท่านั้น เช่น PIPE-01"
-                        />
-                        <input
-                          className={inputClass}
-                          name="name"
-                          placeholder="ชื่อกลุ่ม เช่น ท่อ"
-                          required
-                        />
+                            {activePartCategories.map((category) => (
+                              <option key={category.id} value={category.id}>
+                                {category.code} · {category.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption>รหัส เช่น PIPE</span>
+                          <input
+                            className={inputClass}
+                            maxLength={40}
+                            name="code"
+                            pattern="[A-Za-z0-9][A-Za-z0-9._/-]*"
+                            placeholder="รหัส เช่น PIPE"
+                            required
+                            title="กรอกรหัสภาษาอังกฤษ ตัวเลข จุด ขีดล่าง เครื่องหมาย / หรือ - เท่านั้น เช่น PIPE-01" data-form-control
+                          />
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption>ชื่อกลุ่ม เช่น ท่อ</span>
+                          <input
+                            className={inputClass}
+                            name="name"
+                            placeholder="ชื่อกลุ่ม เช่น ท่อ"
+                            required data-form-control
+                          />
+                        </label>
                         <button className={compactPrimaryButtonClass}>
                           เพิ่ม
                         </button>
@@ -384,33 +616,42 @@ export function SparePartsMasterData({
                         >
                           <AdminScopeHiddenFields scope={scope} />
                           <input name="id" type="hidden" value={group.id} />
-                          <select
-                            className={compactInputClass}
-                            defaultValue={group.categoryId}
-                            name="categoryId"
-                            required
-                          >
-                            {partCategories.map((category) => (
-                              <option key={category.id} value={category.id}>
-                                {category.code} · {category.name}
-                              </option>
-                            ))}
-                          </select>
-                          <input
-                            className={compactInputClass}
-                            defaultValue={group.code}
-                            maxLength={40}
-                            name="code"
-                            pattern="[A-Za-z0-9][A-Za-z0-9._/-]*"
-                            required
-                            title="กรอกรหัสภาษาอังกฤษ ตัวเลข จุด ขีดล่าง เครื่องหมาย / หรือ - เท่านั้น เช่น PIPE-01"
-                          />
-                          <input
-                            className={compactInputClass}
-                            defaultValue={group.name}
-                            name="name"
-                            required
-                          />
+                          <label data-form-field>
+                            <span data-field-caption>หมวดหมู่</span>
+                            <select
+                              className={compactInputClass}
+                              defaultValue={group.categoryId}
+                              name="categoryId"
+                              required data-form-control
+                            >
+                              {partCategories.map((category) => (
+                                <option key={category.id} value={category.id}>
+                                  {category.code} · {category.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label data-form-field>
+                            <span data-field-caption>รหัส</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={group.code}
+                              maxLength={40}
+                              name="code"
+                              pattern="[A-Za-z0-9][A-Za-z0-9._/-]*"
+                              required
+                              title="กรอกรหัสภาษาอังกฤษ ตัวเลข จุด ขีดล่าง เครื่องหมาย / หรือ - เท่านั้น เช่น PIPE-01" data-form-control placeholder=" "
+                            />
+                          </label>
+                          <label data-form-field>
+                            <span data-field-caption>ชื่อ</span>
+                            <input
+                              className={compactInputClass}
+                              defaultValue={group.name}
+                              name="name"
+                              required data-form-control placeholder=" "
+                            />
+                          </label>
                           <ActiveToggle defaultChecked={group.active} />
                           <MasterRowActions
                             canEdit={canManageParts}
@@ -454,14 +695,17 @@ export function SparePartsMasterData({
                             <span className="truncate text-sm font-bold">
                               {zone.name}
                             </span>
-                            <input
-                              aria-label={`รหัส Zone ${zone.name}`}
-                              className={`${compactInputClass} text-center font-mono`}
-                              defaultValue={assignment?.code ?? ""}
-                              maxLength={8}
-                              name={`zoneCode:${zone.id}`}
-                              placeholder="อัตโนมัติ"
-                            />
+                            <label data-form-field>
+                              <span data-field-caption aria-hidden="true">{`รหัส Zone ${zone.name}`}</span>
+                              <input
+                                aria-label={`รหัส Zone ${zone.name}`}
+                                className={`${compactInputClass} text-center font-mono`}
+                                defaultValue={assignment?.code ?? ""}
+                                maxLength={8}
+                                name={`zoneCode:${zone.id}`}
+                                placeholder="อัตโนมัติ" data-form-control
+                              />
+                            </label>
                           </div>
                         );
                       })}
@@ -479,7 +723,7 @@ export function SparePartsMasterData({
               </section>
             ) : null}
             {canManageParts && plantConfig.inventoryCode ? (
-              <section className="grid items-start gap-4 sm:grid-cols-2">
+              <section className="grid items-start gap-4">
                 <SparePartsMasterModal
                   eyebrow="Spare Parts"
                   icon={<Tags size={22} />}
@@ -525,182 +769,6 @@ export function SparePartsMasterData({
                   </div>
                 </SparePartsMasterModal>
 
-                <SparePartsMasterModal
-                  eyebrow="Spare Parts"
-                  icon={<CirclePlus size={22} />}
-                  subtitle="กรอกข้อมูลอะไหล่ คลัง ประเภท และระดับ Stock"
-                  title="เพิ่มอะไหล่"
-                >
-                  <form
-                    action={addSparePart}
-                    className="grid gap-4 lg:grid-cols-2"
-                  >
-                    <AdminScopeHiddenFields scope={scope} />
-                    <label className={labelClass}>
-                      ชนิดรายการ
-                      <select
-                        className={inputClass}
-                        defaultValue="SPARE_PART"
-                        name="itemKind"
-                        required
-                      >
-                        <option value="SPARE_PART">อะไหล่</option>
-                        <option value="CHEMICAL">สารเคมี</option>
-                        <option value="OIL">น้ำมัน</option>
-                      </select>
-                    </label>
-                    <label className={labelClass}>
-                      ชื่ออะไหล่
-                      <input
-                        className={inputClass}
-                        name="name"
-                        placeholder="ระบุชื่ออะไหล่"
-                        required
-                      />
-                    </label>
-                    <label className={labelClass}>
-                      Item code ฝ่ายบัญชี
-                      <input
-                        className={inputClass}
-                        maxLength={20}
-                        name="itemCode"
-                        placeholder="ระบุ Item code"
-                        required
-                      />
-                    </label>
-                    <label className={labelClass}>
-                      คลังอะไหล่
-                      <select
-                        className={inputClass}
-                        name="defaultStoreId"
-                        defaultValue=""
-                        required
-                      >
-                        <option value="" disabled>
-                          เลือกคลังอะไหล่
-                        </option>
-                        {activeStores.map((store) => (
-                          <option key={store.id} value={store.id}>
-                            {store.code} · {store.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className={labelClass}>
-                      ประเภทอะไหล่ / ค่าใช้จ่าย
-                      <select
-                        className={inputClass}
-                        name="typeId"
-                        defaultValue=""
-                        required
-                      >
-                        <option value="" disabled>
-                          เลือกประเภท
-                        </option>
-                        {activePartTypes.map((type) => (
-                          <option key={type.id} value={type.id}>
-                            {type.code} · {type.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <SparePartClassificationFields
-                      categories={activePartCategories}
-                      className={inputClass}
-                      groups={activeMaterialGroups}
-                    />
-                    <label className={labelClass}>
-                      หน่วยนับ
-                      <input
-                        className={inputClass}
-                        name="unit"
-                        placeholder="PCS, SET, M"
-                        required
-                      />
-                    </label>
-                    <label className={labelClass}>
-                      Stock ขั้นต่ำ
-                      <input
-                        className={inputClass}
-                        min="0"
-                        name="minStock"
-                        step="0.01"
-                        type="number"
-                        defaultValue="0"
-                      />
-                    </label>
-                    <label className={labelClass}>
-                      Stock สูงสุด (Max)
-                      <input
-                        className={inputClass}
-                        min="0"
-                        name="maxStock"
-                        step="0.01"
-                        type="number"
-                        placeholder="ไม่บังคับ"
-                      />
-                    </label>
-                    <label className={labelClass}>
-                      จุดสั่งซื้อ (Reorder Point)
-                      <input
-                        className={inputClass}
-                        defaultValue="0"
-                        min="0"
-                        name="reorderPoint"
-                        step="0.01"
-                        type="number"
-                        required
-                      />
-                    </label>
-                    <label className={labelClass}>
-                      ราคาล่าสุด
-                      <input
-                        className={`${inputClass} ${canViewStockValue ? "" : "cursor-not-allowed bg-[var(--soft)] text-[var(--muted)]"}`}
-                        disabled={!canViewStockValue}
-                        min="0"
-                        name="latestUnitPrice"
-                        step="0.01"
-                        type="number"
-                        placeholder={
-                          canViewStockValue
-                            ? "ระบุราคาล่าสุด"
-                            : "ไม่มีสิทธิ์ดูราคา"
-                        }
-                      />
-                    </label>
-                    <label className={`${labelClass} lg:col-span-2`}>
-                      รายละเอียด
-                      <textarea
-                        className={`${inputClass} min-h-24 py-3`}
-                        name="description"
-                        placeholder="ระบุรายละเอียด (ไม่บังคับ)"
-                      />
-                    </label>
-                    <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--line)] pt-4 lg:col-span-2">
-                      <label className="mr-auto inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--soft)] px-4 text-sm font-bold">
-                        <input
-                          className="size-4 accent-[var(--primary)]"
-                          defaultChecked
-                          name="active"
-                          type="checkbox"
-                        />
-                        เปิดใช้งาน
-                      </label>
-                      <button
-                        className={secondaryButtonClass}
-                        data-spare-parts-modal-close
-                        type="reset"
-                      >
-                        <X size={17} />
-                        ยกเลิก
-                      </button>
-                      <button className={primaryButtonClass}>
-                        <Save size={17} />
-                        บันทึกอะไหล่
-                      </button>
-                    </div>
-                  </form>
-                </SparePartsMasterModal>
               </section>
             ) : canManageParts || canManageStore ? (
               <section
@@ -715,16 +783,19 @@ export function SparePartsMasterData({
                   className="mt-3 grid gap-3 sm:grid-cols-[minmax(150px,260px)_auto]"
                 >
                   <AdminScopeHiddenFields scope={scope} />
-                  <input
-                    aria-label="Store Site Code"
-                    className={inputClass}
-                    maxLength={3}
-                    minLength={3}
-                    name="inventoryCode"
-                    pattern="[A-Za-z0-9]{3}"
-                    placeholder="Store Site Code เช่น RTB"
-                    required
-                  />
+                  <label data-form-field>
+                    <span data-field-caption aria-hidden="true">Store Site Code</span>
+                    <input
+                      aria-label="Store Site Code"
+                      className={inputClass}
+                      maxLength={3}
+                      minLength={3}
+                      name="inventoryCode"
+                      pattern="[A-Za-z0-9]{3}"
+                      placeholder="Store Site Code เช่น RTB"
+                      required data-form-control
+                    />
+                  </label>
                   <button className={primaryButtonClass}>
                     บันทึก Site Code
                   </button>

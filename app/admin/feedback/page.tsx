@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { MessageSquareText, UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { db } from "../../../lib/db";
@@ -24,7 +25,7 @@ export default async function AdminFeedbackPage() {
               <MessageSquareText size={16} />
               Public Feedback
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold">ความคิดเห็น / คำแนะนำ</h1>
+            <h1 className="mt-4 text-3xl font-extrabold"><WorkspaceArtwork name="work-order" placement="title" />ความคิดเห็น / คำแนะนำ</h1>
             <p className="mt-2 max-w-3xl text-[var(--muted)]">
               รายการความคิดเห็นจากผู้ใช้งานหน้า Public สำหรับใช้ปรับปรุงระบบ PowerCare.CM ในรอบถัดไป
             </p>

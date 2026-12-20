@@ -35,7 +35,7 @@ export function AdminStructureTabs({ activeTab }: { activeTab: AdminStructureTab
           <Link
             aria-current={active ? "page" : undefined}
             className={[
-              "rounded-2xl border px-4 py-3 transition hover:-translate-y-0.5",
+              "rounded-2xl border px-4 py-3 transition hover:shadow-[var(--card-hover-shadow)]",
               active
                 ? "border-[var(--primary)] bg-[var(--primary)] text-white shadow-sm"
                 : "border-[var(--line)] bg-[var(--soft)] text-[var(--ink)] hover:border-[var(--primary)]",

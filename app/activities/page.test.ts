@@ -8,6 +8,9 @@ describe("Activities page", () => {
     "components/activities-page/activities-workspace.tsx",
     "components/activities-page/activity-board.tsx",
     "components/activities-page/activity-action-drawer.tsx",
+    "components/activities-page/activity-drawer-shell.tsx",
+    "components/activities-page/activity-filter-form.tsx",
+    "components/activities-page/activity-primitives.tsx",
     "modules/activities/activity-page-data.ts",
     "modules/activities/activity-page-model.ts",
   ]
@@ -17,14 +20,12 @@ describe("Activities page", () => {
   it("exists and lists current user action items", () => {
     expect(existsSync("app/activities/page.tsx")).toBe(true);
 
-    expect(source).toContain("My Activities");
+    expect(source).toContain('title="กิจกรรมของฉัน"');
     expect(source).toContain("activityFeedToneClass");
     expect(source).toContain("activity-tone-blue");
     expect(source).toContain("activity-tone-violet");
-    expect(source).toContain(
-      "activity-board-card dashboard-kpi dashboard-kpi-glow group relative block h-36 w-full",
-    );
-    expect(source).toContain("activity-board-icon");
+    expect(source).toContain('className="my-activity-entry"');
+    expect(source).toContain("<ActivityIdentifier item={item}");
     expect(source).toContain("requireUser");
     expect(source).toContain(
       "canUseUserPermission(user, PermissionKey.VIEW_MY_ACTIVITIES)",
@@ -76,8 +77,8 @@ describe("Activities page", () => {
 
   it("renders readable Thai copy instead of mojibake text", () => {
     expect(source).toContain("งานที่ต้องดำเนินการ");
-    expect(source).toContain("งานรอตรวจรับ/ปิดงาน");
-    expect(source).toContain("กิจกรรม Store / ใบเบิกอะไหล่");
+    expect(source).toContain('label: "ตรวจรับ"');
+    expect(source).toContain("ค้นหาเลขงานหรือรายละเอียด");
     expect(source).not.toContain("�");
     expect(source).not.toContain("�");
   });
@@ -107,25 +108,21 @@ describe("Activities page", () => {
 
   it("combines CM and Store tasks into one compact activity feed", () => {
     expect(source).toContain("combinedActivities");
-    expect(source).toContain("UnifiedActivityList");
     expect(source).toContain("ActivityFeedRow");
-    expect(source).toContain("activity-row-two-line");
+    expect(source).toContain('className="my-activities-feed" data-view={view}');
     expect(source).not.toContain("storeSections.map((section)");
   });
 
-  it("keeps both list and card views available without summary metrics", () => {
+  it("keeps both views available and shows one activity total", () => {
     expect(source).toContain(
       'query.activityView === "current" ? "current" : "visual"',
     );
-    expect(source).toContain("divide-y divide-[var(--line)]");
-    expect(source).toContain("activity-row-two-line group transition");
     expect(source).toContain("ActivityViewToggle");
     expect(source).toContain("ActivityBoardView");
     expect(source).toContain('label: "รายการ"');
     expect(source).toContain('label: "การ์ด"');
     expect(source).not.toContain("<ActivityMetric");
-    expect(source).toContain("dashboard-kpi dashboard-kpi-glow");
-    expect(source).toContain('"--kpi-color": "#3b82f6"');
+    expect(source).toContain("<span>{totalActivities} งาน</span>");
   });
 
   it("opens activity work directly in a right-side action drawer instead of navigating away", () => {
@@ -138,6 +135,6 @@ describe("Activities page", () => {
     expect(source).toContain("ดำเนินการในหน้านี้");
     expect(source).toContain("query.selectedActivity");
     expect(source).not.toContain("filteredBoardActivities[0]");
-    expect(source).not.toContain("href={href}");
+    expect(source).toContain('aria-haspopup="dialog"');
   });
 });

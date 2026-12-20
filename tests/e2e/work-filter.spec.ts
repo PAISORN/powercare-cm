@@ -16,20 +16,20 @@ test("work list can filter by status and clear filters", async ({ page }) => {
   await expect(page.getByLabel("Status KPI CANCELED")).toBeVisible();
   await page.getByLabel("Status KPI WAITING_TO_CLOSE").click();
   await expect(page).toHaveURL(/status=WAITING_TO_CLOSE/);
-  await expect(page.getByText(/items/)).not.toHaveText("0 items");
+  await expect(page.getByText(/^\d+ รายการ · หน้า/)).not.toHaveText(/^0 รายการ/);
   await page.goto("/work");
 
-  await expect(page.getByText(/items/)).not.toHaveText("0 items");
+  await expect(page.getByText(/^\d+ รายการ · หน้า/)).not.toHaveText(/^0 รายการ/);
 
+  await page.getByTestId("work-filter-bar").locator("summary").click();
   await page.locator("select[name='status']").selectOption("WAITING_TO_CLOSE");
-  await page.getByRole("button", { name: "Filter" }).click();
 
   await expect(page).toHaveURL(/status=WAITING_TO_CLOSE/);
-  await expect(page.getByText(/items/)).not.toHaveText("0 items");
+  await expect(page.getByText(/^\d+ รายการ · หน้า/)).not.toHaveText(/^0 รายการ/);
 
-  await page.getByRole("link", { name: "Clear filters" }).click();
+  await page.getByRole("link", { name: "ล้างตัวกรอง" }).click();
   await expect(page).toHaveURL(/\/work$/);
-  await expect(page.getByText(/items/)).not.toHaveText("0 items");
+  await expect(page.getByText(/^\d+ รายการ · หน้า/)).not.toHaveText(/^0 รายการ/);
 });
 
 test("work list paginates results after 50 items", async ({ page }) => {
@@ -57,7 +57,7 @@ test("work list paginates results after 50 items", async ({ page }) => {
 
   await pagination.getByRole("link", { name: "ถัดไป" }).click();
   await expect(page).toHaveURL(/page=2/);
-  await expect(page.getByText(/Page 2\//)).toBeVisible();
+  await expect(page.getByText(/หน้า 2\//)).toBeVisible();
 });
 
 test("work list can search by machine name", async ({ page }) => {
@@ -68,9 +68,9 @@ test("work list can search by machine name", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboardcm/);
 
   await page.goto("/work");
-  await page.getByPlaceholder("Search CM number, machine, requester").fill("Feed Pump");
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("textbox", { name: "ค้นหางาน CM" }).fill("Feed Pump");
+  await page.getByRole("button", { name: "ค้นหา", exact: true }).click();
 
   await expect(page).toHaveURL(/search=Feed\+Pump/);
-  await expect(page.getByText(/items/)).not.toHaveText("0 items");
+  await expect(page.getByText(/^\d+ รายการ · หน้า/)).not.toHaveText(/^0 รายการ/);
 });

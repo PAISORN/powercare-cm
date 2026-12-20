@@ -1,4 +1,5 @@
 import { StockHeaderReplacementController } from "../../../components/stock-header-replacement-controller";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import type { AdminSiteScope } from "../../../modules/admin/admin-site-scope";
 import type { StockListQuery } from "../../../modules/store/stock-list-query";
 import type { StockBalanceRow } from "../../../modules/store/stock-read-service";
@@ -46,9 +47,13 @@ export function StockInventoryTable({
     <>
       <StockHeaderReplacementController regionId="stock-table-region" />
       <section
-        className="ops-panel stock-table-panel rounded-3xl border border-[var(--line)]"
+        className="ops-panel stock-table-panel inventory-data-panel"
         id="stock-table-region"
       >
+        <header className="inventory-list-header">
+          <h2 className="inventory-section-title"><WorkspaceArtwork name="stock" placement="icon" />ยอดคงเหลือตามคลัง</h2>
+          <span className="text-sm text-[var(--muted)]">{new Intl.NumberFormat("th-TH").format(totalItems)} รายการ</span>
+        </header>
         <div
           aria-hidden="true"
           className="stock-replacement-header"

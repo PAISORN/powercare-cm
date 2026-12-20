@@ -1,21 +1,32 @@
-import { ChevronLeft, ChevronRight, History } from "lucide-react";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
+import type { Prisma } from "@prisma/client";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import Form from "next/form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
+import { AdminScopeHiddenFields } from "../../../components/admin-site-scope-selector";
 import { PreserveListPositionLink, RestoreListPosition } from "../../../components/preserve-list-position";
 import { StockHeaderReplacementController } from "../../../components/stock-header-replacement-controller";
-import { formatThaiMediumDateTime } from "../../../lib/date-time/bangkok-time";
+import { bangkokDayWindow, formatThaiMediumDateTime } from "../../../lib/date-time/bangkok-time";
 import { db } from "../../../lib/db";
 import { paginationWindow } from "../../../lib/pagination-window";
 import { requireUser } from "../../../lib/session";
 import { canUseUserPermission, PermissionKey } from "../../../modules/auth/site-admin-permissions";
 import { resolveStorePageScope } from "../../../modules/store/store-page-scope";
 import { StockMovementType } from "../../../modules/store/store-types";
+import { InventoryHeading } from "../inventory-heading";
+import { InventoryMovementBadge, InventoryQuantityChange } from "../inventory-movement";
+import "../inventory-workspace.css";
 
 type PageQuery = {
   organizationId?: string;
   plantId?: string;
   page?: string;
+  q?: string;
+  storeId?: string;
+  movementType?: string;
+  startDate?: string;
+  endDate?: string;
 };
 
 export default async function StockMovementsPage({ searchParams }: { searchParams: Promise<PageQuery> }) {
@@ -30,9 +41,40 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
 
   const query = await searchParams;
   const scope = await resolveStorePageScope(user, query);
-  const where = { organizationId: scope.organization.id, plantId: scope.plant.id };
+  const scopeWhere = { organizationId: scope.organization.id, plantId: scope.plant.id };
+  const search = query.q?.trim() ?? "";
+  const start = dateKey(query.startDate);
+  const end = dateKey(query.endDate);
+  const movementType = Object.values(StockMovementType).find((type) => type === query.movementType);
+  const [matchingIssues, matchingReceipts] = search ? await Promise.all([
+    db.sparePartIssue.findMany({
+      where: { ...scopeWhere, number: { contains: search } },
+      select: { id: true },
+    }),
+    db.sparePartReceive.findMany({
+      where: { ...scopeWhere, OR: [{ number: { contains: search } }, { referenceNo: { contains: search } }] },
+      select: { id: true },
+    }),
+  ]) : [[], []];
+  const where: Prisma.StockMovementWhereInput = {
+    ...scopeWhere,
+    storeId: query.storeId || undefined,
+    movementType,
+    occurredAt: start || end ? { gte: start ? bangkokDayWindow(start).start : undefined, lt: end ? bangkokDayWindow(end).endExclusive : undefined } : undefined,
+    OR: search ? [
+      { sparePart: { name: { contains: search } } },
+      { sparePart: { code: { contains: search } } },
+      { sparePart: { itemCode: { contains: search } } },
+      { note: { contains: search } },
+      { refType: "SparePartIssue", refId: { in: matchingIssues.map(({ id }) => id) } },
+      { refType: "SparePartReceive", refId: { in: matchingReceipts.map(({ id }) => id) } },
+    ] : undefined,
+  };
   const pageSize = 50;
-  const totalItems = await db.stockMovement.count({ where });
+  const [totalItems, stores] = await Promise.all([
+    db.stockMovement.count({ where }),
+    db.store.findMany({ where: { plantId: scope.plant.id }, select: { id: true, code: true, name: true }, orderBy: { code: "asc" } }),
+  ]);
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const requestedPage = Number.parseInt(query.page ?? "1", 10);
   const currentPage = Number.isFinite(requestedPage) && requestedPage > 0
@@ -53,7 +95,7 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
           },
         },
       },
-      orderBy: { occurredAt: "desc" },
+      orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
       skip: (currentPage - 1) * pageSize,
       take: pageSize,
     });
@@ -79,38 +121,45 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
       plantId: scope.plant.id,
     });
     if (page > 1) params.set("page", String(page));
+    for (const [name, value] of Object.entries({ q: search, storeId: query.storeId, movementType, startDate: start, endDate: end })) {
+      if (value) params.set(name, value);
+    }
     return `/dashboardstore/movements?${params.toString()}#stock-movement-table-region`;
   };
 
   return (
     <>
       <RestoreListPosition enabled key={currentPage} storageKey={movementListPositionKey} />
-      <div className="space-y-5">
-        <AdminSiteScopeSelector
-          action="/dashboardstore/movements"
-          description="เลือก Organization และ Site เพื่อดูประวัติการเคลื่อนไหวของสต็อก"
-          scope={scope}
-          title="Stock movement scope"
-        />
-
-        <header className="menu-heading-plain rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-7">
-          <p className="text-sm font-semibold text-[var(--muted)]">Home &gt; Inventory &gt; Stock Movement</p>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--soft)] text-[var(--primary)]">
-              <History size={22} />
-            </span>
-            <div>
-              <h1 className="text-2xl font-extrabold sm:text-3xl">Stock Movement ล่าสุด</h1>
-              <p className="mt-1 text-sm text-[var(--muted)]">ประวัติรับเข้า เบิกจ่าย และปรับยอดของ Site ที่เลือก</p>
-            </div>
-          </div>
-        </header>
+      <div className="module-workspace inventory-workspace">
+        <InventoryHeading artwork="clock" title="Stock Movement" description="ประวัติรับเข้า เบิกจ่าย และปรับยอด" route="/dashboardstore/movements" scope={scope} />
+        <Form action="/dashboardstore/movements" className="dashboard-workspace-panel inventory-toolbar-row" scroll={false}>
+          <AdminScopeHiddenFields scope={scope} />
+          <label className="inventory-field" data-form-field><span data-field-caption>ตั้งแต่</span><input className="inventory-input" type="date" name="startDate" defaultValue={start} data-form-control /></label>
+          <label className="inventory-field" data-form-field><span data-field-caption>ถึง</span><input className="inventory-input" type="date" name="endDate" defaultValue={end} data-form-control /></label>
+          <label className="inventory-field" data-form-field><span data-field-caption>ประเภท</span>
+            <select className="inventory-input" name="movementType" defaultValue={movementType ?? ""} data-form-control>
+              <option value="">ทั้งหมด</option><option value="RECEIVE">รับเข้า</option><option value="ISSUE">เบิกจ่าย</option><option value="ADJUSTMENT">ปรับยอด</option>
+            </select>
+          </label>
+          <label className="inventory-field" data-form-field><span data-field-caption>คลัง</span>
+            <select className="inventory-input" name="storeId" defaultValue={query.storeId ?? ""} data-form-control>
+              <option value="">ทั้งหมด</option>
+              {stores.map((store) => <option key={store.id} value={store.id}>{store.code} · {store.name}</option>)}
+            </select>
+          </label>
+          <label className="module-search" data-form-field><span data-field-caption aria-hidden="true">ค้นหาอะไหล่ เลขอ้างอิง หรือหมายเหตุ</span><Search aria-hidden="true" size={17} /><input aria-label="ค้นหาอะไหล่ เลขอ้างอิง หรือหมายเหตุ" name="q" defaultValue={search} placeholder="ค้นหาอะไหล่ เลขอ้างอิง หรือหมายเหตุ" data-form-control /></label>
+          <button className="dashboard-workspace-control dashboard-workspace-control-primary" type="submit">ค้นหา</button>
+        </Form>
 
         <StockHeaderReplacementController regionId="stock-movement-table-region" />
         <section
-          className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]"
+          className="inventory-data-panel"
           id="stock-movement-table-region"
         >
+          <header className="inventory-list-header">
+            <h2 className="inventory-section-title"><WorkspaceArtwork name="stock" placement="icon" />ความเคลื่อนไหวของสต็อก</h2>
+            <span className="text-sm text-[var(--muted)]">{new Intl.NumberFormat("th-TH").format(totalItems)} รายการ</span>
+          </header>
           <div aria-hidden="true" className="stock-replacement-header" data-stock-replacement-header>
             <table className="w-full min-w-[1080px] table-fixed text-left text-sm">
               <MovementTableColGroup />
@@ -133,7 +182,7 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
                   <tr className="border-t border-[var(--line)] transition hover:bg-[var(--soft)]/60" id={`stock-movement-${movement.id}`} key={movement.id}>
                     <td className="whitespace-nowrap px-4 py-3">{formatThaiMediumDateTime(movement.occurredAt)}</td>
                     <td className="px-4 py-3">
-                      <p className="font-mono font-bold">{movement.sparePart.type?.code ?? "-"}</p>
+                      <InventoryMovementBadge movementType={movement.movementType} />
                       {movement.sparePart.type?.name ? (
                         <p className="mt-1 text-xs text-[var(--muted)]">{movement.sparePart.type.name}</p>
                       ) : null}
@@ -147,7 +196,7 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
                       {movement.store.code} · {movement.store.name}
                     </td>
                     <td className="px-4 py-3 text-right font-extrabold">
-                      {formatQuantity(Number(movement.quantityChange))} {movement.sparePart.unit}
+                      <InventoryQuantityChange quantity={Number(movement.quantityChange)} unit={movement.sparePart.unit} />
                     </td>
                     <td className="px-4 py-3 text-right">{formatQuantity(Number(movement.balanceAfter))}</td>
                     <td className="px-4 py-3">
@@ -159,21 +208,20 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
                             storageKey={movementListPositionKey}
                             targetId={`stock-movement-${movement.id}`}
                           >
-                            Tracking
+                            {issueNumberById.get(movement.refId)}
                           </PreserveListPositionLink>
                         ) : issueNumberById.get(movement.refId)
                       ) : "-"}
                     </td>
                     <td className="px-4 py-3 text-sm text-[var(--muted)]">
-                      <span className="font-bold text-[var(--text)]">{movement.movementType}</span>
-                      {" · "}{movement.actor?.fullName ?? "-"} {movement.note ? `· ${movement.note}` : ""}
+                      {movement.actor?.fullName ?? "-"}{movement.note ? ` · ${movement.note}` : ""}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {!movements.length ? (
-              <div className="p-10 text-center text-sm text-[var(--muted)]">ยังไม่มี Stock Movement ใน Site นี้</div>
+              <div className="p-10 text-center text-sm text-[var(--muted)]">ไม่พบความเคลื่อนไหวตามเงื่อนไขที่เลือก</div>
             ) : null}
           </div>
           <footer className="flex flex-wrap items-center justify-between gap-3 rounded-b-3xl border-t border-[var(--line)] px-4 py-3 text-sm text-[var(--muted)]">
@@ -216,6 +264,12 @@ export default async function StockMovementsPage({ searchParams }: { searchParam
       </div>
     </>
   );
+}
+
+function dateKey(value?: string) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : undefined;
 }
 
 function MovementTableColGroup() {

@@ -8,10 +8,10 @@ test("technician can open seeded CM work detail", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboardcm/);
 
   await page.goto("/work?mode=range&startDate=2026-01-01&endDate=2026-12-31");
-  await page.getByPlaceholder("Search CM number, machine, requester").fill("CM-2026-06-0001");
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("textbox", { name: "ค้นหางาน CM" }).fill("CM-2026-06-0001");
+  await page.getByRole("button", { name: "ค้นหา", exact: true }).click();
   await page.getByText("CM-2026-06-0001", { exact: true }).click();
-  await expect(page.getByRole("heading", { name: "CM-2026-06-0001" })).toBeVisible();
+  await expect(page.locator(".work-detail-hero").getByText("CM-2026-06-0001", { exact: true })).toBeVisible();
 });
 
 test("technician can upload profile photo and see it in work results", async ({ page }) => {
@@ -34,7 +34,7 @@ test("technician can upload profile photo and see it in work results", async ({ 
   await expect(page.getByTestId("sidebar-user-avatar").getByAltText("Electrical Technician profile photo")).toBeVisible();
 
   await page.goto("/work?mode=range&startDate=2026-01-01&endDate=2026-12-31");
-  await page.getByPlaceholder("Search CM number, machine, requester").fill("CM-2026-06-0002");
-  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("textbox", { name: "ค้นหางาน CM" }).fill("CM-2026-06-0002");
+  await page.getByRole("button", { name: "ค้นหา", exact: true }).click();
   await expect(page.getByAltText("Electrical Technician profile photo").first()).toBeVisible();
 });

@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { Save, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AdminScopeHiddenFields, AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
@@ -98,7 +99,7 @@ export default async function AdminSystemSettingsPage({
             <SlidersHorizontal aria-hidden="true" size={17} />
             Admin Control
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold">System Settings</h1>
+          <h1 className="mt-2 text-3xl font-extrabold"><WorkspaceArtwork name="settings" placement="title" />System Settings</h1>
           <p className="mt-2 max-w-2xl text-[var(--muted)]">
             เลือก Organization และ Site ก่อนตั้งค่าสิทธิ์การมอบหมายงาน เพื่อให้แต่ละ Site ทำงานแยกกันชัดเจน
           </p>

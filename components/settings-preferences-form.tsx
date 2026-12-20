@@ -366,10 +366,10 @@ function SettingsSection({ children, description, icon, title }: { children: Rea
 
 function ChoiceCard({ checked, children, description, label, name, onChange, value }: { checked: boolean; children: ReactNode; description: string; label: string; name: string; onChange: () => void; value: string }) {
   return (
-    <label className={choiceClass(checked)}>
+    <label className={choiceClass(checked)} data-form-field>
       <input checked={checked} className="size-5 shrink-0 accent-[var(--primary)]" name={name} onChange={onChange} type="radio" value={value} />
       {children}
-      <span className="min-w-0">
+      <span className="min-w-0" data-field-caption>
         <strong className="block">{label}</strong>
         <span className="mt-1 block text-sm text-[var(--muted)]">{description}</span>
       </span>

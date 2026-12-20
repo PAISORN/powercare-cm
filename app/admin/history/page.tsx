@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { Database, History, PencilLine, PlusCircle, Trash2 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { db } from "../../../lib/db";
@@ -88,7 +89,7 @@ export default async function AdminHistoryPage() {
               <History size={16} />
               Administration History
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold">ประวัติการจัดการระบบ</h1>
+            <h1 className="mt-4 text-3xl font-extrabold"><WorkspaceArtwork name="clock" placement="title" />ประวัติการจัดการระบบ</h1>
             <p className="mt-2 max-w-3xl text-[var(--muted)]">
               แสดงประวัติการจัดการ Organization, Site, Users, Master Data, SLA, System Settings และ LINE Settings โดยไม่รวมกิจกรรมงานซ่อมทั่วไป
             </p>

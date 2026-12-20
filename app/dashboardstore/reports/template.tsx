@@ -1,1 +1,1 @@
-export { AuthenticatedRouteShell as default } from "../../../components/authenticated-route-shell";
+export { ModuleRouteShell as default } from "../../../components/authenticated-route-shell";

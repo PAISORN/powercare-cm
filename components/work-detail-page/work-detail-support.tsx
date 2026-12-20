@@ -1,26 +1,26 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
 import { formatThaiDateTime } from "../../lib/date-time/bangkok-time";
 import { WorkStatus } from "../../modules/cm-work/cm-work-types";
 import { StoreIssueStatus } from "../../modules/store/store-types";
 import { ActivityTimelineRow } from "../activity-timeline-row";
+import { WorkspaceArtwork, type WorkspaceArtworkName } from "../workspace-artwork";
 export function WorkMetaItem({
-  icon: Icon,
+  artwork,
   label,
   value,
   wide = false,
 }: {
-  icon: LucideIcon;
+  artwork: WorkspaceArtworkName;
   label: string;
   value: string;
   wide?: boolean;
 }) {
   return (
-    <div className={`flex min-w-0 items-start gap-3 border-[var(--line)] px-4 py-4 sm:px-5 ${wide ? "sm:col-span-2 xl:col-span-2" : ""}`}>
-      <Icon aria-hidden="true" className="shrink-0 text-[var(--primary)]" size={22} />
+    <div className="work-detail-field" data-wide={wide || undefined}>
+      <WorkspaceArtwork name={artwork} placement="icon" />
       <div className="min-w-0">
-        <p className="text-xs font-bold text-[var(--muted)]">{label}</p>
-        <p className={`mt-1 font-semibold leading-relaxed text-[var(--ink)] ${wide ? "line-clamp-2" : "truncate"}`}>{value || "-"}</p>
+        <dt>{label}</dt>
+        <dd>{value || "—"}</dd>
       </div>
     </div>
   );

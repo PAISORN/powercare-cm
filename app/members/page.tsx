@@ -1,4 +1,6 @@
-import { BriefcaseBusiness, CheckCircle2, UsersRound, Wrench } from "lucide-react";
+import { DashboardMetricBody } from "../../components/dashboard-workspace";
+import { WorkspaceArtwork, type WorkspaceArtworkName } from "../../components/workspace-artwork";
+import { BriefcaseBusiness, CheckCircle2, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { AdminSiteScopeSelector } from "../../components/admin-site-scope-selector";
 import { AutoSubmitSelect } from "../../components/auto-submit-select";
@@ -66,24 +68,24 @@ export default async function MembersPage({
         </div>
       ) : null}
 
-      <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]">
+      <section className="members-workspace-heading rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]">
         <div className="rounded-t-3xl bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 px-5 py-7 text-white sm:px-7">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold">
             <UsersRound aria-hidden="true" size={17} />
             Maintenance Members
           </p>
-          <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">สมาชิกทีมซ่อมบำรุง</h1>
+          <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl"><WorkspaceArtwork name="team" placement="title" />สมาชิกทีมซ่อมบำรุง</h1>
           <p className="mt-2 text-sm text-white/85">รายชื่อทีมงาน แผนก และภาระงาน Corrective Maintenance</p>
         </div>
       </section>
 
       <section
         aria-label="สรุปสมาชิกทีมซ่อมบำรุง"
-        className={`dashboard-kpi-carousel mt-6 ${canSeeMetrics ? "sm:grid-cols-3" : "sm:grid-cols-1"}`}
+        className={`dashboard-workspace-metrics mt-6 ${canSeeMetrics ? "sm:grid-cols-3" : "grid-cols-1"}`}
       >
-        <SummaryMetric icon={UsersRound} label="สมาชิกทั้งหมด" value={members.length} />
-        {canSeeMetrics ? <SummaryMetric icon={Wrench} label="กำลังรับผิดชอบ" value={activeTotal} /> : null}
-        {canSeeMetrics ? <SummaryMetric icon={CheckCircle2} label="ปิดในช่วงที่เลือก" value={closedTotal} /> : null}
+        <SummaryMetric artwork="team" label="สมาชิกทั้งหมด" value={members.length} />
+        {canSeeMetrics ? <SummaryMetric artwork="cm" label="กำลังรับผิดชอบ" value={activeTotal} /> : null}
+        {canSeeMetrics ? <SummaryMetric artwork="complete" label="ปิดในช่วงที่เลือก" value={closedTotal} /> : null}
       </section>
 
       <section className="mt-6 rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]">
@@ -94,9 +96,9 @@ export default async function MembersPage({
               <input name="plantId" type="hidden" value={adminScope.plant.id} />
             </>
           ) : null}
-          <label className="grid gap-1 text-sm font-semibold">
-            <span className="text-[var(--muted)]">Work Category</span>
-            <AutoSubmitSelect className="min-h-[52px] rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 py-3 outline-none" defaultValue={category ?? ""} name="category">
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span className="text-[var(--muted)]" data-field-caption>Work Category</span>
+            <AutoSubmitSelect className="min-h-[52px] rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-3 py-3 outline-none" defaultValue={category ?? ""} name="category" data-form-control>
               <option value="">Overview - All Members</option>
               <option value="mechanical">Mechanical</option>
               <option value="electrical">Electrical</option>
@@ -159,7 +161,7 @@ export default async function MembersPage({
           );
 
           return member.metrics ? (
-            <Link key={member.id} className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:border-[var(--primary)]" href={`/work?claimantId=${encodeURIComponent(member.id)}`}>
+            <Link key={member.id} className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] transition hover:shadow-[var(--card-hover-shadow)]" href={`/work?claimantId=${encodeURIComponent(member.id)}`}>
               {content}
             </Link>
           ) : (
@@ -181,16 +183,10 @@ function normalizeCategory(value?: string): MemberCategoryFilter | undefined {
   return value === "electrical" || value === "mechanical" ? value : undefined;
 }
 
-function SummaryMetric({ icon: Icon, label, value }: { icon: typeof UsersRound; label: string; value: number }) {
+function SummaryMetric({ artwork, label, value }: { artwork: WorkspaceArtworkName; label: string; value: number }) {
   return (
-    <div className="flex items-center gap-3 bg-[var(--surface)] px-5 py-4" data-release-member-metric={Icon === UsersRound ? "members" : Icon === Wrench ? "active" : "closed"}>
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--soft)] text-[var(--primary)]">
-        <Icon aria-hidden="true" size={20} />
-      </span>
-      <div>
-        <p className="text-sm text-[var(--muted)]">{label}</p>
-        <strong className="text-2xl">{value}</strong>
-      </div>
+    <div className="dashboard-workspace-metric">
+      <DashboardMetricBody artwork={artwork} label={label} value={value} />
     </div>
   );
 }

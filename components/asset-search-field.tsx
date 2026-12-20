@@ -35,9 +35,9 @@ export function AssetSearchField({ assets, disabled=false }: { assets: RepairAss
     setActiveIndex(-1);
   }
 
-  return <div className="relative">
+  return <div className="relative" data-form-field>
     <input name="assetId" type="hidden" value={selectedId}/>
-    <label className="grid gap-1 text-sm font-bold text-[var(--ink)]" htmlFor="machineName">ชื่อเครื่องจักร</label>
+    <label className="grid gap-1 text-sm font-bold text-[var(--ink)]" htmlFor="machineName" data-field-caption>ชื่อเครื่องจักร</label>
     <div className="relative mt-1">
       <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={18}/>
       <input
@@ -72,7 +72,7 @@ export function AssetSearchField({ assets, disabled=false }: { assets: RepairAss
         placeholder={disabled?"กรุณาเลือก Zone ก่อน":"พิมพ์ชื่อหรือรหัสเครื่องจักร"}
         required
         role="combobox"
-        value={query}
+        value={query} data-form-control
       />
     </div>
     {open ? <div className="absolute z-50 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-2xl" id="repair-asset-options" role="listbox">

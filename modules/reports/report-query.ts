@@ -31,7 +31,15 @@ const reportInclude = {
 export async function queryReportPreview(filter: ReportFilter, take = 50, scope?: ReportScope) {
   const where = buildReportWhere(filter, scope);
   const [rows, total] = await Promise.all([
-    db.cmWork.findMany({ where, include: reportInclude, orderBy: { createdAt: "desc" }, take }),
+    db.cmWork.findMany({
+      where,
+      include: {
+        ...reportInclude,
+        claimant: { select: { id: true, fullName: true, profilePhoto: { select: { updatedAt: true } } } },
+      },
+      orderBy: { createdAt: "desc" },
+      take,
+    }),
     db.cmWork.count({ where }),
   ]);
   return { rows, total };
@@ -45,4 +53,4 @@ export function queryReportRows(filter: ReportFilter, scope?: ReportScope) {
   });
 }
 
-export type ReportWorkRow = Awaited<ReturnType<typeof queryReportRows>>[number];
+export type ReportWorkRow = Awaited<ReturnType<typeof queryReportPreview>>["rows"][number];

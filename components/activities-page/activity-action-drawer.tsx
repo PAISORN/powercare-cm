@@ -1,14 +1,9 @@
 import Link from "next/link";
-import { Clock3, X } from "lucide-react";
 import { AdminScopeHiddenFields } from "../admin-site-scope-selector";
 import { formatThaiDateTime } from "../../lib/date-time/bangkok-time";
 import { canCloseWork } from "../../modules/auth/permission";
 import { WorkStatus, type Actor } from "../../modules/cm-work/cm-work-types";
-import {
-  activityBoardType,
-  activityStatusLabel,
-  activityStatusPillClass,
-} from "../../modules/activities/activity-page-model";
+import { activityItemSubject, formatStoreRequestQuantity } from "../../modules/activities/activity-page-model";
 import type {
   ActivityFeedItem,
   ActivityScope,
@@ -27,7 +22,8 @@ import {
   startWorkFromActivity,
   submitWorkReviewFromActivity,
 } from "../../app/activities/actions";
-import { ActivityEmptyState } from "./activity-primitives";
+import { ActivityDrawerShell } from "./activity-drawer-shell";
+import { ActivityIdentifier, ActivityStatus } from "./activity-primitives";
 export function ActivityActionDrawer({
   actor,
   closeHref,
@@ -36,93 +32,48 @@ export function ActivityActionDrawer({
 }: {
   actor: Actor;
   closeHref: string;
-  item: ActivityFeedItem | null;
+  item: ActivityFeedItem;
   scope: ActivityScope;
 }) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm">
-      <Link
-        aria-label="Close action panel"
-        className="absolute inset-0"
-        href={closeHref}
-      />
-      <aside
-        className="activity-action-drawer relative ml-auto h-full w-full max-w-xl overflow-y-auto border-l border-[var(--line)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-raised)] animate-in slide-in-from-right duration-300 sm:p-5"
-        id="activity-action-drawer"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[var(--primary)]">
-              Action Panel
-            </p>
-            <h3 className="mt-1 text-xl font-extrabold">ดำเนินการในหน้านี้</h3>
-          </div>
-          <Link
-            aria-label="Close action panel"
-            className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--soft)] text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            href={closeHref}
-          >
-            <X size={20} />
-          </Link>
-        </div>
-
-        {!item ? (
-          <div className="mt-4">
-            <ActivityEmptyState text="เลือกกิจกรรมด้านซ้ายเพื่อเปิดรายการทำงาน" />
-          </div>
-        ) : item.kind === "store" ? (
-          <div className="mt-4 grid gap-4">
-            <ActivityDrawerSummary item={item} />
-            <StoreIssueActivityCard
-              issue={item.issue}
-              scope={scope}
-              sectionKey={item.sectionKey}
-            />
-          </div>
+    <ActivityDrawerShell closeHref={closeHref}>
+      <div className="grid gap-4">
+        <ActivityDrawerSummary item={item} />
+        {item.kind === "store" ? (
+          <StoreIssueActivityCard
+            issue={item.issue}
+            scope={scope}
+            sectionKey={item.sectionKey}
+          />
         ) : (
-          <div className="mt-4 grid gap-4">
-            <ActivityDrawerSummary item={item} />
-            <WorkActivityPanel
-              actor={actor}
-              work={item.work}
-              highlight={item.highlight}
-              scope={scope}
-            />
-          </div>
+          <WorkActivityPanel
+            actor={actor}
+            work={item.work}
+            highlight={item.highlight}
+            scope={scope}
+          />
         )}
-      </aside>
-    </div>
+      </div>
+    </ActivityDrawerShell>
   );
 }
 
 function ActivityDrawerSummary({ item }: { item: ActivityFeedItem }) {
-  const type = activityBoardType(item);
   return (
     <div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-mono text-sm font-bold text-[var(--muted)]">
-            {item.title}
-          </p>
-          <h4 className="mt-1 text-lg font-extrabold">
-            {item.kind === "work"
-              ? item.work.problemTitle
-              : (item.issue.items[0]?.sparePart.name ?? item.title)}
-          </h4>
+          <ActivityIdentifier item={item} />
+          <h3 className="mt-1 text-lg font-extrabold">{activityItemSubject(item)}</h3>
         </div>
-        <span
-          className={`rounded-xl border px-3 py-1 text-xs font-extrabold ${activityStatusPillClass(item.status, type)}`}
-        >
-          {type === "store" ? "Store" : activityStatusLabel(item.status)}
-        </span>
+        <ActivityStatus item={item} />
       </div>
       <p className="mt-3 text-sm font-semibold text-[var(--muted)]">
         {item.subtitle}
       </p>
-      <p className="hidden">
-        <Clock3 size={15} />
+      <time className="mt-2 block text-xs text-[var(--muted)]" dateTime={item.occurredAt.toISOString()}>
         {formatThaiDateTime(item.occurredAt)}
-      </p>
+      </time>
     </div>
   );
 }
@@ -183,25 +134,25 @@ function WorkActivityPanel({
           >
             <AdminScopeHiddenFields scope={scope} />
             <input name="cmWorkId" type="hidden" value={work.id} />
-            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]">
-              สาเหตุ
+            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]" data-form-field>
+              <span data-field-caption>สาเหตุ</span>
               <textarea
                 className={activityTextareaClass}
                 name="rootCause"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
-            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]">
-              วิธีการแก้ไข
+            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]" data-form-field>
+              <span data-field-caption>วิธีการแก้ไข</span>
               <textarea
                 className={activityTextareaClass}
                 name="correctiveAction"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
-            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]">
-              หมายเหตุ
-              <textarea className={activityTextareaClass} name="workNote" />
+            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]" data-form-field>
+              <span data-field-caption>หมายเหตุ</span>
+              <textarea className={activityTextareaClass} name="workNote" data-form-control placeholder=" " />
             </label>
             <button className="min-h-11 rounded-xl bg-[var(--primary)] px-4 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[var(--primary-strong)]">
               ส่งรอตรวจรับ/ปิดงาน
@@ -214,11 +165,14 @@ function WorkActivityPanel({
             <form action={closeWorkFromActivity} className="grid gap-2">
               <AdminScopeHiddenFields scope={scope} />
               <input name="cmWorkId" type="hidden" value={work.id} />
-              <textarea
-                className={activityTextareaClass}
-                name="engineerNote"
-                placeholder="หมายเหตุวิศวกร"
-              />
+              <label data-form-field>
+                <span data-field-caption>หมายเหตุวิศวกร</span>
+                <textarea
+                  className={activityTextareaClass}
+                  name="engineerNote"
+                  placeholder="หมายเหตุวิศวกร" data-form-control
+                />
+              </label>
               <button className="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-emerald-700">
                 ปิดงาน
               </button>
@@ -226,12 +180,15 @@ function WorkActivityPanel({
             <form action={returnWorkFromActivity} className="grid gap-2">
               <AdminScopeHiddenFields scope={scope} />
               <input name="cmWorkId" type="hidden" value={work.id} />
-              <input
-                className={activityInputClass}
-                name="reason"
-                placeholder="เหตุผลส่งกลับให้แก้ไข"
-                required
-              />
+              <label data-form-field>
+                <span data-field-caption>เหตุผลส่งกลับให้แก้ไข</span>
+                <input
+                  className={activityInputClass}
+                  name="reason"
+                  placeholder="เหตุผลส่งกลับให้แก้ไข"
+                  required data-form-control
+                />
+              </label>
               <button className="min-h-11 rounded-xl border border-[var(--line)] px-4 text-sm font-extrabold transition hover:-translate-y-0.5 hover:border-[var(--primary)] hover:text-[var(--primary)]">
                 ส่งกลับให้แก้ไข
               </button>
@@ -279,7 +236,7 @@ export function StoreIssueActivityCard({
   const isRequesterFollowUp = sectionKey === "follow-up";
 
   return (
-    <article className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--primary)]">
+    <article className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 transition hover:shadow-[var(--card-hover-shadow)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-lg font-extrabold">{issue.number}</p>
@@ -291,11 +248,14 @@ export function StoreIssueActivityCard({
           {statusLabel[issue.status] ?? issue.status}
         </span>
       </div>
-      <p className="mt-2 text-sm">
-        {issue.items
-          .map((item) => `${item.sparePart.code} ${item.sparePart.name}`)
-          .join(", ")}
-      </p>
+      <ul className="mt-2 divide-y divide-[var(--line)] text-sm">
+        {issue.items.map((item) => (
+          <li className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2" key={item.id}>
+            <span>{item.sparePart.code} · {item.sparePart.name}</span>
+            <strong>ขอเบิก {formatStoreRequestQuantity(Number(item.requestedQty), item.sparePart.unit)}</strong>
+          </li>
+        ))}
+      </ul>
 
       {isEngineerQueue ? (
         <div className="mt-4 grid gap-3">
@@ -305,9 +265,9 @@ export function StoreIssueActivityCard({
           >
             <AdminScopeHiddenFields scope={scope} />
             <input name="issueId" type="hidden" value={issue.id} />
-            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]">
-              Reason for return/reject
-              <input className={activityInputClass} name="reason" />
+            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]" data-form-field>
+              <span data-field-caption>Reason for return/reject</span>
+              <input className={activityInputClass} name="reason" data-form-control placeholder=" " />
             </label>
             <button
               className="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
@@ -356,9 +316,9 @@ export function StoreIssueActivityCard({
           >
             <AdminScopeHiddenFields scope={scope} />
             <input name="issueId" type="hidden" value={issue.id} />
-            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]">
-              Reason
-              <input className={activityInputClass} name="reason" required />
+            <label className="grid gap-1 text-xs font-bold text-[var(--muted)]" data-form-field>
+              <span data-field-caption>Reason</span>
+              <input className={activityInputClass} name="reason" required data-form-control placeholder=" " />
             </label>
             <button className="min-h-11 rounded-xl border border-red-500/30 px-4 text-sm font-bold text-red-600 transition hover:bg-red-500/10">
               Not enough stock
@@ -395,9 +355,9 @@ function StoreIssueCancelForm({
     >
       <AdminScopeHiddenFields scope={scope} />
       <input name="issueId" type="hidden" value={issueId} />
-      <label className="grid gap-1 text-xs font-bold text-[var(--muted)]">
-        เหตุผลการยกเลิก
-        <input className={activityInputClass} name="reason" required />
+      <label className="grid gap-1 text-xs font-bold text-[var(--muted)]" data-form-field>
+        <span data-field-caption>เหตุผลการยกเลิก</span>
+        <input className={activityInputClass} name="reason" required data-form-control placeholder=" " />
       </label>
       <button className="min-h-11 rounded-xl border border-red-500/30 px-4 text-sm font-bold text-red-600 transition hover:bg-red-500/10">
         ยกเลิกใบเบิก

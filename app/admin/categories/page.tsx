@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { redirect } from "next/navigation";
 import { AdminScopeHiddenFields, AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
 import { db } from "../../../lib/db";
@@ -99,10 +100,13 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
           description="Category ถูกแยกตาม Site เพื่อรองรับองค์กรและธุรกิจที่มีหมวดงานไม่เหมือนกัน"
         />
       </div>
-      <h1 className="text-3xl font-bold">Categories</h1>
+      <h1 className="text-3xl font-bold"><WorkspaceArtwork name="settings" placement="title" />Categories</h1>
       <form action={createCategory} className="mt-6 flex flex-wrap gap-3">
         <AdminScopeHiddenFields scope={scope} />
-        <input name="name" required placeholder="Category name" className="rounded-md border p-3 text-black" />
+        <label data-form-field>
+          <span data-field-caption>Category name</span>
+          <input name="name" required placeholder="Category name" className="rounded-md border p-3 text-black" data-form-control />
+        </label>
         <button className="rounded-md bg-[var(--primary)] px-4 py-2 text-white">เพิ่ม Category</button>
       </form>
       {query.deleteError === "1" ? (

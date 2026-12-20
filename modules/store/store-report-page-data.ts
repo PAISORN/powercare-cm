@@ -4,6 +4,7 @@ import {
   summarizeStockMovements,
   summarizeStoreIssues,
 } from "./store-report-service";
+import type { StockMovementType } from "./store-types";
 
 type ReportDateRange = {
   start: Date;
@@ -14,6 +15,7 @@ export async function loadStoreReportPageData(
   plantId: string,
   range: ReportDateRange,
   canViewStockValue: boolean,
+  { storeId, movementType }: { storeId?: string; movementType?: StockMovementType } = {},
 ) {
   const [
     stocks,
@@ -27,7 +29,7 @@ export async function loadStoreReportPageData(
     units,
   ] = await Promise.all([
     db.storeStock.findMany({
-      where: { plantId },
+      where: { plantId, storeId },
       include: {
         store: { select: { name: true, code: true } },
         sparePart: {
@@ -47,6 +49,8 @@ export async function loadStoreReportPageData(
     db.stockMovement.findMany({
       where: {
         plantId,
+        storeId,
+        movementType,
         occurredAt: { gte: range.start, lte: range.end },
       },
       include: {
@@ -59,10 +63,12 @@ export async function loadStoreReportPageData(
     db.sparePartIssue.findMany({
       where: {
         plantId,
+        items: storeId ? { some: { storeId } } : undefined,
         requestedAt: { gte: range.start, lte: range.end },
       },
       include: {
         items: {
+          where: { storeId },
           take: 1,
           include: {
             sparePart: {

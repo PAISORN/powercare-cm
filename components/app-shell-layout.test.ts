@@ -39,11 +39,11 @@ describe("AppShell mobile header", () => {
 
     expect(source).toContain("<DesktopSidebar");
     expect(source).toContain("<ScrollLockRecovery />");
-    expect(desktopSidebarSource).toContain("h-screen");
+    expect(desktopSidebarSource).toContain("fixed inset-y-0");
     expect(desktopSidebarSource).toContain("flex-col");
-    expect(desktopSidebarSource).toContain("md:flex");
+    expect(desktopSidebarSource).toContain("xl:flex");
     expect(desktopSidebarSource).toContain('data-testid="desktop-sidebar-nav"');
-    expect(desktopSidebarSource).toContain("treeStyle");
+    expect(desktopSidebarSource).toContain("<SidebarAccount");
     expect(desktopSidebarSource).toContain("min-h-0 flex-1");
     expect(desktopSidebarSource).toContain("overflow-y-auto");
   });
@@ -72,7 +72,7 @@ describe("AppShell mobile header", () => {
     expect(source).toContain('removeProperty("overflow")');
   });
 
-  it("moves dashboard switching into the sidebar Dashboard submenu", () => {
+  it("keeps dashboard links in the sidebar navigation model", () => {
     const source = fs.readFileSync(
       path.join(process.cwd(), "components/app-navigation/app-navigation-model.ts"),
       "utf8",

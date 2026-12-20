@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { redirect } from "next/navigation";
 import { AdminScopeHiddenFields, AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
 import { db } from "../../../lib/db";
@@ -99,10 +100,13 @@ export default async function AdminZonesPage({ searchParams }: { searchParams: P
           description="Zone ถูกแยกตาม Site เพราะแต่ละโรงงาน/พื้นที่ใช้งานไม่เหมือนกัน"
         />
       </div>
-      <h1 className="text-3xl font-bold">Zones</h1>
+      <h1 className="text-3xl font-bold"><WorkspaceArtwork name="settings" placement="title" />Zones</h1>
       <form action={createZone} className="mt-6 flex flex-wrap gap-3">
         <AdminScopeHiddenFields scope={scope} />
-        <input name="name" required placeholder="Zone name" className="rounded-md border p-3 text-black" />
+        <label data-form-field>
+          <span data-field-caption>Zone name</span>
+          <input name="name" required placeholder="Zone name" className="rounded-md border p-3 text-black" data-form-control />
+        </label>
         <button className="rounded-md bg-[var(--primary)] px-4 py-2 text-white">เพิ่ม Zone</button>
       </form>
       {query.deleteError === "1" ? (

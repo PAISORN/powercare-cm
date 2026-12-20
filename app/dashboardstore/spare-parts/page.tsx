@@ -1,5 +1,8 @@
+import Form from "next/form";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
+import { InventoryHeading } from "../inventory-heading";
+import "../inventory-workspace.css";
 import {
-  Boxes,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -105,48 +108,25 @@ export default async function SparePartsPage({
   const scopedStockUrl = `/dashboardstore/stock?organizationId=${encodeURIComponent(scope.organization.id)}&plantId=${encodeURIComponent(scope.plant.id)}`;
   return (
     <>
-      <div className="space-y-5">
-        <header className="menu-heading-plain stock-page-hero stock-page-heading relative overflow-hidden rounded-3xl border p-5 shadow-[var(--shadow)] sm:p-6">
-          <div className="relative z-10 grid items-end gap-5 xl:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-white/70">
-                Home &gt; Inventory &gt; Spare Parts
-              </p>
-              <div className="mt-4 flex items-center gap-4">
-                <span
-                  aria-hidden="true"
-                  className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/15 !text-white backdrop-blur sm:h-[72px] sm:w-[72px]"
-                >
-                  <Boxes size={42} strokeWidth={1.8} />
-                </span>
-                <div className="min-w-0">
-                  <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                    Spare Parts (ข้อมูลอะไหล่)
-                  </h1>
-                  <p className="mt-2 max-w-3xl text-sm text-white/75">
-                    จัดการข้อมูลอะไหล่ หมวดหมู่ คลัง และระดับ Stock ของ{" "}
-                    {scope.plant.name}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="grid justify-items-end gap-3">
-              <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold !text-white">
-                Site: {scope.plant.name} · Code{" "}
-                {plantConfig.inventoryCode ?? "ยังไม่ตั้งค่า"}
-              </span>
-              <div className="flex flex-wrap justify-end gap-2">
-                <Link
-                  className={`${secondaryButtonClass} stock-hero-secondary !text-white`}
-                  href={scopedStockUrl}
-                >
-                  <Warehouse size={17} />
-                  เปิดหน้า Stock
-                </Link>
-              </div>
-            </div>
-          </div>
-        </header>
+      <div className="module-workspace inventory-workspace">
+        <InventoryHeading
+          artwork="inventory"
+          title="Spare Parts (ข้อมูลอะไหล่)"
+          route="/dashboardstore/spare-parts"
+          scope={scope}
+          description={`รหัสคลัง ${plantConfig.inventoryCode ?? "ยังไม่ตั้งค่า"}`}
+          actions={<>
+            <Link className="dashboard-workspace-control" href={scopedStockUrl}><Warehouse aria-hidden="true" size={17} /> เปิดหน้า Stock</Link>
+          <SparePartsMasterData
+            canManageParts={canManageParts}
+            canManageStore={canManageStore}
+            canViewStockValue={canViewStockValue}
+            data={pageData}
+            model={pageModel}
+            scope={scope}
+          />
+          </>}
+        />
 
         {query.saved ? (
           <p className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-700 dark:text-emerald-300">
@@ -163,53 +143,11 @@ export default async function SparePartsPage({
           </p>
         ) : null}
 
-        <SparePartsSummary
-          activePartCount={activePartCount}
-          canViewStockValue={canViewStockValue}
-          categoryCount={partCategories.length}
-          lowStockPartCount={lowStockPartCount}
-          partCount={spareParts.length}
-          totalPartValue={totalPartValue}
-        />
-        <section
-          aria-label="เครื่องมือ Spare Parts"
-          className="relative z-20 pt-12"
-        >
-          <SparePartsMasterData
-            canManageParts={canManageParts}
-            canManageStore={canManageStore}
-            canViewStockValue={canViewStockValue}
-            data={pageData}
-            model={pageModel}
-            scope={scope}
-          />
-          <details className="group" data-testid="spare-parts-filter-bar">
-            <summary
-              aria-label="ตัวกรอง"
-              className="absolute right-0 top-0 flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--primary-strong)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
-            >
-              <SlidersHorizontal aria-hidden="true" size={17} />
-              ตัวกรอง
-              {activeFilterCount ? (
-                <span className="grid size-6 place-items-center rounded-full bg-white/20 text-[11px]">
-                  {activeFilterCount}
-                </span>
-              ) : null}
-              <ChevronDown
-                aria-hidden="true"
-                className="transition-transform duration-200 group-open:rotate-180"
-                size={16}
-              />
-            </summary>
-            <form
-              action="/dashboardstore/spare-parts#spare-parts-table-region"
-              className="mt-4 w-full pt-4"
-              method="get"
-            >
-              <AdminScopeHiddenFields scope={scope} />
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.4fr_repeat(2,minmax(0,1fr))]">
-                <label className={labelClass}>
-                  ค้นหา
+        <Form action="/dashboardstore/spare-parts" className="dashboard-workspace-panel inventory-toolbar" key={scopedBaseUrl} scroll={false}>
+          <AdminScopeHiddenFields scope={scope} />
+          <div className="inventory-toolbar-row inventory-catalog-filters">
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>ค้นหา</span>
                   <span className="relative">
                     <Search
                       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]"
@@ -219,16 +157,16 @@ export default async function SparePartsPage({
                       className={`${inputClass} pl-10`}
                       defaultValue={query.search ?? ""}
                       name="search"
-                      placeholder="รหัส, Item code, ชื่อ หรือรายละเอียดอะไหล่"
+                      placeholder="รหัส, Item code, ชื่อ หรือรายละเอียดอะไหล่" data-form-control
                     />
                   </span>
                 </label>
-                <label className={labelClass}>
-                  คลังอะไหล่
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>คลังอะไหล่</span>
                   <AutoSubmitSelect
                     className={inputClass}
                     defaultValue={query.storeId ?? ""}
-                    name="storeId"
+                    name="storeId" data-form-control
                   >
                     <option value="">ทั้งหมด</option>
                     {activeStores.map((store) => (
@@ -238,12 +176,23 @@ export default async function SparePartsPage({
                     ))}
                   </AutoSubmitSelect>
                 </label>
-                <label className={labelClass}>
-                  ประเภท
+
+            <button className="dashboard-workspace-control dashboard-workspace-control-primary" type="submit">ค้นหา</button>
+            <Link className="dashboard-workspace-control" href={sparePartsPageHref(scope, 1, false)} scroll={false}>ล้างตัวกรอง</Link>
+          </div>
+          <details className="group" data-testid="spare-parts-filter-bar">
+            <summary aria-label="ตัวกรอง" className="dashboard-workspace-control cursor-pointer list-none">
+              <SlidersHorizontal aria-hidden="true" size={17} /> ตัวกรองเพิ่มเติม
+              {activeFilterCount ? <span className="text-[var(--primary)]">{activeFilterCount}</span> : null}
+              <ChevronDown aria-hidden="true" className="transition-transform group-open:rotate-180" size={16} />
+            </summary>
+            <div className="inventory-advanced">
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>ประเภท</span>
                   <AutoSubmitSelect
                     className={inputClass}
                     defaultValue={query.typeId ?? ""}
-                    name="typeId"
+                    name="typeId" data-form-control
                   >
                     <option value="">ทั้งหมด</option>
                     {activePartTypes.map((type) => (
@@ -253,8 +202,6 @@ export default async function SparePartsPage({
                     ))}
                   </AutoSubmitSelect>
                 </label>
-              </div>
-              <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto] xl:items-end">
                 <SparePartClassificationFields
                   categories={activePartCategories}
                   className={inputClass}
@@ -263,12 +210,12 @@ export default async function SparePartsPage({
                   filter
                   groups={activeMaterialGroups}
                 />
-                <label className={labelClass}>
-                  หน่วยนับ
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>หน่วยนับ</span>
                   <AutoSubmitSelect
                     className={inputClass}
                     defaultValue={query.unit ?? ""}
-                    name="unit"
+                    name="unit" data-form-control
                   >
                     <option value="">ทั้งหมด</option>
                     {units.map((unit) => (
@@ -278,35 +225,21 @@ export default async function SparePartsPage({
                     ))}
                   </AutoSubmitSelect>
                 </label>
-                <button className={primaryButtonClass}>ใช้ตัวกรอง</button>
-                <Link
-                  className={secondaryButtonClass}
-                  href={sparePartsPageHref(scope, 1, true)}
-                >
-                  ล้างตัวกรอง
-                </Link>
-              </div>
-            </form>
-          </details>
-        </section>
 
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-extrabold">รายการอะไหล่</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              {scope.plant.name}
-            </p>
-          </div>
-          <span className="rounded-full bg-[var(--soft)] px-3 py-1.5 text-sm font-bold">
-            {filteredSpareParts.length} รายการ
-          </span>
-        </div>
+              <button className="dashboard-workspace-control dashboard-workspace-control-primary self-end justify-self-start" type="submit">ใช้ตัวกรอง</button>
+            </div>
+          </details>
+        </Form>
 
         <StockHeaderReplacementController regionId="spare-parts-table-region" />
         <section
-          className="ops-panel stock-table-panel rounded-3xl border border-[var(--line)]"
+          className="ops-panel stock-table-panel inventory-data-panel"
           id="spare-parts-table-region"
         >
+          <header className="inventory-list-header">
+            <h2 className="inventory-section-title"><WorkspaceArtwork name="inventory" placement="icon" />รายการอะไหล่</h2>
+            <span className="text-sm font-semibold text-[var(--muted)]">{new Intl.NumberFormat("th-TH").format(filteredSpareParts.length)} รายการ</span>
+          </header>
           <div
             aria-hidden="true"
             className="stock-replacement-header"
@@ -436,6 +369,19 @@ export default async function SparePartsPage({
             />
           ) : null}
         </section>
+        <details>
+          <summary className="dashboard-workspace-control cursor-pointer list-none">ดูสรุปข้อมูลอะไหล่</summary>
+          <div className="mt-3">
+        <SparePartsSummary
+          activePartCount={activePartCount}
+          canViewStockValue={canViewStockValue}
+          categoryCount={partCategories.length}
+          lowStockPartCount={lowStockPartCount}
+          partCount={spareParts.length}
+          totalPartValue={totalPartValue}
+        />
+          </div>
+        </details>
 
         {editPart && canManageParts ? (
           <aside
@@ -464,47 +410,47 @@ export default async function SparePartsPage({
             <form action={updateSparePartAction} className="mt-5 grid gap-4">
               <AdminScopeHiddenFields scope={scope} />
               <input name="sparePartId" type="hidden" value={editPart.id} />
-              <label className={labelClass}>
-                ชนิดรายการ
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ชนิดรายการ</span>
                 <select
                   aria-disabled={user.role !== "ADMIN"}
                   className={`${inputClass} ${user.role === "ADMIN" ? "" : "pointer-events-none bg-[var(--soft)] text-[var(--muted)]"}`}
                   defaultValue={editPart.itemKind}
                   name="itemKind"
                   required
-                  tabIndex={user.role === "ADMIN" ? 0 : -1}
+                  tabIndex={user.role === "ADMIN" ? 0 : -1} data-form-control
                 >
                   <option value="SPARE_PART">อะไหล่</option>
                   <option value="CHEMICAL">สารเคมี</option>
                   <option value="OIL">น้ำมัน</option>
                 </select>
               </label>
-              <label className={labelClass}>
-                ชื่ออะไหล่
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ชื่ออะไหล่</span>
                 <input
                   className={inputClass}
                   defaultValue={editPart.name}
                   name="name"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
-              <label className={labelClass}>
-                Item code
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>Item code</span>
                 <input
                   className={inputClass}
                   defaultValue={editPart.itemCode ?? ""}
                   maxLength={20}
                   name="itemCode"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
-              <label className={labelClass}>
-                คลังอะไหล่
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>คลังอะไหล่</span>
                 <select
                   className={inputClass}
                   defaultValue={editPart.defaultStoreId ?? ""}
                   name="defaultStoreId"
-                  required
+                  required data-form-control
                 >
                   <option value="" disabled>
                     เลือกคลังอะไหล่
@@ -517,13 +463,13 @@ export default async function SparePartsPage({
                   ))}
                 </select>
               </label>
-              <label className={labelClass}>
-                ประเภทอะไหล่ / ค่าใช้จ่าย
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>ประเภทอะไหล่ / ค่าใช้จ่าย</span>
                 <select
                   className={inputClass}
                   defaultValue={editPart.typeId ?? ""}
                   name="typeId"
-                  required
+                  required data-form-control
                 >
                   <option value="" disabled>
                     เลือกประเภท
@@ -543,29 +489,29 @@ export default async function SparePartsPage({
                 defaultMaterialGroupId={editPart.materialGroupId ?? ""}
                 groups={materialGroups}
               />
-              <label className={labelClass}>
-                หน่วยนับ
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>หน่วยนับ</span>
                 <input
                   className={inputClass}
                   defaultValue={editPart.unit}
                   name="unit"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className={labelClass}>
-                  Min
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>Min</span>
                   <input
                     className={inputClass}
                     defaultValue={Number(editPart.minStock)}
                     min="0"
                     name="minStock"
                     step="0.01"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
-                <label className={labelClass}>
-                  Max
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>Max</span>
                   <input
                     className={inputClass}
                     defaultValue={
@@ -574,11 +520,11 @@ export default async function SparePartsPage({
                     min="0"
                     name="maxStock"
                     step="0.01"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
-                <label className={labelClass}>
-                  จุดสั่งซื้อ
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>จุดสั่งซื้อ</span>
                   <input
                     className={inputClass}
                     defaultValue={Number(editPart.reorderPoint)}
@@ -586,11 +532,11 @@ export default async function SparePartsPage({
                     name="reorderPoint"
                     step="0.01"
                     type="number"
-                    required
+                    required data-form-control placeholder=" "
                   />
                 </label>
-                <label className={labelClass}>
-                  ราคาล่าสุด
+                <label className={labelClass} data-form-field>
+                  <span data-field-caption>ราคาล่าสุด</span>
                   <input
                     className={`${inputClass} ${canViewStockValue ? "" : "cursor-not-allowed bg-[var(--soft)] text-[var(--muted)]"}`}
                     defaultValue={
@@ -602,16 +548,16 @@ export default async function SparePartsPage({
                     min="0"
                     name="latestUnitPrice"
                     step="0.01"
-                    type="number"
+                    type="number" data-form-control placeholder=" "
                   />
                 </label>
               </div>
-              <label className={labelClass}>
-                รายละเอียด
+              <label className={labelClass} data-form-field>
+                <span data-field-caption>รายละเอียด</span>
                 <textarea
                   className={`${inputClass} min-h-24 py-3`}
                   defaultValue={editPart.description ?? ""}
-                  name="description"
+                  name="description" data-form-control placeholder=" "
                 />
               </label>
               <label className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[var(--soft)] px-4 text-sm font-bold">

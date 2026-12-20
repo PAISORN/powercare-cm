@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../../components/workspace-artwork";
 import Link from "next/link";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { AppShell } from "../../../../components/app-shell";
@@ -35,7 +36,7 @@ export default async function RequestSuccessPage({
             {isSuccess ? <CheckCircle2 aria-hidden="true" size={78} strokeWidth={2.5} /> : <XCircle aria-hidden="true" size={78} strokeWidth={2.5} />}
           </div>
 
-          <h1 className="mt-8 text-3xl font-extrabold">{isSuccess ? "ส่งแจ้งซ่อมสำเร็จ" : "ส่งแจ้งซ่อมไม่สำเร็จ"}</h1>
+          <h1 className="mt-8 text-3xl font-extrabold"><WorkspaceArtwork name={isSuccess ? "complete" : "warning"} placement="title" />{isSuccess ? "ส่งแจ้งซ่อมสำเร็จ" : "ส่งแจ้งซ่อมไม่สำเร็จ"}</h1>
           {isSuccess ? (
             <>
               <p className="mt-4 text-lg">

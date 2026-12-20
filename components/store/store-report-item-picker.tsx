@@ -50,6 +50,7 @@ export function StoreReportItemPicker({
   categories,
   materialGroups,
   units,
+  defaultStoreId = "",
 }: {
   items: ReportItem[];
   stores: Option[];
@@ -57,8 +58,9 @@ export function StoreReportItemPicker({
   categories: CategoryOption[];
   materialGroups: MaterialGroupOption[];
   units: string[];
+  defaultStoreId?: string;
 }) {
-  const [filters, setFilters] = useState(initialFilters);
+  const [filters, setFilters] = useState(() => ({ ...initialFilters, storeId: defaultStoreId }));
   const [pickerSearch, setPickerSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
 
@@ -112,9 +114,9 @@ export function StoreReportItemPicker({
   return (
     <>
       {[...selected].map((itemId) => <input key={itemId} name="itemIds" type="hidden" value={itemId} />)}
-      <label className={`${labelClass} content-start self-start`}>
-        ประเภทรายงาน
-        <select className={inputClass} defaultValue="ISSUE_BY_DATE" name="reportType">
+      <label className={`${labelClass} content-start self-start`} data-form-field>
+        <span data-field-caption>ประเภทรายงาน</span>
+        <select className={inputClass} defaultValue="ISSUE_BY_DATE" name="reportType" data-form-control>
           <option value="ISSUE_BY_DATE">รายการเบิกแยกตามวันที่</option>
           <option value="STOCK_BALANCE">Stock Balance</option>
           <option value="LOW_STOCK">Low Stock</option>
@@ -123,9 +125,9 @@ export function StoreReportItemPicker({
         </select>
         <span className="text-xs font-medium leading-5 text-[var(--muted)]">รายงานเบิกแยกตามวันที่รวมทุกรายการตาม Filter แม้ไม่มีการเบิกหรือยังไม่มี Stock ในคลัง โดยแสดงจำนวนเบิกรายวันเป็น 0</span>
       </label>
-      <label className={`${labelClass} content-start self-start`}>
-        ชนิดรายการ
-        <select className={inputClass} name="itemKind" onChange={(event) => updateFilter("itemKind", event.target.value)} value={filters.itemKind}>
+      <label className={`${labelClass} content-start self-start`} data-form-field>
+        <span data-field-caption>ชนิดรายการ</span>
+        <select className={inputClass} name="itemKind" onChange={(event) => updateFilter("itemKind", event.target.value)} value={filters.itemKind} data-form-control>
           <option value="ALL">ทั้งหมด</option>
           <option value="SPARE_PART">อะไหล่</option>
           <option value="CHEMICAL">สารเคมี</option>
@@ -138,8 +140,8 @@ export function StoreReportItemPicker({
         <h3 className="font-extrabold text-[var(--ink)]">Filter ข้อมูลก่อน Export</h3>
         <p className="mt-1 text-xs text-[var(--muted)]">รายการด้านล่างจะเปลี่ยนทันทีตาม Filter และไฟล์ที่ดาวน์โหลดจะใช้เงื่อนไขเดียวกัน</p>
       </div>
-      <label className={labelClass}>
-        ค้นหา
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>ค้นหา</span>
         <span className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={17} />
           <input
@@ -148,7 +150,7 @@ export function StoreReportItemPicker({
             name="search"
             onChange={(event) => updateFilter("search", event.target.value)}
             placeholder="ค้นหา รหัสอะไหล่, รายการอะไหล่, Part No."
-            value={filters.search}
+            value={filters.search} data-form-control
           />
         </span>
       </label>
@@ -183,15 +185,15 @@ export function StoreReportItemPicker({
         <legend className="text-sm font-bold">เลือกรายการสำหรับรายงานเบิกแยกตามวันที่</legend>
         <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label className="relative min-w-0 flex-1">
+            <label className="relative min-w-0 flex-1" data-form-field>
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={17} />
-              <span className="sr-only">ค้นหารายการ</span>
+              <span className="sr-only" data-field-caption>ค้นหารายการ</span>
               <input
                 className="min-h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] pl-10 pr-3 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15"
                 onChange={(event) => setPickerSearch(event.target.value)}
                 placeholder="ค้นหาในผลลัพธ์ Filter"
                 type="search"
-                value={pickerSearch}
+                value={pickerSearch} data-form-control
               />
             </label>
             <button className="min-h-11 rounded-lg border border-[var(--line)] px-3 text-sm font-bold text-[var(--primary)]" onClick={selectVisible} type="button">
@@ -245,9 +247,9 @@ function FilterSelect({ label, name, value, onChange, disabled = false, children
   children: React.ReactNode;
 }) {
   return (
-    <label className={labelClass}>
-      {label}
-      <select className={inputClass} disabled={disabled} name={name} onChange={(event) => onChange(event.target.value)} value={value}>
+    <label className={labelClass} data-form-field>
+      <span data-field-caption>{label}</span>
+      <select className={inputClass} disabled={disabled} name={name} onChange={(event) => onChange(event.target.value)} value={value} data-form-control>
         {children}
       </select>
     </label>

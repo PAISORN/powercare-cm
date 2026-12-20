@@ -1,0 +1,99 @@
+/* Dashboard CM treatment for desktop pages still using the legacy shell.
+   Layouts that already use DashboardWorkspace or ModuleRouteShell own their styles.
+   Keep the public site, mobile UI, and settings preview tiles unchanged. */
+@media (min-width: 64rem) {
+  .app-workspace:not([data-module-workspace]):not(:has(> .powercare-dashboard)) {
+    --legacy-workspace-radius: 0.875rem;
+    --bg: #eff3f8;
+    --ink: #192a43;
+    --muted: #53657d;
+    --line: #dbe4ef;
+    --soft: #eff4fa;
+    --surface: #fff;
+    --surface-raised: #fff;
+    --surface-sunken: #e6edf5;
+    --primary: #2457b3;
+    --primary-strong: #184387;
+    --shadow: 0 2px 5px rgb(28 49 81 / 5%);
+    --box-elevation: var(--shadow);
+    --card-hover-shadow: 0 3px 10px rgb(28 49 81 / 9%);
+    background: var(--bg);
+    color: var(--ink);
+    color-scheme: light;
+  }
+
+  .app-workspace:not([data-module-workspace]):not(:has(> .powercare-dashboard))::before {
+    content: none;
+  }
+
+  .app-workspace:not([data-module-workspace]):not(:has(> .powercare-dashboard))
+    > :is(header, section, article, .personal-settings-page):not(.fixed, .absolute, .sr-only) {
+    max-width: 100rem;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .app-workspace:not([data-module-workspace]):not(:has(> .powercare-dashboard))
+    :is(section, article, main, aside).rounded-3xl.border:is([class~="bg-[var(--surface)]"], [class~="bg-[var(--surface-raised)]"]) {
+    border-radius: var(--legacy-workspace-radius);
+  }
+
+  .app-workspace:not([data-module-workspace]):not(:has(> .powercare-dashboard))
+    :is(.members-workspace-heading, .personal-settings-header, .menu-heading-plain) h1 {
+    color: var(--ink);
+    font-size: clamp(1.55rem, 2vw, 2.1rem);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-shadow: none;
+  }
+
+  .app-workspace .members-workspace-heading {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app-workspace .members-workspace-heading > div {
+    border-radius: 0;
+    background: none;
+    padding: 0.1rem 0 0.15rem;
+    color: var(--ink);
+    color-scheme: light;
+  }
+
+  .app-workspace .members-workspace-heading > div > p:first-child {
+    background: var(--soft);
+    color: var(--primary);
+  }
+
+  .app-workspace .members-workspace-heading > div > p:last-child {
+    color: var(--muted);
+  }
+
+  .app-workspace .profile-cover {
+    height: 9rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--soft);
+  }
+
+  .app-workspace .profile-cover > [aria-hidden="true"] {
+    display: none;
+  }
+
+  .app-workspace .personal-settings-header > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+
+  .app-workspace .personal-settings-header .workspace-artwork-title {
+    grid-row: span 2;
+  }
+
+  .app-workspace .personal-settings-header h1,
+  .app-workspace .personal-settings-header p {
+    margin-block-start: 0;
+  }
+}

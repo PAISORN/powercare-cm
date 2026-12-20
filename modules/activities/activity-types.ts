@@ -39,7 +39,7 @@ export type StoreIssueActivity = {
     requestedQty: unknown;
     approvedQty: unknown | null;
     issuedQty: unknown | null;
-    sparePart: { code: string; name: string };
+    sparePart: { code: string; name: string; unit: string };
   }>;
 };
 

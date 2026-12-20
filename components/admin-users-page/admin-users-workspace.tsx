@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../workspace-artwork";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { RoleName } from "../../modules/cm-work/cm-work-types";
 import {
@@ -51,7 +52,7 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
   return (
     <>
       <RestoreListPosition enabled storageKey={adminUsersListPositionKey} />
-      <h1 className="text-3xl font-bold">Users</h1>
+      <h1 className="text-3xl font-bold"><WorkspaceArtwork name="team" placement="title" />Users</h1>
       <AdminStructureTabs activeTab="users" />
       <DuplicateUsernameNotice createStatus={createStatus} updateStatus={updateStatus} />
       <CreateQuotaNotice createStatus={createStatus} />
@@ -65,9 +66,9 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
       {canFilterByPlant ? (
         <form className="mt-6 grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] md:grid-cols-[minmax(180px,260px)_minmax(180px,280px)_1fr_auto_auto] md:items-end" method="get">
           {user.role === RoleName.ADMIN ? (
-            <label className="grid gap-1 text-sm font-semibold">
-              Organization
-              <AutoSubmitSelect className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={selectedOrganizationId} name="organizationId">
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Organization</span>
+              <AutoSubmitSelect className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={selectedOrganizationId} name="organizationId" data-form-control>
                 <option value="">All Organizations</option>
                 {organizations.map((organization) => (
                   <option key={organization.id} value={organization.id}>{organization.name}</option>
@@ -75,18 +76,18 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
               </AutoSubmitSelect>
             </label>
           ) : null}
-          <label className="grid gap-1 text-sm font-semibold">
-            Role / Level
-            <AutoSubmitSelect className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={selectedRole} name="role">
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Role / Level</span>
+            <AutoSubmitSelect className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={selectedRole} name="role" data-form-control>
               <option value="">All Roles</option>
               {roleFilterOptions.map((role) => (
                 <option key={role.value} value={role.value}>{role.label}</option>
               ))}
             </AutoSubmitSelect>
           </label>
-          <label className="grid gap-1 text-sm font-semibold">
-            Site
-            <AutoSubmitSelect className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={selectedPlantId} name="plantId">
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Site</span>
+            <AutoSubmitSelect className="min-h-12 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={selectedPlantId} name="plantId" data-form-control>
               <option value="">All Sites</option>
               {visiblePlants.map((plant) => (
                 <option key={plant.id} value={plant.id}>{plant.name}</option>
@@ -102,9 +103,9 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
       <form id="create-user-form" action={createUser} className="mt-6 grid gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5">
         <AdminUserRoleScopeController formId="create-user-form" organizationName={organizationName} />
         {user.role === RoleName.ADMIN ? (
-          <label className="grid gap-1 text-sm font-semibold">
-            Organization
-            <select name="organizationId" defaultValue={formOrganizationId} data-filters-scope-options="true" className="rounded-md border p-3 text-black">
+          <label className="grid gap-1 text-sm font-semibold" data-form-field>
+            <span data-field-caption>Organization</span>
+            <select name="organizationId" defaultValue={formOrganizationId} data-filters-scope-options="true" className="rounded-md border p-3 text-black" data-form-control>
               {organizations.map((organization) => (
                 <option key={organization.id} value={organization.id}>{organization.name}</option>
               ))}
@@ -114,25 +115,43 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
         <p data-organization-admin-scope-control className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3 text-xs font-semibold text-[var(--muted)]">
           Organization Admin must be assigned to an existing Organization. Create the Organization first from Admin Settings &gt; Organization.
         </p>
-        <input name="username" required placeholder="Username" className="rounded-md border p-3 text-black" />
-        <input name="password" required placeholder="Password" type="password" className="rounded-md border p-3 text-black" />
-        <input name="fullName" required placeholder="ชื่อ-นามสกุล" className="rounded-md border p-3 text-black" />
-        <input name="department" placeholder="หน่วยงาน" className="rounded-md border p-3 text-black" />
+        <label data-form-field>
+          <span data-field-caption>Username</span>
+          <input name="username" required placeholder="Username" className="rounded-md border p-3 text-black" data-form-control />
+        </label>
+        <label data-form-field>
+          <span data-field-caption>Password</span>
+          <input name="password" required placeholder="Password" type="password" className="rounded-md border p-3 text-black" data-form-control />
+        </label>
+        <label data-form-field>
+          <span data-field-caption>ชื่อ-นามสกุล</span>
+          <input name="fullName" required placeholder="ชื่อ-นามสกุล" className="rounded-md border p-3 text-black" data-form-control />
+        </label>
+        <label data-form-field>
+          <span data-field-caption>หน่วยงาน</span>
+          <input name="department" placeholder="หน่วยงาน" className="rounded-md border p-3 text-black" data-form-control />
+        </label>
         {userPermissions.canAssignRole ? (
-          <select name="role" required defaultValue={defaultCreateUserRole} className="rounded-md border p-3 text-black">
-            {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
-          </select>
+          <label data-form-field>
+            <span data-field-caption>Role</span>
+            <select name="role" required defaultValue={defaultCreateUserRole} className="rounded-md border p-3 text-black" data-form-control>
+              {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
+            </select>
+          </label>
         ) : <input name="role" type="hidden" value={defaultCreateUserRole} />}
         {userPermissions.canAssignPlant ? (
         <div data-site-scope-control>
-          <select name="plantId" className="w-full rounded-md border p-3 text-black">
-            <option value="">ไม่ผูก Site</option>
-            {createFormPlants.map((plant) => (
-              <option key={plant.id} value={plant.id} data-organization-id={plant.organizationId}>
-                {plant.name}
-              </option>
-            ))}
-          </select>
+          <label data-form-field className="w-full">
+            <span data-field-caption>Site</span>
+            <select name="plantId" className="w-full rounded-md border p-3 text-black" data-form-control>
+              <option value="">ไม่ผูก Site</option>
+              {createFormPlants.map((plant) => (
+                <option key={plant.id} value={plant.id} data-organization-id={plant.organizationId}>
+                  {plant.name}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         ) : null}
         {userPermissions.canAssignCategories ? (
@@ -148,9 +167,9 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
       </form>
       ) : null}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
         {users.map((item) => (
-          <div key={item.id} id={`user-${item.id}`} aria-label={`User ${item.username}`} className="reveal-on-scroll rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] transition hover:-translate-y-0.5 hover:border-[var(--primary)]">
+          <div key={item.id} id={`user-${item.id}`} aria-label={`User ${item.username}`} className="reveal-on-scroll min-w-0 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] transition hover:shadow-[var(--card-hover-shadow)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <UserAvatar fullName={item.fullName} hasPhoto={Boolean(item.profilePhoto)} size="md" userId={item.id} version={item.profilePhoto?.updatedAt.getTime()} />
@@ -189,13 +208,13 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
                 <input name="userId" type="hidden" value={item.id} />
                 <input name="returnTo" type="hidden" value={adminUsersReturnHref} />
                 {user.role === RoleName.ADMIN ? (
-                  <label className="grid gap-1 text-sm font-semibold" data-edit-user-organization-scope>
-                    Organization
+                  <label className="grid gap-1 text-sm font-semibold" data-edit-user-organization-scope data-form-field>
+                    <span data-field-caption>Organization</span>
                     <select
                       name="organizationId"
                       defaultValue={item.organizationId ?? formOrganizationId}
                       data-filters-scope-options="true"
-                      className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]"
+                      className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control
                     >
                       {organizations.map((organization) => (
                         <option key={organization.id} value={organization.id}>{organization.name}</option>
@@ -204,24 +223,24 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
                   </label>
                 ) : null}
                 <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-                  <label className="grid gap-1 text-sm font-semibold">
-                    Username
-                    <input name="username" required defaultValue={item.username} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" />
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>Username</span>
+                    <input name="username" required defaultValue={item.username} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control placeholder=" " />
                   </label>
-                  <label className="grid gap-1 text-sm font-semibold">
-                    ชื่อ-นามสกุล
-                    <input name="fullName" required defaultValue={item.fullName} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" />
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>ชื่อ-นามสกุล</span>
+                    <input name="fullName" required defaultValue={item.fullName} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control placeholder=" " />
                   </label>
-                  <label className="grid gap-1 text-sm font-semibold">
-                    หน่วยงาน
-                    <input name="department" defaultValue={item.department ?? ""} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" />
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>หน่วยงาน</span>
+                    <input name="department" defaultValue={item.department ?? ""} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control placeholder=" " />
                   </label>
                 </div>
                 <div className="user-edit-single-column-grid grid min-w-0 gap-3 xl:grid-cols-2">
-                  <label className="grid gap-1 text-sm font-semibold">
-                    Role
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>Role</span>
                     {userPermissions.canAssignRole ? (
-                      <select name="role" defaultValue={item.role} required className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]">
+                      <select name="role" defaultValue={item.role} required className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control>
                         {roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                       </select>
                     ) : (
@@ -231,10 +250,10 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
                       </>
                     )}
                   </label>
-                  <label className="grid gap-1 text-sm font-semibold xl:col-span-2" data-site-scope-control>
-                    Site
+                  <label className="grid gap-1 text-sm font-semibold xl:col-span-2" data-site-scope-control data-form-field>
+                    <span data-field-caption>Site</span>
                     {userPermissions.canAssignPlant ? (
-                    <select name="plantId" defaultValue={item.plantId ?? ""} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]">
+                    <select name="plantId" defaultValue={item.plantId ?? ""} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control>
                       <option value="">ไม่ผูก Site</option>
                       {editFormPlants.map((plant) => (
                         <option key={plant.id} value={plant.id} data-organization-id={plant.organizationId}>
@@ -260,10 +279,10 @@ export function AdminUsersWorkspace({ data }: { data: AdminUsersPageData }) {
                       responsibilityKinds={item.inventoryScopes.filter((scope) => scope.responsibilityEnabled).map((scope) => scope.itemKind)}
                     />
                   </div> : null}
-                  <label className="grid gap-1 text-sm font-semibold">
-                    Reset password
+                  <label className="grid gap-1 text-sm font-semibold" data-form-field>
+                    <span data-field-caption>Reset password</span>
                     {userPermissions.canResetPassword ? (
-                      <input name="password" placeholder="ใส่รหัสใหม่เมื่อต้องการ reset" type="password" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" />
+                      <input name="password" placeholder="ใส่รหัสใหม่เมื่อต้องการ reset" type="password" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]" data-form-control />
                     ) : <span className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--muted)]">No permission</span>}
                   </label>
                   {userPermissions.canDeactivate ? (

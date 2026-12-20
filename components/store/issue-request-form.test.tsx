@@ -124,6 +124,32 @@ describe("IssueRequestForm", () => {
     expect(screen.getByRole("option", { name: /Cable THW/ })).toBeTruthy();
   });
 
+  it("keeps the public line selection and its balance visible when filters change", () => {
+    render(
+      <IssueRequestForm
+        action={vi.fn()}
+        cmWorks={[]}
+        directOnly
+        hideHeader
+        inventoryLayout
+        issueZones={issueZones}
+        organizationId="org-1"
+        plantId="plant-1"
+        publicRequester={{}}
+        stocks={stocks}
+      />,
+    );
+
+    const search = screen.getByLabelText("ค้นหาและเลือกอะไหล่ รายการ 1");
+    chooseStock(search, "Bearing", /Bearing 6208/);
+    fireEvent.click(screen.getByText("ตัวกรอง", { exact: true }));
+    fireEvent.change(screen.getByLabelText("ประเภท"), { target: { value: "Consumable" } });
+
+    expect(screen.getByRole("button", { name: "เปลี่ยนรายการ Bearing 6208" })).toBeTruthy();
+    expect(screen.getByText("คงเหลือ 12 PCS")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Zone ที่นำไปใช้งาน" })).toHaveProperty("disabled", false);
+  });
+
   it("allows requesting the final unit when available stock is one", () => {
     const { container } = render(
       <IssueRequestForm

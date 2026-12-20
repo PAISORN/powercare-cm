@@ -1,7 +1,7 @@
 "use client";
 
-import { FilterX, Package, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ChevronDown, Filter, FilterX, Pencil, Search } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 
 type StockStatus = "ENOUGH" | "LOW" | "OUT";
 
@@ -51,10 +51,12 @@ export const initialStockFilters: StockFilters = {
 };
 
 export function IssueStockFilterPanel({
+  compact,
   filters,
   onChange,
   stocks,
 }: {
+  compact?: boolean;
   filters: StockFilters;
   onChange: (filters: StockFilters) => void;
   stocks: StockOption[];
@@ -71,8 +73,13 @@ export function IssueStockFilterPanel({
   );
 
   return (
-    <details className="group mt-3 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft)]/65 shadow-[var(--shadow)]">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-extrabold text-[var(--muted)]">
+    <details className={compact ? "group issue-stock-filters" : "group mt-3 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--soft)]/65 shadow-[var(--shadow)]"}>
+      {compact ? (
+        <summary className="dashboard-workspace-control w-fit cursor-pointer">
+          <Filter aria-hidden="true" size={16} /> ตัวกรอง
+          <ChevronDown aria-hidden="true" className="group-open:rotate-180" size={15} />
+        </summary>
+      ) : <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-extrabold text-[var(--muted)]">
         <span className="inline-flex items-center gap-2">
           <FilterX size={17} /> ตัวกรองเพิ่มเติม
         </span>
@@ -80,8 +87,8 @@ export function IssueStockFilterPanel({
         <span className="hidden text-[var(--primary)] group-open:inline">
           ปิด
         </span>
-      </summary>
-      <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2 2xl:grid-cols-3">
+      </summary>}
+      <div className={compact ? "issue-filter-fields" : "grid gap-3 px-4 pb-4 sm:grid-cols-2 2xl:grid-cols-3"}>
         <FilterSelect
           label="คลังอะไหล่"
           onChange={(value) => onChange({ ...filters, store: value })}
@@ -134,14 +141,19 @@ export function IssueStockFilterPanel({
 }
 
 export function SearchableStockSelect({
+  floatingLabel,
   line,
   onChange,
+  selectedStock,
   stocks,
 }: {
+  floatingLabel: string;
   line: IssueLine;
   onChange: (next: Partial<IssueLine>) => void;
+  selectedStock: StockOption | undefined;
   stocks: StockOption[];
 }) {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const options = useMemo(
@@ -151,7 +163,15 @@ export function SearchableStockSelect({
         .slice(0, 50),
     [line.stockSearch, stocks],
   );
-  const selectedStock = stockForKey(stocks, line.stockKey);
+  const partName = selectedStock?.sparePartName ?? selectedStock?.label;
+  const partCode = selectedStock?.sparePartCode ?? selectedStock?.itemCode;
+  const storeName = selectedStock?.storeName ?? selectedStock?.storeCode;
+  const showOptions = open && !selectedStock;
+
+  function clearStock() {
+    onChange({ stockKey: "", stockSearch: "", zoneId: "" });
+    searchInput.current?.focus({ preventScroll: true });
+  }
 
   function selectStock(stock: StockOption) {
     onChange({
@@ -164,26 +184,25 @@ export function SearchableStockSelect({
   }
 
   return (
-    <div className="relative">
+    <div className="issue-stock-search relative">
       <input name="stockKey" type="hidden" value={line.stockKey} />
+      {!selectedStock ? <span aria-hidden="true" className="issue-field-caption">{floatingLabel}</span> : null}
       {selectedStock ? (
         <button
-          className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-left transition hover:border-[var(--primary)]"
-          onClick={() =>
-            onChange({ stockKey: "", stockSearch: "", zoneId: "" })
-          }
+          aria-label={`เปลี่ยนรายการ ${partName}`}
+          className="issue-selected-stock"
+          onClick={clearStock}
           type="button"
         >
-          <span className="block truncate font-extrabold text-[var(--ink)]">
-            {selectedStock.sparePartName ?? selectedStock.label}
+          <span className="min-w-0">
+            <strong className="issue-part-name">{partName}</strong>
+            <span className="issue-part-meta">
+              {partCode ? <span>{partCode}</span> : null}
+              {storeName ? <span>คลัง {storeName}</span> : null}
+              <span>คงเหลือ {selectedStock.available} {selectedStock.unit}</span>
+            </span>
           </span>
-          <span className="mt-1 block truncate text-xs font-semibold text-[var(--muted)]">
-            {selectedStock.sparePartCode ?? selectedStock.itemCode ?? "-"}
-          </span>
-          <span className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[var(--soft)] px-2 py-1 text-xs font-bold text-[var(--muted)]">
-            <Package size={14} />
-            {selectedStock.storeCode ?? selectedStock.storeName ?? "-"}
-          </span>
+          <Pencil aria-hidden="true" size={16} />
         </button>
       ) : (
         <Search
@@ -193,17 +212,17 @@ export function SearchableStockSelect({
       )}
       <input
         aria-activedescendant={
-          activeIndex >= 0
+          showOptions && activeIndex >= 0
             ? "stock-option-" + line.id + "-" + activeIndex
             : undefined
         }
         aria-autocomplete="list"
-        aria-controls={"stock-options-" + line.id}
-        aria-expanded={open}
+        aria-controls={showOptions ? "stock-options-" + line.id : undefined}
+        aria-expanded={showOptions}
         aria-label={"ค้นหาและเลือกอะไหล่ รายการ " + line.id}
         aria-haspopup="listbox"
         autoComplete="off"
-        className={line.stockKey ? "sr-only" : inputClass + " pl-10"}
+        className={selectedStock ? "sr-only" : inputClass + " pl-10"}
         onBlur={() => window.setTimeout(() => setOpen(false), 120)}
         onChange={(event) => {
           onChange({
@@ -246,11 +265,13 @@ export function SearchableStockSelect({
           }
         }}
         placeholder="พิมพ์ชื่อ รหัส หรือ Item code"
+        ref={searchInput}
         required
         role="combobox"
+        tabIndex={selectedStock ? -1 : undefined}
         value={line.stockSearch}
       />
-      {open ? (
+      {showOptions ? (
         <div
           className="absolute z-50 mt-1 max-h-72 w-full overflow-y-auto overscroll-contain rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-2xl"
           id={"stock-options-" + line.id}
@@ -357,7 +378,7 @@ function FilterSelect({
 }) {
   return (
     <label className={labelClass}>
-      {label}
+      <span className="issue-field-caption">{label}</span>
       <select
         aria-label={label}
         className={inputClass}

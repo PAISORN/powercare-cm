@@ -1,6 +1,7 @@
-import { ArrowDownToLine, Clock3, PackageCheck } from "lucide-react";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { redirect } from "next/navigation";
-import { AdminSiteScopeSelector } from "../../../components/admin-site-scope-selector";
+import { InventoryHeading } from "../inventory-heading";
+import "../inventory-workspace.css";
 import { ReceiveStockForm } from "../../../components/store/receive-stock-form";
 import { formatThaiMediumDateTime } from "../../../lib/date-time/bangkok-time";
 import { db } from "../../../lib/db";
@@ -115,41 +116,23 @@ export default async function ReceivePage({ searchParams }: { searchParams: Prom
       0,
     );
     return (
-      <article className="receive-row-two-line grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 transition hover:-translate-y-0.5 hover:border-[var(--primary)] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
-          <PackageCheck size={19} />
-        </span>
+      <article className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 border-b border-[var(--line)] p-2 last:border-0">
+        <WorkspaceArtwork name="receive" placement="icon" />
         <div className="min-w-0">
           <p className="truncate font-mono text-sm font-extrabold text-[var(--primary)]">{receive.number}</p>
-          <p className="mt-1 truncate text-sm text-[var(--muted)]">
+          <p className="mt-1 text-xs text-[var(--muted)]">
             {formatBangkokDate(receive.receivedAt)} · {receive.receivedBy?.fullName ?? "ไม่ระบุผู้รับ"} · {receive.items.length} รายการ · {totalQuantity} หน่วย
           </p>
         </div>
-        <p className="font-extrabold">{formatMoney(totalValue)}</p>
+        <p className="col-start-2 text-sm font-bold">{formatMoney(totalValue)}</p>
       </article>
     );
   }
 
   return (
     <>
-      <div className="space-y-6">
-        <AdminSiteScopeSelector
-          action="/dashboardstore/receive"
-          scope={scope}
-          title="Site สำหรับรับ Stock"
-          description="Store Officer จะถูกล็อกไว้เฉพาะ Site ของตัวเอง"
-        />
-
-        <section className="menu-heading-plain rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-7">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[var(--soft)] px-3 py-1.5 text-sm font-bold text-[var(--primary)]">
-            <ArrowDownToLine size={16} />
-            Store Inventory
-          </p>
-          <h1 className="mt-4 text-2xl font-extrabold sm:text-3xl">Receive Stock</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            รับอะไหล่เข้าคลังได้หลายรายการ ยอดคงเหลือและราคาล่าสุดจะอัปเดตทันที
-          </p>
-        </section>
+      <div className="module-workspace inventory-workspace">
+        <InventoryHeading artwork="receive" title="Receive Stock" description="รับอะไหล่เข้าคลัง" route="/dashboardstore/receive" scope={scope} />
 
         {query.saved === "1" ? (
           <p className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-700 dark:text-emerald-300">
@@ -163,7 +146,8 @@ export default async function ReceivePage({ searchParams }: { searchParams: Prom
           </p>
         ) : null}
 
-        <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-6">
+        <div className="inventory-two-columns">
+        <section className="dashboard-workspace-panel">
           <ReceiveStockForm
             action={receiveStockAction}
             organizationId={scope.organization.id}
@@ -190,42 +174,13 @@ export default async function ReceivePage({ searchParams }: { searchParams: Prom
           />
         </section>
 
-        <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-6">
+        <section className="dashboard-workspace-panel">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Clock3 className="text-[var(--primary)]" size={20} />
-              <h2 className="text-xl font-extrabold">รับเข้าล่าสุด</h2>
-            </div>
+            <h2 className="inventory-section-title"><WorkspaceArtwork name="clock" placement="icon" />รับเข้าล่าสุด</h2>
             <span className="rounded-full bg-[var(--soft)] px-3 py-1.5 text-sm font-bold">{recentReceives.length} รายการ</span>
           </div>
           <div className="mt-4 grid gap-2">
-            {recentReceives.map((receive) => {
-              const totalQuantity = receive.items.reduce((sum, item) => sum + Number(item.quantity), 0);
-              const totalValue = receive.items.reduce(
-                (sum, item) => sum + Number(item.quantity) * Number(item.unitPrice ?? 0),
-                0,
-              );
-              return (
-                <div key={receive.id}>
-                  <CompactReceiveRow receive={receive} />
-                  <article className="hidden grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
-                    <PackageCheck size={21} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-mono text-sm font-bold text-[var(--primary)]">{receive.number}</p>
-                    <p className="mt-1 text-sm text-[var(--muted)]">
-                      {formatBangkokDate(receive.receivedAt)} · {receive.receivedBy?.fullName ?? "ไม่ระบุผู้รับ"}
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
-                      {receive.items.length} รายการ · {totalQuantity} หน่วย
-                    </p>
-                  </div>
-                  <p className="font-extrabold">{formatMoney(totalValue)}</p>
-                  </article>
-                </div>
-              );
-            })}
+            {recentReceives.map((receive) => <CompactReceiveRow key={receive.id} receive={receive} />)}
             {!recentReceives.length ? (
               <div className="rounded-2xl border border-dashed border-[var(--line)] p-8 text-center text-sm text-[var(--muted)]">
                 ยังไม่มีประวัติรับ Stock ใน Site นี้
@@ -233,6 +188,7 @@ export default async function ReceivePage({ searchParams }: { searchParams: Prom
             ) : null}
           </div>
         </section>
+        </div>
       </div>
     </>
   );

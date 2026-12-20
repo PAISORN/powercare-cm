@@ -30,7 +30,7 @@ test("saves and generates an independent Week 5 Pattern from its card", async ({
   await five.getByRole("button", { name: "เพิ่ม 1 รายการใน Week 5", exact: true }).click();
   await page.setViewportSize({ width: 1600, height: 1000 });
   await five.screenshot({ path: testInfo.outputPath("pattern-week-five-desktop.png"), caret: "initial" });
-  await page.getByRole("button", { name: "Save Monthly Pattern", exact: true }).click();
+  await page.getByRole("button", { name: "บันทึกต้นแบบ", exact: true }).click();
   await expect(page).toHaveURL(/saved=monthly-pattern(?:&|$)/);
   const planId = new URL(page.url()).searchParams.get("planId")!;
   const saved = await db.pmAnnualMonthlyPattern.findMany({ where: { planId } });

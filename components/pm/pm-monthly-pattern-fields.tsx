@@ -160,12 +160,12 @@ export function PmMonthlyPatternFields({
 
   return (
     <div className="grid gap-4">
-      <label className="grid gap-1 text-sm font-bold sm:max-w-xs">
-        Week 5 rule
+      <label className="grid gap-1 text-sm font-bold sm:max-w-xs" data-form-field>
+        <span data-field-caption>Week 5 rule</span>
         <select
           className="min-h-11 rounded-xl border bg-white px-3 text-slate-900"
           defaultValue={initialWeek5Rule}
-          name="monthlyWeek5Rule"
+          name="monthlyWeek5Rule" data-form-control
         >
           <option value="NO_PM">No PM</option>
           <option value="REPEAT_WEEK_1">Repeat Week 1</option>
@@ -208,46 +208,52 @@ export function PmMonthlyPatternFields({
               {!noPm ? (
                 <>
                   <div className="mt-3 grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
-                    <select
-                      aria-label={`Week ${weekNumber} weekday`}
-                      className="min-h-11 rounded-xl border bg-white px-3 text-slate-900"
-                      onChange={(event) =>
-                        setPendingDays((current) => ({
-                          ...current,
-                          [weekNumber]: Number(event.target.value),
-                        }))
-                      }
-                      value={pendingDays[weekNumber]}
-                    >
-                      {weekdays.map((day) => (
-                        <option key={day.value} value={day.value}>
-                          {day.label}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label={`Week ${weekNumber} ${targetType} multi select`}
-                      className="min-h-28 rounded-xl border bg-white p-2 text-slate-900"
-                      multiple
-                      onChange={(event) =>
-                        setPendingTargets((current) => ({
-                          ...current,
-                          [weekNumber]: Array.from(
-                            event.target.selectedOptions,
-                            (option) => option.value,
-                          ),
-                        }))
-                      }
-                      value={pendingTargets[weekNumber]}
-                    >
-                      {targets
-                        .filter((target) => target.active)
-                        .map((target) => (
-                          <option key={target.id} value={target.id}>
-                            {target.label}
+                    <label data-form-field>
+                      <span data-field-caption aria-hidden="true">{`Week ${weekNumber} weekday`}</span>
+                      <select
+                        aria-label={`Week ${weekNumber} weekday`}
+                        className="min-h-11 rounded-xl border bg-white px-3 text-slate-900"
+                        onChange={(event) =>
+                          setPendingDays((current) => ({
+                            ...current,
+                            [weekNumber]: Number(event.target.value),
+                          }))
+                        }
+                        value={pendingDays[weekNumber]} data-form-control
+                      >
+                        {weekdays.map((day) => (
+                          <option key={day.value} value={day.value}>
+                            {day.label}
                           </option>
                         ))}
-                    </select>
+                      </select>
+                    </label>
+                    <label data-form-field>
+                      <span data-field-caption aria-hidden="true">{`Week ${weekNumber} ${targetType} multi select`}</span>
+                      <select
+                        aria-label={`Week ${weekNumber} ${targetType} multi select`}
+                        className="min-h-28 rounded-xl border bg-white p-2 text-slate-900"
+                        multiple
+                        onChange={(event) =>
+                          setPendingTargets((current) => ({
+                            ...current,
+                            [weekNumber]: Array.from(
+                              event.target.selectedOptions,
+                              (option) => option.value,
+                            ),
+                          }))
+                        }
+                        value={pendingTargets[weekNumber]} data-form-control
+                      >
+                        {targets
+                          .filter((target) => target.active)
+                          .map((target) => (
+                            <option key={target.id} value={target.id}>
+                              {target.label}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
                     <button
                       className="min-h-11 rounded-xl bg-emerald-600 px-4 font-bold text-white"
                       onClick={() => addTargets(weekNumber)}
@@ -270,42 +276,48 @@ export function PmMonthlyPatternFields({
                             ลำดับ {index + 1}
                           </p>
                         </div>
-                        <select
-                          aria-label={`Move ${targetLabels.get(item.targetId)} to weekday`}
-                          className="min-h-10 rounded-lg border px-2 text-slate-900"
-                          onChange={(event) =>
-                            updateItem(item.key, {
-                              dayOfWeek: Number(event.target.value),
-                            })
-                          }
-                          value={item.dayOfWeek}
-                        >
-                          {weekdays.map((day) => (
-                            <option key={day.value} value={day.value}>
-                              {day.label}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label={`Move ${targetLabels.get(item.targetId)} to week`}
-                          className="min-h-10 rounded-lg border px-2 text-slate-900"
-                          onChange={(event) =>
-                            updateItem(item.key, {
-                              weekNumber: Number(event.target.value),
-                            })
-                          }
-                          value={item.weekNumber}
-                        >
-                          {weekNumbers.map((value) => (
-                            <option
-                              disabled={modes[value] === "NO_PM"}
-                              key={value}
-                              value={value}
-                            >
-                              Week {value}
-                            </option>
-                          ))}
-                        </select>
+                        <label data-form-field>
+                          <span data-field-caption aria-hidden="true">{`Move ${targetLabels.get(item.targetId)} to weekday`}</span>
+                          <select
+                            aria-label={`Move ${targetLabels.get(item.targetId)} to weekday`}
+                            className="min-h-10 rounded-lg border px-2 text-slate-900"
+                            onChange={(event) =>
+                              updateItem(item.key, {
+                                dayOfWeek: Number(event.target.value),
+                              })
+                            }
+                            value={item.dayOfWeek} data-form-control
+                          >
+                            {weekdays.map((day) => (
+                              <option key={day.value} value={day.value}>
+                                {day.label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label data-form-field>
+                          <span data-field-caption aria-hidden="true">{`Move ${targetLabels.get(item.targetId)} to week`}</span>
+                          <select
+                            aria-label={`Move ${targetLabels.get(item.targetId)} to week`}
+                            className="min-h-10 rounded-lg border px-2 text-slate-900"
+                            onChange={(event) =>
+                              updateItem(item.key, {
+                                weekNumber: Number(event.target.value),
+                              })
+                            }
+                            value={item.weekNumber} data-form-control
+                          >
+                            {weekNumbers.map((value) => (
+                              <option
+                                disabled={modes[value] === "NO_PM"}
+                                key={value}
+                                value={value}
+                              >
+                                Week {value}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                         <div className="flex gap-1">
                           <button
                             aria-label={`Move ${targetLabels.get(item.targetId)} up`}

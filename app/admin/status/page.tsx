@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { Activity, Circle, Clock3, MonitorCheck, MonitorX, type LucideIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { db } from "../../../lib/db";
@@ -45,7 +46,7 @@ export default async function OwnerStatusPage() {
               <Activity size={16} />
               Owner Admin Status
             </p>
-            <h1 className="mt-4 text-3xl font-extrabold">สถานะผู้ใช้งานระบบ</h1>
+            <h1 className="mt-4 text-3xl font-extrabold"><WorkspaceArtwork name="team" placement="title" />สถานะผู้ใช้งานระบบ</h1>
             <p className="mt-2 max-w-3xl text-[var(--muted)]">
               แสดงผู้ใช้ที่มีการใช้งานล่าสุดภายใน 5 นาทีเป็น Online และผู้ใช้ที่ไม่พบการใช้งานล่าสุดเป็น Offline
             </p>

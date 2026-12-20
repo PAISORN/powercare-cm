@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { randomUUID } from "node:crypto";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { CalendarClock, Megaphone, Pin, Save } from "lucide-react";
@@ -142,7 +143,7 @@ export default async function AdminAnnouncementsPage({ searchParams }: { searchP
     <>
       <header>
         <p className="flex items-center gap-2 text-sm font-semibold text-[var(--primary)]"><Megaphone size={17} /> Admin Communication</p>
-        <h1 className="mt-2 text-3xl font-extrabold">Announcements</h1>
+        <h1 className="mt-2 text-3xl font-extrabold"><WorkspaceArtwork name="work-order" placement="title" />Announcements</h1>
         <p className="mt-2 text-[var(--muted)]">จัดการประกาศที่แสดงในหน้า Public ตามช่วงเวลาประเทศไทย</p>
       </header>
 
@@ -197,11 +198,11 @@ function AnnouncementForm({ action, announcement, defaultStart, defaultEnd, subm
   return (
     <form action={action} className="mt-4 grid gap-4">
       {announcement ? <input name="id" type="hidden" value={announcement.id} /> : null}
-      <label className="grid gap-1 text-sm font-semibold">หัวข้อ<input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={announcement?.title} maxLength={160} name="title" required /></label>
-      <label className="grid gap-1 text-sm font-semibold">เนื้อหา<textarea className="min-h-28 rounded-md border border-[var(--line)] bg-[var(--soft)] p-3" defaultValue={announcement?.content} maxLength={5000} name="content" required /></label>
+      <label className="grid gap-1 text-sm font-semibold" data-form-field><span data-field-caption>หัวข้อ</span><input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={announcement?.title} maxLength={160} name="title" required data-form-control placeholder=" " /></label>
+      <label className="grid gap-1 text-sm font-semibold" data-form-field><span data-field-caption>เนื้อหา</span><textarea className="min-h-28 rounded-md border border-[var(--line)] bg-[var(--soft)] p-3" defaultValue={announcement?.content} maxLength={5000} name="content" required data-form-control placeholder=" " /></label>
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-1 text-sm font-semibold"><span className="flex items-center gap-2"><CalendarClock size={15} /> เริ่มแสดง</span><input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={dateInput(defaultStart)} name="publishStart" required type="datetime-local" /></label>
-        <label className="grid gap-1 text-sm font-semibold"><span className="flex items-center gap-2"><CalendarClock size={15} /> สิ้นสุด</span><input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={dateInput(defaultEnd)} name="publishEnd" required type="datetime-local" /></label>
+        <label className="grid gap-1 text-sm font-semibold" data-form-field><span className="flex items-center gap-2" data-field-caption><CalendarClock size={15} /> เริ่มแสดง</span><input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={dateInput(defaultStart)} name="publishStart" required type="datetime-local" data-form-control /></label>
+        <label className="grid gap-1 text-sm font-semibold" data-form-field><span className="flex items-center gap-2" data-field-caption><CalendarClock size={15} /> สิ้นสุด</span><input className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] px-3" defaultValue={dateInput(defaultEnd)} name="publishEnd" required type="datetime-local" data-form-control /></label>
       </div>
       <label className="grid gap-1 text-sm font-semibold">รูปประกาศ PNG/JPG/WebP ไม่เกิน 2 MB<input accept="image/png,image/jpeg,image/webp" className="min-h-11 rounded-md border border-[var(--line)] bg-[var(--soft)] p-2" name="image" type="file" />{announcement?.imageFileName ? <span className="text-xs font-normal text-[var(--muted)]">ไฟล์ปัจจุบัน: {announcement.imageFileName}</span> : null}</label>
       <div className="flex flex-wrap gap-5">

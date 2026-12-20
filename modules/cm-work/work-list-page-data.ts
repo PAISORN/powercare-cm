@@ -1,4 +1,5 @@
 import { db } from "../../lib/db";
+import { bangkokDayWindow, getBangkokDateString } from "../../lib/date-time/bangkok-time";
 import {
   getActiveCategoriesForPlantScope,
   getActiveClaimantsForReportScope,
@@ -18,10 +19,12 @@ import {
   buildWorkWhere,
   normalizePage,
   normalizeWorkFilters,
+  orderWorkListRows,
   safeParseDateFilter,
   WORK_LIST_PAGE_SIZE,
   type WorkSearchParams,
 } from "./work-list-query";
+import { previousWorkStatusCounts } from "./work-list-status-comparison";
 
 type AuthenticatedUser = Awaited<ReturnType<typeof requireUser>>;
 
@@ -40,7 +43,6 @@ export async function loadWorkListPageData(
     scope,
   );
   const requestedPage = normalizePage(filters.page);
-  const skip = (requestedPage - 1) * WORK_LIST_PAGE_SIZE;
   const actor: Actor = {
     id: user.id,
     role: user.role as Actor["role"],
@@ -54,33 +56,43 @@ export async function loadWorkListPageData(
     user,
     PermissionKey.EDIT_WORK_REQUEST,
   );
+  const todayStart = bangkokDayWindow(getBangkokDateString()).start;
+  const todayHistory = { changedAt: { gte: todayStart } };
+  const currentStatusCounts = db.cmWork.groupBy({
+    by: ["status"],
+    where: statusSummaryWhere,
+    _count: { _all: true },
+  });
 
-  const [works, total, categories, zones, claimants, byStatus, unreadSummary] =
+  const [{ works, total, currentPage, totalPages }, categories, zones, claimants, [byStatus, dailyChanges], unreadSummary] =
     await Promise.all([
-      db.cmWork.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: WORK_LIST_PAGE_SIZE,
-        include: {
-          category: true,
-          zone: true,
-          claimant: { include: { profilePhoto: true } },
-          statusHistory: { orderBy: { changedAt: "desc" }, take: 1 },
-        },
-      }),
-      db.cmWork.count({ where }),
+      loadOrderedWorkPage(where, requestedPage),
       getActiveCategoriesForPlantScope(
         scope.plantId,
         scope.organizationId ?? user.organizationId,
       ),
       getActiveZonesForReportScope(scope),
       getActiveClaimantsForReportScope(scope),
-      db.cmWork.groupBy({
-        by: ["status"],
-        where: statusSummaryWhere,
-        _count: { _all: true },
-      }),
+      db.$transaction([
+        currentStatusCounts,
+        db.cmWork.findMany({
+          where: {
+            AND: [statusSummaryWhere, {
+              OR: [{ createdAt: { gte: todayStart } }, { statusHistory: { some: todayHistory } }],
+            }],
+          },
+          select: {
+            status: true,
+            createdAt: true,
+            statusHistory: {
+              where: todayHistory,
+              orderBy: [{ changedAt: "asc" }, { id: "asc" }],
+              take: 1,
+              select: { fromStatus: true },
+            },
+          },
+        }),
+      ], { isolationLevel: "Serializable" }),
       getUnreadSummary(user.id, scope),
     ]);
 
@@ -141,7 +153,7 @@ export async function loadWorkListPageData(
       ])
     : [[], [], []];
 
-  const totalPages = Math.max(1, Math.ceil(total / WORK_LIST_PAGE_SIZE));
+  const statusCountByKey = new Map(byStatus.map((row) => [row.status as WorkStatus, row._count._all]));
 
   return {
     actor,
@@ -161,12 +173,64 @@ export async function loadWorkListPageData(
     editCategories,
     editZones,
     editAssets,
-    statusCountByKey: new Map(
-      byStatus.map((item) => [item.status as WorkStatus, item._count._all]),
-    ),
+    statusCountByKey,
+    previousStatusCountByKey: previousWorkStatusCounts(statusCountByKey, dailyChanges, todayStart),
     totalPages,
-    currentPage: Math.min(requestedPage, totalPages),
+    currentPage,
   };
+}
+
+async function loadOrderedWorkPage(
+  where: ReturnType<typeof buildWorkWhere>,
+  requestedPage: number,
+) {
+  return db.$transaction(async (tx) => {
+    // Order across all matches before loading the details for a single page.
+    const candidates = await tx.cmWork.findMany({
+      where,
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        claimedAt: true,
+        inProgressAt: true,
+        waitingToCloseAt: true,
+        closedAt: true,
+        canceledAt: true,
+        statusHistory: {
+          orderBy: { changedAt: "desc" },
+          take: 1,
+          select: { changedAt: true },
+        },
+        auditEvents: {
+          where: { entityType: "CmWork", action: "UPDATE_WORK_REQUEST" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { createdAt: true },
+        },
+      },
+    });
+    const total = candidates.length;
+    const totalPages = Math.max(1, Math.ceil(total / WORK_LIST_PAGE_SIZE));
+    const currentPage = Math.min(requestedPage, totalPages);
+    const start = (currentPage - 1) * WORK_LIST_PAGE_SIZE;
+    const page = orderWorkListRows(candidates).slice(start, start + WORK_LIST_PAGE_SIZE);
+    const records = page.length ? await tx.cmWork.findMany({
+      where: { id: { in: page.map(({ id }) => id) } },
+      include: {
+        category: true,
+        zone: true,
+        claimant: { include: { profilePhoto: true } },
+      },
+    }) : [];
+    const recordsById = new Map(records.map((work) => [work.id, work]));
+    const works = page.flatMap(({ id, listDate }) => {
+      const work = recordsById.get(id);
+      return work ? [{ ...work, listDate }] : [];
+    });
+
+    return { works, total, currentPage, totalPages };
+  }, { isolationLevel: "Serializable" });
 }
 
 export type WorkListPageData = Awaited<

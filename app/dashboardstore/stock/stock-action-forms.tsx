@@ -31,13 +31,13 @@ export function StockIssueForm({
         selectedStock={selectedStock}
         stockPageHref={stockPageHref}
       />
-      <label className={labelClass}>
-        Zone ที่นำอะไหล่ไปใช้งาน
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>Zone ที่นำอะไหล่ไปใช้งาน</span>
         <select
           className={inputClass}
           disabled={!issueZones.length}
           name="zoneId"
-          required
+          required data-form-control
         >
           <option value="">
             {issueZones.length
@@ -51,8 +51,8 @@ export function StockIssueForm({
           ))}
         </select>
       </label>
-      <label className={labelClass}>
-        จำนวนที่ต้องการเบิก
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>จำนวนที่ต้องการเบิก</span>
         <input
           className={inputClass}
           inputMode="numeric"
@@ -61,15 +61,15 @@ export function StockIssueForm({
           name="quantity"
           required
           step="1"
-          type="number"
+          type="number" data-form-control placeholder=" "
         />
       </label>
-      <label className={labelClass}>
-        หมายเหตุ
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>หมายเหตุ</span>
         <textarea
           className={`${inputClass} min-h-24 py-3`}
           name="note"
-          placeholder="ระบุเหตุผลหรือรายละเอียดการเบิก"
+          placeholder="ระบุเหตุผลหรือรายละเอียดการเบิก" data-form-control
         />
       </label>
       <button className={primaryButtonClass} disabled={!issueZones.length}>
@@ -83,38 +83,38 @@ export function StockReceiveForm(props: StockActionFormProps) {
   return (
     <form action={receiveOneStockAction} className="mt-5 grid gap-4">
       <StockActionHiddenFields {...props} />
-      <label className={labelClass}>
-        จำนวนรับเข้า
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>จำนวนรับเข้า</span>
         <input
           className={inputClass}
           min="0.01"
           name="quantity"
           required
           step="0.01"
-          type="number"
+          type="number" data-form-control placeholder=" "
         />
       </label>
-      <label className={labelClass}>
-        ราคาต่อหน่วย
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>ราคาต่อหน่วย</span>
         <input
           className={inputClass}
           min="0"
           name="unitPrice"
           step="0.01"
-          type="number"
+          type="number" data-form-control placeholder=" "
         />
       </label>
-      <label className={labelClass}>
-        Supplier
-        <input className={inputClass} name="supplierName" />
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>Supplier</span>
+        <input className={inputClass} name="supplierName" data-form-control placeholder=" " />
       </label>
-      <label className={labelClass}>
-        Reference No.
-        <input className={inputClass} name="referenceNo" />
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>Reference No.</span>
+        <input className={inputClass} name="referenceNo" data-form-control placeholder=" " />
       </label>
-      <label className={labelClass}>
-        หมายเหตุ
-        <textarea className={`${inputClass} min-h-24 py-3`} name="note" />
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>หมายเหตุ</span>
+        <textarea className={`${inputClass} min-h-24 py-3`} name="note" data-form-control placeholder=" " />
       </label>
       <button className={primaryButtonClass}>รับเข้า Stock</button>
     </form>
@@ -125,23 +125,23 @@ export function StockAdjustForm(props: StockActionFormProps) {
   return (
     <form action={adjustStockAction} className="mt-5 grid gap-4">
       <StockActionHiddenFields {...props} />
-      <label className={labelClass}>
-        จำนวนที่ปรับ (+/-)
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>จำนวนที่ปรับ (+/-)</span>
         <input
           className={inputClass}
           name="quantityChange"
           required
           step="0.01"
-          type="number"
+          type="number" data-form-control placeholder=" "
         />
       </label>
-      <label className={labelClass}>
-        เหตุผล
+      <label className={labelClass} data-form-field>
+        <span data-field-caption>เหตุผล</span>
         <input
           className={inputClass}
           name="reason"
           placeholder="เช่น ตรวจนับประจำเดือน"
-          required
+          required data-form-control
         />
       </label>
       <button className={primaryButtonClass}>บันทึกปรับยอด</button>

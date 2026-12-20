@@ -96,31 +96,31 @@ export function AssetTreeCreateDrawer({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="ASSET LEVEL">
-              <select className={inputClass} name="assetLevel" required value={level} onChange={event => setLevel(event.target.value as TreeAssetLevel)}>
+              <select className={inputClass} name="assetLevel" required value={level} onChange={event => setLevel(event.target.value as TreeAssetLevel)} data-form-control>
                 {context.allowedLevels.map(value => <option key={value} value={value}>{assetLevelLabel(value)}</option>)}
               </select>
             </Field>
-            <Field label="CODE ASSET"><input autoFocus className={inputClass} name="code" placeholder={codePlaceholder(level)} required/></Field>
-            <Field label={nameLabel} wide><input className={inputClass} name="nameTh" placeholder="ชื่อเครื่องจักรหรืออุปกรณ์" required/></Field>
+            <Field label="CODE ASSET"><input autoFocus className={inputClass} name="code" placeholder={codePlaceholder(level)} required data-form-control/></Field>
+            <Field label={nameLabel} wide><input className={inputClass} name="nameTh" placeholder="ชื่อเครื่องจักรหรืออุปกรณ์" required data-form-control/></Field>
             <Field label="AREA / ZONE">
-              <select className={inputClass} name="zoneId"><option value="">ไม่ระบุ Area / Zone</option>{options.zones.map(zone => <option key={zone.id} value={zone.id}>{zone.name}</option>)}</select>
+              <select className={inputClass} name="zoneId" data-form-control><option value="">ไม่ระบุ Area / Zone</option>{options.zones.map(zone => <option key={zone.id} value={zone.id}>{zone.name}</option>)}</select>
             </Field>
             <Field label="ASSET TYPE">
               <select className={inputClass} name="assetTypeId" required onChange={event => {
                 const type = options.assetTypes.find(item => item.id === event.target.value);
                 setDiscipline(type?.discipline || "");
-              }} defaultValue="">
+              }} defaultValue="" data-form-control>
                 <option disabled value="">เลือก Asset Type</option>
                 {options.assetTypes.map(type => <option key={type.id} value={type.id}>{type.code} · {type.name}</option>)}
               </select>
             </Field>
-            <Field label="DISCIPLINE"><input className={inputClass} list="tree-asset-disciplines" name="discipline" value={discipline} onChange={event => setDiscipline(event.target.value)}/><datalist id="tree-asset-disciplines">{["Mechanical", "Electrical", "Instrument", "Control"].map(value => <option key={value} value={value}/>)}</datalist></Field>
-            <Field label="CRITICALITY"><select className={inputClass} defaultValue="MEDIUM" name="criticality"><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></Field>
-            <Field label="MANUFACTURER"><input className={inputClass} name="manufacturer"/></Field>
-            <Field label="MODEL / TYPE"><input className={inputClass} name="model"/></Field>
-            <Field label="SERIAL NO."><input className={inputClass} name="serialNumber"/></Field>
-            <Field label="STATUS"><select className={inputClass} name="operatingStatus"><option value="IN_SERVICE">ใช้งาน</option><option value="UNDER_REPAIR">ปิดซ่อม</option><option value="STANDBY">สำรอง</option><option value="TEMPORARILY_OUT">หยุดใช้งานชั่วคราว</option><option value="RETIRED">ปลดระวาง</option></select></Field>
-            <Field label="KEY SPECIFICATION" wide><textarea className={`${inputClass} min-h-24 py-3`} name="keySpecification"/></Field>
+            <Field label="DISCIPLINE"><input className={inputClass} list="tree-asset-disciplines" name="discipline" value={discipline} onChange={event => setDiscipline(event.target.value)} data-form-control placeholder=" "/><datalist id="tree-asset-disciplines">{["Mechanical", "Electrical", "Instrument", "Control"].map(value => <option key={value} value={value}/>)}</datalist></Field>
+            <Field label="CRITICALITY"><select className={inputClass} defaultValue="MEDIUM" name="criticality" data-form-control><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></Field>
+            <Field label="MANUFACTURER"><input className={inputClass} name="manufacturer" data-form-control placeholder=" "/></Field>
+            <Field label="MODEL / TYPE"><input className={inputClass} name="model" data-form-control placeholder=" "/></Field>
+            <Field label="SERIAL NO."><input className={inputClass} name="serialNumber" data-form-control placeholder=" "/></Field>
+            <Field label="STATUS"><select className={inputClass} name="operatingStatus" data-form-control><option value="IN_SERVICE">ใช้งาน</option><option value="UNDER_REPAIR">ปิดซ่อม</option><option value="STANDBY">สำรอง</option><option value="TEMPORARILY_OUT">หยุดใช้งานชั่วคราว</option><option value="RETIRED">ปลดระวาง</option></select></Field>
+            <Field label="KEY SPECIFICATION" wide><textarea className={`${inputClass} min-h-24 py-3`} name="keySpecification" data-form-control placeholder=" "/></Field>
           </div>
         </div>
 
@@ -139,7 +139,7 @@ function SubmitButton() {
 }
 
 function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
-  return <label className={`grid content-start gap-1.5 text-sm font-bold ${wide ? "sm:col-span-2" : ""}`}>{label}{children}</label>;
+  return <label className={`grid content-start gap-1.5 text-sm font-bold ${wide ? "sm:col-span-2" : ""}`} data-form-field><span data-field-caption>{label}</span>{children}</label>;
 }
 
 function assetLevelLabel(level: TreeAssetLevel) {

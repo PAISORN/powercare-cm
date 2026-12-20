@@ -9,7 +9,7 @@ describe("Store reports page", () => {
     expect(source).toContain("Store Reports");
     expect(source).toContain("Low Stock");
     expect(source).toContain("Stock Balance");
-    expect(source).toContain("Receive / Issue");
+    expect(source).toContain("การรับเข้าและเบิกจ่าย");
     expect(source).toContain("loadStoreReportPageData");
     expect(source).toContain("VIEW_STORE_REPORTS");
     expect(source).toContain("VIEW_STOCK_VALUE");

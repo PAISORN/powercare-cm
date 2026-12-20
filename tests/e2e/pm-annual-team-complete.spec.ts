@@ -219,9 +219,9 @@ test("assigns an Annual PM team from the popup and renders Complete in pastel gr
 
   await page.context().clearCookies();
   await login(page, "tech-mechanical");
-  await page.getByRole("button", { name: "PM", exact: true }).click();
-  await expect(page.getByRole("link", { name: "PM Setup" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "PM Calendar" })).toBeVisible();
+  const pmNavigation = page.getByRole("group", { name: "Preventive Maintenance", exact: true });
+  await expect(pmNavigation.getByRole("link", { name: "PM Setup" })).toHaveCount(0);
+  await expect(pmNavigation.getByRole("link", { name: "PM Calendar" })).toBeVisible();
   await page.goto(
     `/dashboardpm/calendar?organizationId=${siteAdmin.organizationId}&plantId=${siteAdmin.plantId}&view=month&month=${date.slice(0, 7)}&date=${date}`,
   );

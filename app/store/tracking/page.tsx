@@ -1,22 +1,48 @@
-import { PackageSearch, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import type { Metadata } from "next";
+import Form from "next/form";
+import { PublicStorePage } from "../../../components/store/public-store-page";
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { formatThaiMediumDateTime } from "../../../lib/date-time/bangkok-time";
 import { db } from "../../../lib/db";
 import { StoreIssueStatus } from "../../../modules/store/store-types";
+import "../../dashboardstore/inventory-workspace.css";
+import "./public-store-tracking.css";
+
+export const metadata: Metadata = {
+  title: "ติดตามสถานะใบเบิก | PowerCare",
+  icons: { icon: "/brand/powercare-mark.png" },
+};
+
+const trackingRoute = "/store/tracking";
+const quantity = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 });
+
+const issueStatuses: Record<string, { label: string; tone?: "blue" | "green" | "amber" | "red" }> = {
+  [StoreIssueStatus.WAITING_ENGINEER_APPROVAL]: { label: "รอ Engineer อนุมัติ", tone: "blue" },
+  [StoreIssueStatus.RETURNED_FOR_EDIT]: { label: "ส่งกลับแก้ไข", tone: "amber" },
+  [StoreIssueStatus.ENGINEER_REJECTED]: { label: "ไม่อนุมัติ", tone: "red" },
+  [StoreIssueStatus.WAITING_STORE_ISSUE]: { label: "รอ Store จ่าย", tone: "blue" },
+  [StoreIssueStatus.PARTIALLY_ISSUED]: { label: "จ่ายบางส่วน", tone: "blue" },
+  [StoreIssueStatus.ISSUED]: { label: "จ่ายครบแล้ว", tone: "green" },
+  [StoreIssueStatus.NOT_ENOUGH_STOCK]: { label: "ของไม่พอ", tone: "amber" },
+  [StoreIssueStatus.STORE_REJECTED]: { label: "Store ปฏิเสธ", tone: "red" },
+  [StoreIssueStatus.CANCELED]: { label: "ยกเลิก" },
+};
 
 export default async function PublicStoreTrackingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ number?: string }>;
+  searchParams: Promise<{ number?: string | string[] }>;
 }) {
   const query = await searchParams;
-  const number = query.number?.trim().toUpperCase() ?? "";
+  const inputNumber = Array.isArray(query.number) ? query.number[0] : query.number;
+  const number = inputNumber?.trim().toUpperCase() ?? "";
   const issue = number
     ? await db.sparePartIssue.findUnique({
         where: { number },
         select: {
           number: true,
           status: true,
-          issueType: true,
           requestedAt: true,
           rejectReason: true,
           plant: { select: { name: true, organization: { select: { name: true } } } },
@@ -33,81 +59,107 @@ export default async function PublicStoreTrackingPage({
         },
       })
     : null;
+  const status = issue && issueStatuses[issue.status];
 
   return (
-    <main className="min-h-screen bg-[var(--page)] px-4 py-8 text-[var(--ink)]">
-      <div className="mx-auto max-w-3xl space-y-5">
-        <header className="text-center">
-          <PackageSearch className="mx-auto text-[var(--primary)]" size={44} />
-          <h1 className="mt-3 text-3xl font-extrabold">ติดตามสถานะใบเบิก</h1>
-          <p className="mt-2 text-[var(--muted)]">กรอกเลขที่ใบเบิก เช่น SI-RTB-2026-07-0001</p>
-        </header>
-        <form className="flex flex-col gap-3 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] sm:flex-row">
-          <label className="flex-1">
-            <span className="sr-only">เลขที่ใบเบิก</span>
-            <input className={inputClass} defaultValue={number} name="number" placeholder="SI-XXX-YYYY-MM-0001" required />
+    <PublicStorePage
+      artwork="search"
+      compact
+      detail="ใช้เลขที่ใบเบิกที่ได้รับหลังส่งคำขอ"
+      title="ติดตามสถานะใบเบิก"
+    >
+      <div className="public-tracking-content">
+        <Form action={trackingRoute} className="public-tracking-search inventory-data-panel issue-form-fields" scroll={false}>
+          <label className="block">
+            <span className="issue-field-caption">เลขที่ใบเบิก</span>
+            <input
+              autoCapitalize="characters"
+              autoComplete="off"
+              className="inventory-input"
+              defaultValue={number}
+              key={number}
+              name="number"
+              placeholder="เช่น SI-RTB-2026-07-0001"
+              required
+              spellCheck={false}
+              type="search"
+            />
           </label>
-          <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 font-bold text-white">
-            <Search size={18} />
-            ค้นหา
+          <button className="dashboard-workspace-control dashboard-workspace-control-primary" type="submit">
+            <Search aria-hidden="true" size={17} /> ค้นหา
           </button>
-        </form>
+        </Form>
 
         {number && !issue ? (
-          <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-center font-bold text-amber-700">
-            ไม่พบเลขที่ใบเบิกนี้
-          </p>
+          <section className="inventory-data-panel public-tracking-panel" aria-label="ผลการค้นหา">
+            <h2 className="inventory-section-title">
+              <WorkspaceArtwork name="search" placement="icon" />
+              ไม่พบเลขที่ใบเบิกนี้
+            </h2>
+            <p className="mt-2 text-sm text-[var(--muted)]">ตรวจสอบเลขที่ <strong className="break-all">{number}</strong> แล้วค้นหาอีกครั้ง</p>
+          </section>
         ) : null}
 
         {issue ? (
-          <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-mono text-xl font-extrabold text-[var(--primary)]">{issue.number}</p>
-                <p className="mt-1 text-sm text-[var(--muted)]">{issue.plant.organization.name} · {issue.plant.name}</p>
-                <p className="mt-1 text-sm text-[var(--muted)]">{formatThaiMediumDateTime(issue.requestedAt)}</p>
-              </div>
-              <span className="rounded-full bg-[var(--soft)] px-3 py-1.5 text-sm font-extrabold">{statusLabel(issue.status)}</span>
-            </div>
-            <div className="mt-5 grid gap-3">
-              {issue.items.map((item) => (
-                <article className="grid gap-2 rounded-2xl bg-[var(--soft)] p-4 sm:grid-cols-[1fr_auto] sm:items-center" key={item.id}>
-                  <div>
-                    <p className="font-bold">{item.sparePart.code} · {item.sparePart.name}</p>
-                    {item.lineNumber ? <p className="font-mono text-[11px] text-[var(--primary)]">{item.lineNumber}</p> : null}
-                  </div>
-                  <p className="font-bold">
-                    จ่ายแล้ว {formatQty(Number(item.issuedQty ?? 0))} / {formatQty(Number(item.approvedQty ?? item.requestedQty))} {item.sparePart.unit}
-                  </p>
-                </article>
-              ))}
-            </div>
-            {issue.rejectReason ? <p className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700">หมายเหตุ: {issue.rejectReason}</p> : null}
-          </section>
+          <>
+            <section className="inventory-data-panel public-tracking-panel" aria-label="รายละเอียดใบเบิก">
+              <header className="public-tracking-summary">
+                <div className="min-w-0">
+                  <p className="public-tracking-label">เลขที่ใบเบิก</p>
+                  <h2 className="public-tracking-number">{issue.number}</h2>
+                </div>
+                <span className="inventory-pill" data-tone={status?.tone}>{status?.label ?? issue.status}</span>
+              </header>
+              <dl className="public-tracking-details">
+                <div>
+                  <dt className="public-tracking-label">ไซต์</dt>
+                  <dd>{[...new Set([issue.plant.organization.name, issue.plant.name])].join(" · ")}</dd>
+                </div>
+                <div>
+                  <dt className="public-tracking-label">วันที่ขอเบิก</dt>
+                  <dd><time dateTime={issue.requestedAt.toISOString()}>{formatThaiMediumDateTime(issue.requestedAt)}</time></dd>
+                </div>
+              </dl>
+              {issue.rejectReason ? (
+                <div className="public-tracking-note">
+                  <p className="font-bold">หมายเหตุ</p>
+                  <p className="whitespace-pre-wrap">{issue.rejectReason}</p>
+                </div>
+              ) : null}
+            </section>
+
+            <section className="inventory-data-panel public-tracking-panel" aria-labelledby="public-tracking-items">
+              <header className="public-tracking-summary">
+                <h2 className="inventory-section-title" id="public-tracking-items">
+                  <WorkspaceArtwork name="inventory" placement="icon" />
+                  รายการในใบเบิก
+                </h2>
+                <span className="public-tracking-label">{quantity.format(issue.items.length)} รายการ</span>
+              </header>
+              {issue.items.length ? (
+                <ul className="public-tracking-items">
+                  {issue.items.map((item) => (
+                    <li className="public-tracking-item" key={item.id}>
+                      <div className="min-w-0">
+                        <p className="font-bold">{item.sparePart.name}</p>
+                        <p className="public-tracking-label">
+                          {item.sparePart.code}{item.lineNumber ? " · " + item.lineNumber : ""}
+                        </p>
+                      </div>
+                      <div className="public-tracking-quantity">
+                        <p className="public-tracking-label">จ่ายแล้ว / {item.approvedQty == null ? "ขอเบิก" : "อนุมัติ"}</p>
+                        <p className="font-bold tabular-nums">
+                          {quantity.format(Number(item.issuedQty ?? 0))} / {quantity.format(Number(item.approvedQty ?? item.requestedQty))} {item.sparePart.unit}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="mt-2 text-sm text-[var(--muted)]">ใบเบิกนี้ยังไม่มีรายการ</p>}
+            </section>
+          </>
         ) : null}
       </div>
-    </main>
+    </PublicStorePage>
   );
 }
-
-function statusLabel(status: string) {
-  const labels: Record<string, string> = {
-    [StoreIssueStatus.WAITING_ENGINEER_APPROVAL]: "รอ Engineer อนุมัติ",
-    [StoreIssueStatus.RETURNED_FOR_EDIT]: "ส่งกลับแก้ไข",
-    [StoreIssueStatus.ENGINEER_REJECTED]: "ไม่อนุมัติ",
-    [StoreIssueStatus.WAITING_STORE_ISSUE]: "รอ Store จ่าย",
-    [StoreIssueStatus.PARTIALLY_ISSUED]: "จ่ายบางส่วน",
-    [StoreIssueStatus.ISSUED]: "จ่ายครบแล้ว",
-    [StoreIssueStatus.NOT_ENOUGH_STOCK]: "ของไม่พอ",
-    [StoreIssueStatus.STORE_REJECTED]: "Store ปฏิเสธ",
-    [StoreIssueStatus.CANCELED]: "ยกเลิก",
-  };
-  return labels[status] ?? status;
-}
-
-function formatQty(value: number) {
-  return new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 }).format(value);
-}
-
-const inputClass =
-  "min-h-12 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 font-mono text-[var(--ink)] outline-none focus:border-[var(--primary)]";

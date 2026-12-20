@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../../components/workspace-artwork";
 import { Check, ChevronRight, ImagePlus, Save } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AdminScopeHiddenFields } from "../../../components/admin-site-scope-selector";
@@ -67,7 +68,7 @@ export default async function NewAssetPage({
         <p className="text-sm font-bold uppercase tracking-[.18em] text-emerald-600">
           New asset
         </p>
-        <h1 className="mt-2 text-3xl font-black">สร้าง Asset</h1>
+        <h1 className="mt-2 text-3xl font-black"><WorkspaceArtwork name="assets" placement="title" />สร้าง Asset</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
           ระบบสร้าง Asset Code ตามมาตรฐาน MC-XXX-001
           และตรวจความสัมพันธ์ก่อนบันทึก
@@ -124,7 +125,7 @@ export default async function NewAssetPage({
             parents={parents}
           />
           <Field label="Area / Zone">
-            <select className={inputClass} name="zoneId">
+            <select className={inputClass} name="zoneId" data-form-control>
               <option value="">ไม่ระบุ Area / Zone</option>
               {zones.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -134,7 +135,7 @@ export default async function NewAssetPage({
             </select>
           </Field>
           <Field label="Asset Family (ข้อมูลเดิม ไม่บังคับ)">
-            <select className={inputClass} name="familyId">
+            <select className={inputClass} name="familyId" data-form-control>
               <option value="">ไม่ระบุ</option>
               {families.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -144,7 +145,7 @@ export default async function NewAssetPage({
             </select>
           </Field>
           <Field label="Asset Class (ข้อมูลเดิม ไม่บังคับ)">
-            <select className={inputClass} name="assetClassId">
+            <select className={inputClass} name="assetClassId" data-form-control>
               <option value="">ไม่ระบุ</option>
               {classes.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -168,36 +169,36 @@ export default async function NewAssetPage({
               className={inputClass}
               name="nameTh"
               required
-              placeholder="Boiler Feed Pump Set 1"
+              placeholder="Boiler Feed Pump Set 1" data-form-control
             />
           </Field>
           <Field label="English Name (ไม่บังคับ)">
-            <input className={inputClass} name="nameEn" />
+            <input className={inputClass} name="nameEn" data-form-control placeholder=" " />
           </Field>
           <Field label="ตำแหน่งติดตั้ง">
             <input
               className={inputClass}
               name="installationLocation"
-              placeholder="Bay / ชั้น / ฐานเครื่อง"
+              placeholder="Bay / ชั้น / ฐานเครื่อง" data-form-control
             />
           </Field>
           <Field label="ผู้ผลิต">
-            <input className={inputClass} name="manufacturer" />
+            <input className={inputClass} name="manufacturer" data-form-control placeholder=" " />
           </Field>
           <Field label="รุ่น">
-            <input className={inputClass} name="model" />
+            <input className={inputClass} name="model" data-form-control placeholder=" " />
           </Field>
           <Field label="Serial Number">
-            <input className={inputClass} name="serialNumber" />
+            <input className={inputClass} name="serialNumber" data-form-control placeholder=" " />
           </Field>
           <Field label="วันที่ติดตั้ง">
-            <input className={inputClass} type="date" name="installedAt" />
+            <input className={inputClass} type="date" name="installedAt" data-form-control />
           </Field>
           <Field label="วันที่เริ่มใช้งาน">
-            <input className={inputClass} type="date" name="commissionedAt" />
+            <input className={inputClass} type="date" name="commissionedAt" data-form-control />
           </Field>
           <Field label="สถานะ">
-            <select className={inputClass} name="operatingStatus">
+            <select className={inputClass} name="operatingStatus" data-form-control>
               {[
                 ["IN_SERVICE", "ใช้งาน"],
                 ["UNDER_REPAIR", "ปิดซ่อม"],
@@ -215,7 +216,7 @@ export default async function NewAssetPage({
             <select
               className={inputClass}
               name="criticality"
-              defaultValue="MEDIUM"
+              defaultValue="MEDIUM" data-form-control
             >
               <option>CRITICAL</option>
               <option>HIGH</option>
@@ -244,12 +245,13 @@ export default async function NewAssetPage({
                     <label
                       key={field.id}
                       className="grid gap-1 text-sm font-semibold"
+                      data-form-field
                     >
-                      {field.labelTh}
-                      {field.unit ? ` (${field.unit})` : ""}
-                      {field.required ? (
-                        <span className="text-red-600"> *</span>
-                      ) : null}
+                      <span data-field-caption>
+                        {field.labelTh}
+                        {field.unit ? ` (${field.unit})` : ""}
+                        {field.required ? <span className="text-red-600"> *</span> : null}
+                      </span>
                       <AssetTechnicalFieldInput field={field} />
                     </label>
                   ))}
@@ -303,8 +305,8 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="grid gap-1.5 text-sm font-bold">
-      {label}
+    <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+      <span data-field-caption>{label}</span>
       {children}
     </label>
   );

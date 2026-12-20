@@ -1,7 +1,8 @@
 "use client";
 
 import { Beaker, Droplets, Minus, Package, Plus, Trash2 } from "lucide-react";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
+import { WorkspaceArtwork } from "../workspace-artwork";
 import { SparePartBarcodeScanner } from "./spare-part-barcode-scanner";
 import {
   filterStocks,
@@ -29,6 +30,7 @@ export function IssueLineItemsEditor({
   onLineChange,
   onRemoveLine,
   onScannedStock,
+  inventoryLayout,
   publicRequester,
   stocks,
 }: {
@@ -44,17 +46,35 @@ export function IssueLineItemsEditor({
   onLineChange: (lineId: number, next: Partial<IssueLine>) => void;
   onRemoveLine: (lineId: number) => void;
   onScannedStock: (stockKey: string) => void;
+  inventoryLayout?: boolean;
   publicRequester: boolean;
   stocks: StockOption[];
 }) {
+  const fieldsId = useId();
   const filteredStocks = useMemo(
     () => filterStocks(kindStocks, filters),
     [filters, kindStocks],
   );
+  const scanner = publicRequester ? (
+    <SparePartBarcodeScanner
+      onSelect={onScannedStock}
+      options={stocks.map((stock) => ({
+        stockKey: stock.storeId + ":" + stock.sparePartId,
+        itemCode: stock.itemCode,
+        sparePartCode: stock.sparePartCode,
+        sparePartName: stock.sparePartName,
+      }))}
+    />
+  ) : null;
 
   return (
-    <section className="overflow-visible">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 px-1">
+    <section className="issue-editor-card overflow-visible">
+      {inventoryLayout ? (
+        <h3 className="inventory-section-title mb-3">
+          <WorkspaceArtwork name="inventory" placement="icon" />
+          รายการที่ต้องการเบิก
+        </h3>
+      ) : <div className="mb-3 flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--primary)]">
             เลือกประเภทและรายการ
@@ -66,9 +86,9 @@ export function IssueLineItemsEditor({
         <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1.5 text-sm font-extrabold text-[var(--primary)]">
           {lines.filter((line) => line.stockKey).length} รายการ
         </span>
-      </div>
+      </div>}
 
-      <div className="border-b border-[var(--line)]">
+      <div className="issue-kind-tabs border-b border-[var(--line)]">
         <div
           aria-label="ประเภทสิ่งของที่ต้องการเบิก"
           className="grid grid-cols-3"
@@ -104,45 +124,49 @@ export function IssueLineItemsEditor({
         </div>
       </div>
 
-      <IssueStockFilterPanel
-        filters={filters}
-        onChange={onFiltersChange}
-        stocks={kindStocks}
-      />
+      <div className={inventoryLayout ? "issue-editor-toolbar" : undefined}>
+        <IssueStockFilterPanel
+          compact={inventoryLayout}
+          filters={filters}
+          onChange={onFiltersChange}
+          stocks={kindStocks}
+        />
+        {inventoryLayout && scanner ? <div className="issue-barcode">{scanner}</div> : null}
+      </div>
 
-      <div className="max-w-full pt-3">
-        <div className="w-full overflow-visible rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+      <div className="issue-editor-content max-w-full pt-3">
+        <div className={inventoryLayout ? "w-full" : "w-full overflow-visible rounded-2xl border border-[var(--line)] bg-[var(--surface)]"}>
           {lines.map((line, index) => {
             const stock = stockForKey(stocks, line.stockKey);
+            const zoneLabelId = `${fieldsId}-zone-${line.id}`;
+            const quantityLabelId = `${fieldsId}-quantity-${line.id}`;
             return (
               <article
-                className="relative grid grid-cols-12 gap-x-2 gap-y-4 border-b border-[var(--line)] p-4 transition last:border-b-0 hover:bg-[var(--soft)]/60 sm:gap-x-3 sm:p-5"
+                className="issue-editor-line relative grid grid-cols-12 gap-x-2 gap-y-4 border-b border-[var(--line)] p-4 transition last:border-b-0 hover:bg-[var(--soft)]/60 sm:gap-x-3 sm:p-5"
                 key={line.id}
               >
-                <label className={labelClass + " col-span-12"}>
-                  <span className="flex h-5 items-center gap-3 text-xs text-[var(--muted)]">
+                <label className={labelClass + " issue-line-stock col-span-12"}>
+                  <span className="issue-line-label flex h-5 items-center gap-3 text-xs text-[var(--muted)]">
                     <strong className="text-base font-black leading-none text-[var(--primary)]">
                       {String(index + 1).padStart(2, "0")}
                     </strong>
                     {kindNoun} / คลัง
                   </span>
                   <SearchableStockSelect
+                    floatingLabel={`ค้นหา${kindNoun}`}
                     line={line}
                     onChange={(next) => onLineChange(line.id, next)}
+                    selectedStock={stock}
                     stocks={filteredStocks}
                   />
-                  {stock ? (
-                    <span className="truncate text-xs font-medium text-[var(--muted)]">
-                      คงเหลือ {stock.available} {stock.unit} · {stock.storeName}
-                    </span>
-                  ) : null}
                 </label>
 
-                <label className={labelClass + " col-span-12 sm:col-span-5 sm:col-start-1"}>
-                  <span className="text-xs text-[var(--muted)]">
+                <label className={labelClass + " issue-line-zone col-span-12 sm:col-span-5 sm:col-start-1"}>
+                  <span className="issue-field-caption text-xs text-[var(--muted)]" id={zoneLabelId}>
                     Zone ที่นำไปใช้งาน
                   </span>
                   <select
+                    aria-labelledby={zoneLabelId}
                     className={inputClass}
                     disabled={!line.stockKey || !issueZones.length}
                     name="zoneId"
@@ -167,9 +191,9 @@ export function IssueLineItemsEditor({
                   </select>
                 </label>
 
-                <label className={labelClass + " col-span-9 sm:col-span-4"}>
-                  <span className="text-xs text-[var(--muted)]">จำนวน</span>
-                  <div className="grid grid-cols-[44px_minmax(44px,1fr)_44px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                <label className={labelClass + " issue-line-quantity col-span-9 sm:col-span-4"}>
+                  <span className="issue-field-caption text-xs text-[var(--muted)]" id={quantityLabelId}>จำนวน</span>
+                  <div className="issue-quantity-control grid grid-cols-[44px_minmax(44px,1fr)_44px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
                     <button
                       aria-label="ลดจำนวน"
                       className="grid min-h-12 place-items-center text-[var(--primary)] hover:bg-[var(--soft)]"
@@ -185,11 +209,13 @@ export function IssueLineItemsEditor({
                       <Minus size={18} />
                     </button>
                     <input
+                      aria-labelledby={quantityLabelId}
                       className="min-w-0 border-x border-[var(--line)] bg-transparent px-2 text-center text-lg font-black outline-none"
                       inputMode="numeric"
                       max={stock?.available}
                       min="1"
                       name="requestedQty"
+                      placeholder={inventoryLayout ? "–" : undefined}
                       onChange={(event) =>
                         onLineChange(line.id, {
                           requestedQty: event.target.value,
@@ -220,7 +246,7 @@ export function IssueLineItemsEditor({
                   </div>
                 </label>
 
-                <div className="col-span-3 flex items-end justify-end sm:col-span-1 sm:col-start-12 sm:row-start-2">
+                <div className="issue-editor-remove col-span-3 flex items-end justify-end sm:col-span-1 sm:col-start-12 sm:row-start-2">
                   <button
                     aria-label={"ลบรายการที่ " + (index + 1)}
                     className="flex size-11 shrink-0 items-center justify-center rounded-full border border-red-500/20 bg-red-500/5 text-red-600 transition hover:bg-red-500/10 disabled:opacity-30"
@@ -239,30 +265,20 @@ export function IssueLineItemsEditor({
         <div
           className={
             "mt-3 grid grid-cols-[minmax(0,1.35fr)_minmax(0,.85fr)] gap-2 " +
-            (publicRequester ? "" : "grid-cols-1")
+            (publicRequester && !inventoryLayout ? "" : "grid-cols-1")
           }
         >
           <button
             className={
               secondaryButtonClass +
-              " min-h-14 justify-center border-dashed border-[var(--primary)]/60 text-[var(--primary)]"
+              (inventoryLayout ? " issue-add-line" : " min-h-14 justify-center border-dashed border-[var(--primary)]/60 text-[var(--primary)]")
             }
             onClick={onAddLine}
             type="button"
           >
             <Plus size={17} /> เพิ่มรายการ
           </button>
-          {publicRequester ? (
-            <SparePartBarcodeScanner
-              onSelect={onScannedStock}
-              options={stocks.map((stock) => ({
-                stockKey: stock.storeId + ":" + stock.sparePartId,
-                itemCode: stock.itemCode,
-                sparePartCode: stock.sparePartCode,
-                sparePartName: stock.sparePartName,
-              }))}
-            />
-          ) : null}
+          {inventoryLayout ? null : scanner}
         </div>
       </div>
     </section>

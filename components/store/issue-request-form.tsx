@@ -1,13 +1,12 @@
 "use client";
 
+import { WorkspaceArtwork } from "../workspace-artwork";
 import {
   ArrowRight,
   Beaker,
   ClipboardCheck,
   Droplets,
   Package,
-  PackageSearch,
-  ShoppingCart,
 } from "lucide-react";
 import {
   IssueLineItemsEditor,
@@ -18,9 +17,10 @@ import {
   type CmOption,
   IssueRequestContextSection,
 } from "./issue-request-context-section";
-import type { StockOption } from "./issue-stock-selector";
+import { stockForKey, type StockOption } from "./issue-stock-selector";
 import { useIssueRequestLines } from "./use-issue-request-lines";
 import { useIssueRequestWorkflow } from "./use-issue-request-workflow";
+import "./issue-request-form.css";
 
 export function IssueRequestForm({
   action,
@@ -35,6 +35,7 @@ export function IssueRequestForm({
   directOnly = false,
   singleCard = false,
   hideHeader = false,
+  inventoryLayout = false,
   initialItemKind = "SPARE_PART",
   requesterSummary,
   siteSummary,
@@ -51,6 +52,7 @@ export function IssueRequestForm({
   directOnly?: boolean;
   singleCard?: boolean;
   hideHeader?: boolean;
+  inventoryLayout?: boolean;
   initialItemKind?: "SPARE_PART" | "CHEMICAL" | "OIL";
   requesterSummary?: { name: string; department?: string | null };
   siteSummary?: { organizationName: string; plantName: string; inventoryCode?: string };
@@ -91,11 +93,15 @@ export function IssueRequestForm({
     stocks,
   });
   const KindIcon = itemKind === "CHEMICAL" ? Beaker : itemKind === "OIL" ? Droplets : Package;
+  const selectedStocks = inventoryLayout ? lines.flatMap((line) => {
+    const stock = stockForKey(stocks, line.stockKey);
+    return stock ? [{ id: line.id, stock, qty: line.requestedQty }] : [];
+  }) : [];
 
   return (
     <form
       action={action}
-      className={singleCard ? "space-y-6 md:-mx-5 md:-mb-5" : "space-y-6"}
+      className={inventoryLayout ? "issue-request-workspace issue-form-fields" : singleCard ? "issue-form-fields space-y-6 md:-mx-5 md:-mb-5" : "issue-form-fields space-y-6"}
       data-testid="issue-request-form"
       onSubmit={handleSubmit}
       ref={formRef}
@@ -130,6 +136,8 @@ export function IssueRequestForm({
         </div>
       </header> : null}
 
+      <div className={inventoryLayout ? "inventory-two-columns" : "space-y-6"}>
+      <div className={inventoryLayout ? "inventory-issue-line-stack" : "space-y-6"}>
       <IssueRequestContextSection
         cmWorks={cmWorks}
         directOnly={directOnly}
@@ -137,6 +145,7 @@ export function IssueRequestForm({
         itemKind={itemKind}
         lockedCmWork={lockedCmWork}
         onIssueTypeChange={setIssueType}
+        inventoryLayout={inventoryLayout}
         publicRequester={publicRequester}
         requesterSummary={requesterSummary}
       />
@@ -154,6 +163,7 @@ export function IssueRequestForm({
         onLineChange={updateLine}
         onRemoveLine={removeLine}
         onScannedStock={selectScannedStock}
+        inventoryLayout={inventoryLayout}
         publicRequester={Boolean(publicRequester)}
         stocks={stocks}
       />
@@ -168,18 +178,37 @@ export function IssueRequestForm({
           ยังไม่มี Stock ที่พร้อมให้เบิกใน Site นี้
         </p>
       ) : null}
+      </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className={inventoryLayout ? "dashboard-workspace-panel inventory-issue-summary" : "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"}>
+        {inventoryLayout ? <>
+          <h2 className="inventory-section-title"><WorkspaceArtwork name="checklist" placement="icon" />สรุปใบเบิก</h2>
+          {selectedStocks.length ? <ul>
+            {selectedStocks.map(({ id, stock, qty }) => (
+              <li key={id}>
+                <span><strong className="block text-sm">{stock.sparePartName ?? stock.label}</strong><span className="text-xs text-[var(--muted)]">{[stock.sparePartCode, stock.storeName].filter(Boolean).join(" · ")}</span></span>
+                <strong className="shrink-0 text-sm">{qty || "—"} {stock.unit}</strong>
+              </li>
+            ))}
+          </ul> : <div className="issue-summary-empty">
+            <WorkspaceArtwork name="work-order" placement="title" />
+            <p className="text-sm text-[var(--muted)]">เลือก{kindNoun}เพื่อดูรายการก่อนส่งใบเบิก</p>
+          </div>}
+        </> : null}
+        {!inventoryLayout ? (
         <button className={`${secondaryButtonClass} max-sm:hidden`} onClick={resetFormView} type="button">
           ยกเลิก
         </button>
-        <div className="min-w-0 sm:mr-auto">
+        ) : null}
+        <div className={inventoryLayout ? "issue-summary-totals" : "min-w-0 sm:mr-auto"} aria-live={inventoryLayout ? "polite" : undefined}>
           <p className="text-sm font-extrabold">รวม {selectedLineCount} รายการ</p>
           <p className="text-xs text-[var(--muted)]">จำนวนรวม {requestedTotal.toLocaleString("th-TH")} หน่วย</p>
         </div>
-        <button className={`${primaryButtonClass} min-h-14 justify-center max-sm:w-full sm:min-w-72`} disabled={!kindStocks.length} onClick={openReview} type="button">
-          <ClipboardCheck size={19} /> ตรวจสอบและเสร็จสิ้น <ArrowRight size={18} />
+        <button className={`${primaryButtonClass} justify-center ${inventoryLayout ? "min-h-12 w-full" : "min-h-14 max-sm:w-full sm:min-w-72"}`} disabled={!kindStocks.length} onClick={openReview} type="button">
+          <ClipboardCheck size={19} /> {inventoryLayout ? "ตรวจสอบก่อนส่งใบเบิก" : "ตรวจสอบและเสร็จสิ้น"} <ArrowRight size={18} />
         </button>
+        {inventoryLayout ? <button className={secondaryButtonClass} onClick={resetFormView} type="button">ล้างแบบฟอร์ม</button> : null}
+      </div>
       </div>
 
       {reviewMode ? (
@@ -188,6 +217,7 @@ export function IssueRequestForm({
           issueZones={issueZones}
           lines={lines}
           onBack={closeReview}
+          inventoryLayout={inventoryLayout}
           stocks={stocks}
         />
       ) : null}

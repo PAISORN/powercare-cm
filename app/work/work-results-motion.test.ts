@@ -8,6 +8,6 @@ const source = [
 describe("work results motion", () => {
   it("marks each work result row for scroll reveal so status badges and actions animate in", () => {
     expect(source).toContain("data-reveal-section");
-    expect(source).toContain("Work Results");
+    expect(source).toContain("ผลการค้นหางาน");
   });
 });

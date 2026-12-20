@@ -19,7 +19,7 @@ describe("PM Check Sheet setup", () => {
   });
 
   it("keeps Default items read-only and manages only Asset-scoped Custom items", () => {
-    expect(source).toContain('source="Default" locked');
+    expect(source).toContain('title="Default Checklist" locked');
     expect(source).toContain("createPmCheckSheetItem");
     expect(source).toContain("updatePmCheckSheetItem");
     expect(source).toContain("retirePmCheckSheetItem");
@@ -47,6 +47,6 @@ describe("PM Check Sheet setup", () => {
     expect(supabaseMigration).toContain('ALTER TABLE "PmCheckSheetItem" ENABLE ROW LEVEL SECURITY');
     expect(supabaseMigration).toContain('REVOKE ALL ON TABLE "PmCheckSheetItem" FROM anon, authenticated');
     expect(supabaseMigration).toContain('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "PmCheckSheetItem" TO prisma');
-    expect(supabaseMigration).toContain('TO prisma\nUSING (true)\nWITH CHECK (true)');
+    expect(supabaseMigration).toMatch(/TO prisma\r?\nUSING \(true\)\r?\nWITH CHECK \(true\)/);
   });
 });

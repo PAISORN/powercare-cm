@@ -1,4 +1,4 @@
-import { TrackingPageContent } from "../../../tracking/page";
+import { TrackingPageContent } from "../../../tracking/tracking-page-content";
 
 export default async function PlantTrackingPage({
   params,

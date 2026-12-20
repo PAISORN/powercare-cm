@@ -1,0 +1,61 @@
+.work-list-workspace .dashboard-workspace-heading { align-items: center; }
+.work-list-workspace .dashboard-workspace-actions { min-width: 0; flex: 1 1 36rem; justify-content: flex-end; }
+.work-list-header-tools { width: min(100%, 55rem); min-width: 0; }
+.work-list-filter-bar { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.work-list-filter-bar .dashboard-workspace-filter-data { right: 0; }
+.work-list-filter-bar .dashboard-workspace-control { white-space: nowrap; }
+.work-list-filter-bar .work-list-clear { border-color: transparent; background: transparent; color: var(--muted); }
+.work-list-filter-bar .work-list-clear:hover { background: var(--soft); color: var(--ink); }
+
+.work-list-workspace .module-status-metric .dashboard-workspace-metric-value { font-size: clamp(1.45rem, 14cqw, 1.8rem); }
+.work-list-workspace .module-status-metric .dashboard-workspace-metric-heading { min-height: 2.4rem; }
+.work-list-workspace .module-status-metric .dashboard-workspace-metric-comparison { font-size: 0.71rem; }
+.work-list-workspace .module-status-metric .dashboard-workspace-metric-comparison .dashboard-workspace-metric-change > svg { padding: 0.1rem; }
+
+.work-results-table { width: 100%; border-collapse: separate; border-spacing: 0; color: var(--ink); font-size: 0.85rem; text-align: start; }
+.work-results-table th { padding: 0.55rem 0.7rem; background: var(--soft); color: var(--ink); font-size: 0.78rem; font-weight: 690; text-align: start; }
+.work-results-table th:first-child { border-start-start-radius: 0.55rem; border-end-start-radius: 0.55rem; }
+.work-results-table th:last-child { border-start-end-radius: 0.55rem; border-end-end-radius: 0.55rem; }
+.work-results-table td { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.work-results-table tbody tr:last-child td { border-bottom: 0; }
+.work-results-table tbody tr:hover { background: #f7faff; }
+.work-results-table .work-results-work { width: 46%; padding: 0.15rem 0.5rem; }
+.work-results-table :is(.work-results-secondary, .work-results-assignee) { width: 17%; }
+.work-results-open { display: grid; grid-template-columns: 1.85rem minmax(0, 1fr); align-items: start; gap: 0.15rem 0.55rem; width: 100%; text-align: start; cursor: pointer; }
+.work-results-open > .workspace-artwork-icon { grid-row: span 2; align-self: center; width: 100%; }
+.work-results-title { display: flex; align-items: baseline; gap: 0.35rem; }
+.work-results-category { color: var(--muted); font-weight: 550; }
+.work-results-person { display: flex; min-width: 0; align-items: center; gap: 0.5rem; }
+.work-results-unread { width: 0.48rem; height: 0.48rem; flex: 0 0 auto; border-radius: 50%; background: #dc2626; }
+.work-results-open .work-results-compact-meta { display: none; }
+.work-results-actions > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; }
+.work-results-actions .dashboard-workspace-control { min-height: 2.25rem; padding: 0.3rem 0.75rem; border-radius: 1rem; white-space: nowrap; }
+
+@container dashboard-workspace (max-width: 51rem) {
+  .work-results-table .work-results-work { width: 52%; }
+  .work-results-table .work-results-secondary { display: none; }
+  .work-results-table .work-results-assignee { width: 24%; }
+  .work-results-table .work-results-status > span { white-space: nowrap; }
+  .work-results-open .work-results-compact-meta { display: inline; }
+}
+
+@container dashboard-workspace (max-width: 31rem) {
+  .work-list-filter-bar .module-search { flex-basis: 100%; }
+  .work-results-table, .work-results-table tbody { display: block; }
+  .work-results-table thead { display: none; }
+  .work-results-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "work work" "assignee actions" "status actions";
+    align-items: center;
+    gap: 0 0.5rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .work-results-table tbody tr:last-child { border-bottom: 0; }
+  .work-results-table td { padding: 0.15rem 0; border: 0; }
+  .work-results-table .work-results-work { grid-area: work; width: auto; padding: 0; }
+  .work-results-table .work-results-assignee { grid-area: assignee; width: auto; }
+  .work-results-status { grid-area: status; }
+  .work-results-actions { grid-area: actions; }
+}

@@ -8,6 +8,7 @@ import { queryReportPreview } from "../../modules/reports/report-query";
 import { buildReportScope } from "../../modules/reports/report-scope";
 import { queryDailyReport } from "../../modules/reports/daily-report";
 import { CmReportSection, ReportAccessDenied } from "./report-page-parts";
+import "./cm-report.css";
 
 type ReportSearchParams = Record<string, string | undefined>;
 
@@ -18,7 +19,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   if (!canView) {
     return (
-      <AppShell>
+      <AppShell moduleWorkspace>
         <ReportAccessDenied />
       </AppShell>
     );
@@ -37,7 +38,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   ]);
 
   return (
-    <AppShell>
+    <AppShell moduleWorkspace>
       <CmReportSection
         canExport={canExport}
         categories={categories}

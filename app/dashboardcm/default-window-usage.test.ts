@@ -21,17 +21,29 @@ describe("dashboard default window wiring", () => {
     expect(navigation).toContain('parentSectionId: "dashboard"');
   });
 
-  it("keeps CM panel tones and makes KPI cards swipeable with accent glow", () => {
+  it("uses the dashboard workspace and preserves the CM metric actions", () => {
     const page = readFileSync("app/dashboardcm/page.tsx", "utf8");
     const visuals = readFileSync("app/dashboardcm/cm-dashboard-visuals.tsx", "utf8");
-    const styles = readFileSync("app/globals.css", "utf8");
-    expect(page).toContain("dashboard-kpi-carousel dashboard-kpi-grid");
-    expect(visuals).not.toContain("dashboard-content-surface dashboard-panel ops-panel");
-    expect(visuals).toContain("dashboard-kpi-slide relative h-full");
-    expect(visuals).toContain("dashboard-kpi relative block");
-    expect(visuals).toContain('style={{ "--kpi-color": color }');
-    expect(styles).toContain("scroll-snap-type: inline mandatory");
-    expect(styles).toContain("var(--kpi-glow-shadow)");
+    const styles = readFileSync("app/dashboard-workspace.css", "utf8");
+    expect(page).toContain('className="dashboard-workspace-metrics"');
+    expect(page).toContain('title="งานที่ต้องติดตาม"');
+    expect(page).toContain('className="dashboard-workspace-board"');
+    expect(visuals).toContain("<DashboardMetricBody");
+    expect(visuals).toContain("action={readAction}");
+    expect(visuals).toContain('name="href"');
+    expect(styles).toContain("repeat(5, minmax(0, 1fr))");
+    expect(styles).toContain("[data-dashboard-priority]");
+  });
+
+  it("places the zone workload between the status overview and priority work list", () => {
+    const page = readFileSync("app/dashboardcm/page.tsx", "utf8");
+    const columns = [...page.matchAll(/<div className="dashboard-workspace-column">/g)];
+    const statusStart = page.indexOf('<Panel title="สถานะงาน"');
+    const zonesStart = page.indexOf('<Panel title="ภาระงานตามพื้นที่"');
+    expect(columns).toHaveLength(2);
+    expect(statusStart).toBeGreaterThan(columns[1].index);
+    expect(statusStart).toBeLessThan(zonesStart);
+    expect(zonesStart).toBeLessThan(page.indexOf('<Panel title="งานที่ต้องติดตาม"'));
   });
 
   it("shows the CM organization and site selector to Owner Admin only", () => {

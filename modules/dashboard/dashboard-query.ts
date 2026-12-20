@@ -7,6 +7,7 @@ import type { ParsedCmDateFilter } from "../filters/cm-date-filter";
 import { initialCategories } from "../master-data/seed-data";
 import type { OperationalScope } from "../organization/user-plant-scope";
 import { buildMonthlyTrend } from "./dashboard-chart-data";
+import { previousDashboardWindow } from "./dashboard-metric-comparison";
 
 export type DashboardCategoryFilter = "electrical" | "mechanical";
 export type DashboardTimeRangeFilter = "this-month" | "last-3-months" | "last-6-months";
@@ -138,6 +139,7 @@ export async function getDashboardSummaryForDateFilter(filter?: {
   reportDate?: string;
 }) {
   const summary = await loadDashboardSummary({
+    compareSummary: true,
     category: filter?.category,
     dateFilter: filter?.dateFilter,
     defaultTrendMonthCount: filter?.defaultTrendMonthCount,
@@ -148,6 +150,7 @@ export async function getDashboardSummaryForDateFilter(filter?: {
 }
 
 export async function loadDashboardSummary(filter?: {
+  compareSummary?: boolean;
   category?: DashboardCategoryFilter;
   timeRange?: DashboardTimeRangeFilter;
   dateFilter?: ParsedCmDateFilter;
@@ -170,6 +173,9 @@ export async function loadDashboardSummary(filter?: {
       }
     : resolveDashboardSectionWindows(activeDateFilter, now, filter?.defaultTrendMonthCount ?? 6);
   const summaryWhere: Prisma.CmWorkWhereInput = { ...scopeWhere, ...categoryWhere, ...toCreatedAtWhere(sectionWindows.summary) };
+  const previousWindow = filter?.compareSummary && sectionWindows.summary
+    ? previousDashboardWindow(sectionWindows.summary, activeDateFilter?.mode ?? "year-to-date")
+    : null;
   const trendWhere: Prisma.CmWorkWhereInput = { ...scopeWhere, ...categoryWhere, ...toCreatedAtWhere(sectionWindows.trend) };
   const priorityBaseWhere: Prisma.CmWorkWhereInput = {
     ...scopeWhere,
@@ -216,6 +222,7 @@ export async function loadDashboardSummary(filter?: {
     yesterdayNewByCategory,
     yesterdayInProcessByCategory,
     yesterdayClosedByCategory,
+    previousByStatus,
   ] = await Promise.all([
     db.cmWork.count({ where: summaryWhere }),
     db.cmWork.groupBy({ by: ["status"], where: summaryWhere, _count: { _all: true } }),
@@ -309,6 +316,11 @@ export async function loadDashboardSummary(filter?: {
       },
       _count: { _all: true },
     }),
+    previousWindow ? db.cmWork.groupBy({
+      by: ["status"],
+      where: { ...scopeWhere, ...categoryWhere, ...toCreatedAtWhere(previousWindow) },
+      _count: { _all: true },
+    }) : null,
   ]);
 
   const priorityWorks = composePriorityQueue({
@@ -344,6 +356,10 @@ export async function loadDashboardSummary(filter?: {
     activeTimeRange,
     activeDateFilter: activeDateFilter ?? null,
     byStatus: byStatus.map((item) => ({ status: item.status, count: item._count._all })),
+    comparison: previousWindow && previousByStatus ? {
+      label: previousWindow.label,
+      byStatus: previousByStatus.map((item) => ({ status: item.status, count: item._count._all })),
+    } : null,
     byCategory: byCategoryRaw.map((item) => ({ categoryName: categoryNameById.get(item.categoryId) ?? "-", count: item._count._all })),
     byZone: zones.map((zone) => ({ zoneName: zoneNameById.get(zone.id) ?? zone.name, count: zoneCountById.get(zone.id) ?? 0 })),
     byUrgency: byUrgency.map((item) => ({ urgency: item.urgency, count: item._count._all })),

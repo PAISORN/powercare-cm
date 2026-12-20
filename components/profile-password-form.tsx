@@ -57,13 +57,13 @@ function InputField({
   type: "password";
 }) {
   return (
-    <label className="grid gap-1.5 text-sm font-semibold">
-      <span className="text-[var(--muted)]">{label}</span>
+    <label className="grid gap-1.5 text-sm font-semibold" data-form-field>
+      <span className="text-[var(--muted)]" data-field-caption>{label}</span>
       <input
         aria-label={label}
         className="min-h-[52px] rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 py-3 outline-none"
         name={name}
-        type={type}
+        type={type} data-form-control placeholder=" "
       />
     </label>
   );

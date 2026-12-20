@@ -24,7 +24,7 @@ export function AssetTechnicalFieldInput({
           className={assetRegistrationInputClass}
           defaultValue={defaultValue}
           name={`tech_${field.id}`}
-          required={field.required}
+          required={field.required} data-form-control
         >
           <option value="">เลือกตัวเลือก</option>
           {options.map((option) => (
@@ -38,7 +38,7 @@ export function AssetTechnicalFieldInput({
           className={assetRegistrationInputClass}
           defaultValue={defaultValue}
           name={`tech_${field.id}`}
-          placeholder={field.helpText || undefined}
+          placeholder={field.helpText || " "}
           required={field.required}
           type={
             field.dataType === "NUMBER"
@@ -46,7 +46,7 @@ export function AssetTechnicalFieldInput({
               : field.dataType === "DATE"
                 ? "date"
                 : "text"
-          }
+          } data-form-control
         />
       )}
       {field.helpText ? (

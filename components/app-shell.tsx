@@ -18,8 +18,10 @@ import { ScrollLockRecovery } from "./scroll-lock-recovery";
 
 export async function AppShell({
   children,
+  moduleWorkspace = false,
 }: {
   children: React.ReactNode;
+  moduleWorkspace?: boolean;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -49,9 +51,9 @@ export async function AppShell({
         version={user.profilePhoto?.updatedAt.getTime()}
       />
 
-      <main className="app-workspace min-h-screen p-5 transition-[margin] duration-300 md:ml-[var(--app-sidebar-width,18rem)] md:p-8">
+      <main className="app-workspace min-h-screen p-5 transition-[margin] duration-200 md:p-8 xl:ml-[var(--app-sidebar-width)]" data-module-workspace={moduleWorkspace || undefined}>
         <div
-          className="mb-5 flex items-center justify-between md:hidden"
+          className="mb-4 flex items-center justify-between xl:hidden"
           data-mobile-app-controls
         >
           <MobileAppDrawer

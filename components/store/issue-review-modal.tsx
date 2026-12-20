@@ -1,4 +1,5 @@
 import { ArrowLeft, ClipboardCheck, Send } from "lucide-react";
+import { WorkspaceArtwork } from "../workspace-artwork";
 import type { IssueZoneOption } from "./issue-line-items-editor";
 import {
   stockForKey,
@@ -11,17 +12,20 @@ export function IssueReviewModal({
   issueZones,
   lines,
   onBack,
+  inventoryLayout,
   stocks,
 }: {
   isSubmitting: boolean;
   issueZones: IssueZoneOption[];
   lines: IssueLine[];
   onBack: () => void;
+  inventoryLayout?: boolean;
   stocks: StockOption[];
 }) {
   return (
     <div
       aria-modal="true"
+      aria-label="ตรวจสอบและยืนยันใบเบิก"
       className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/45 p-4 backdrop-blur-sm"
       role="dialog"
     >
@@ -29,9 +33,9 @@ export function IssueReviewModal({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3 sm:px-5">
           <h3 className="flex items-center gap-2 text-lg font-extrabold">
             <span className="text-[var(--primary)]">
-              <ClipboardCheck size={19} />
+              {inventoryLayout ? <WorkspaceArtwork name="checklist" placement="icon" /> : <ClipboardCheck size={19} />}
             </span>
-            ยืนยันรายการเบิกอะไหล่
+            {inventoryLayout ? "ตรวจสอบใบเบิก" : "ยืนยันรายการเบิกอะไหล่"}
           </h3>
         </div>
         <div className="grid gap-3 p-4 sm:p-5">

@@ -70,8 +70,8 @@ export function AssetTreeDeleteDialog({
           </div>
           <p className="text-sm text-slate-600">รายการจะถูกนำออกจากทะเบียน แต่ประวัติ CM/PM และ Audit เดิมจะยังคงอยู่</p>
           {state.status === "error" ? <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-700" role="alert">{state.message}</p> : null}
-          <label className="grid gap-1.5 text-sm font-bold">รหัสผ่านของคุณ
-            <input autoComplete="current-password" autoFocus className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15" name="password" placeholder="กรอกรหัสผ่านเพื่อยืนยัน" required type="password"/>
+          <label className="grid gap-1.5 text-sm font-bold" data-form-field><span data-field-caption>รหัสผ่านของคุณ</span>
+            <input autoComplete="current-password" autoFocus className="min-h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15" name="password" placeholder="กรอกรหัสผ่านเพื่อยืนยัน" required type="password" data-form-control/>
           </label>
         </div>
         <footer className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 sm:px-6">

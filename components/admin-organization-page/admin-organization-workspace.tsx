@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../workspace-artwork";
 import { Building2, Image as ImageIcon, PlusCircle, Save } from "lucide-react";
 import {
   createOrganizationAction,
@@ -40,7 +41,7 @@ export function AdminOrganizationWorkspace({
           <Building2 aria-hidden="true" size={17} />
           Admin Organization
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold">ข้อมูลองค์กร</h1>
+        <h1 className="mt-2 text-3xl font-extrabold"><WorkspaceArtwork name="team" placement="title" />ข้อมูลองค์กร</h1>
         <p className="mt-2 max-w-2xl text-[var(--muted)]">
           จัดการข้อมูลบริษัท โลโก้ และโครงสร้าง Organization / Site สำหรับใช้งานในเอกสารปิดงานและระบบหลายองค์กร
         </p>
@@ -116,13 +117,13 @@ export function AdminOrganizationWorkspace({
             <span className="rounded-full bg-[var(--soft)] px-3 py-1 text-sm font-bold text-[var(--muted)]">{organizationTree.length} organizations</span>
           </div>
           <form aria-label="Create organization" action={createOrganizationAction} className="mt-5 grid gap-3 md:grid-cols-[1fr_220px_auto] md:items-end">
-            <label className="grid gap-1 text-sm font-semibold">
-              Organization name
-              <input name="name" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="Rungtiva Biomass Company Limited" />
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Organization name</span>
+              <input name="name" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="Rungtiva Biomass Company Limited" data-form-control />
             </label>
-            <label className="grid gap-1 text-sm font-semibold">
-              Organization code
-              <input name="slug" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="rtb" />
+            <label className="grid gap-1 text-sm font-semibold" data-form-field>
+              <span data-field-caption>Organization code</span>
+              <input name="slug" required className="min-h-12 rounded-2xl border border-[var(--line)] bg-[var(--soft)] px-4 text-[var(--ink)]" placeholder="rtb" data-form-control />
             </label>
             <button className="min-h-12 rounded-2xl bg-[var(--primary)] px-5 font-bold text-white transition hover:bg-[var(--primary-strong)]" type="submit">
               Create Organization
@@ -159,48 +160,48 @@ export function AdminOrganizationWorkspace({
 
         <form action={updateOrganizationAction} className="grid content-start gap-5">
           <div className="grid gap-4 rounded-lg border border-[var(--line)] bg-[var(--soft)] p-4 md:grid-cols-2">
-            <label className="grid gap-2 text-sm font-semibold">
-              ชื่อ Organization ในระบบ
+            <label className="grid gap-2 text-sm font-semibold" data-form-field>
+              <span data-field-caption>ชื่อ Organization ในระบบ</span>
               <input
                 className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                 defaultValue={scope.organization.name}
                 disabled={!canEditCompany}
                 maxLength={200}
                 name="organizationName"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
-            <label className="grid gap-2 text-sm font-semibold">
-              รหัส Organization
+            <label className="grid gap-2 text-sm font-semibold" data-form-field>
+              <span data-field-caption>รหัส Organization</span>
               <input
                 className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                 defaultValue={scope.organization.slug}
                 disabled={!canEditCompany}
                 maxLength={80}
                 name="organizationSlug"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
-            <label className="grid gap-2 text-sm font-semibold">
-              ชื่อ Site
+            <label className="grid gap-2 text-sm font-semibold" data-form-field>
+              <span data-field-caption>ชื่อ Site</span>
               <input
                 className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                 defaultValue={plantProfile.plantName}
                 disabled={!canEditPlant}
                 maxLength={200}
                 name="plantName"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
-            <label className="grid gap-2 text-sm font-semibold">
-              รหัส Site
+            <label className="grid gap-2 text-sm font-semibold" data-form-field>
+              <span data-field-caption>รหัส Site</span>
               <input
                 className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                 defaultValue={plantProfile.plantCode}
                 disabled={!canEditPlant}
                 maxLength={80}
                 name="plantCode"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
             <p className="text-xs text-[var(--muted)] md:col-span-2">
@@ -211,65 +212,65 @@ export function AdminOrganizationWorkspace({
           </div>
 
           {canEditCompany ? (
-            <label className="grid gap-2 text-sm font-semibold">
-              ชื่อบริษัท / Organization Profile
+            <label className="grid gap-2 text-sm font-semibold" data-form-field>
+              <span data-field-caption>ชื่อบริษัท / Organization Profile</span>
               <input
                 className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--soft)] px-4 text-base"
                 defaultValue={organization.companyName}
                 disabled={!canEditCompany}
                 maxLength={200}
                 name="companyName"
-                required
+                required data-form-control placeholder=" "
               />
             </label>
           ) : (
             <div className="grid gap-4 rounded-lg border border-[var(--line)] bg-[var(--soft)] p-4">
-              <label className="grid gap-2 text-sm font-semibold">
-                ชื่อบริษัทที่แสดงบน Dashboard ของ Site
+              <label className="grid gap-2 text-sm font-semibold" data-form-field>
+                <span data-field-caption>ชื่อบริษัทที่แสดงบน Dashboard ของ Site</span>
                 <input
                   className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                   defaultValue={plantProfile.companyName ?? plantProfile.plantName}
                   maxLength={200}
                   name="siteCompanyName"
-                  required
+                  required data-form-control placeholder=" "
                 />
               </label>
-              <label className="grid gap-2 text-sm font-semibold">
-                ที่อยู่บริษัท / Site
+              <label className="grid gap-2 text-sm font-semibold" data-form-field>
+                <span data-field-caption>ที่อยู่บริษัท / Site</span>
                 <textarea
                   className="min-h-24 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-base"
                   defaultValue={plantProfile.address ?? ""}
                   maxLength={500}
-                  name="siteAddress"
+                  name="siteAddress" data-form-control placeholder=" "
                 />
               </label>
               <div className="grid gap-4 md:grid-cols-2">
-                <label className="grid gap-2 text-sm font-semibold">
-                  ผู้ติดต่อ
+                <label className="grid gap-2 text-sm font-semibold" data-form-field>
+                  <span data-field-caption>ผู้ติดต่อ</span>
                   <input
                     className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                     defaultValue={plantProfile.contactName ?? ""}
                     maxLength={160}
-                    name="siteContactName"
+                    name="siteContactName" data-form-control placeholder=" "
                   />
                 </label>
-                <label className="grid gap-2 text-sm font-semibold">
-                  เบอร์ติดต่อ
+                <label className="grid gap-2 text-sm font-semibold" data-form-field>
+                  <span data-field-caption>เบอร์ติดต่อ</span>
                   <input
                     className="min-h-12 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 text-base"
                     defaultValue={plantProfile.contactPhone ?? ""}
                     maxLength={80}
-                    name="siteContactPhone"
+                    name="siteContactPhone" data-form-control placeholder=" "
                   />
                 </label>
               </div>
-              <label className="grid gap-2 text-sm font-semibold">
-                หมายเหตุ / รายละเอียดเพิ่มเติม
+              <label className="grid gap-2 text-sm font-semibold" data-form-field>
+                <span data-field-caption>หมายเหตุ / รายละเอียดเพิ่มเติม</span>
                 <textarea
                   className="min-h-24 rounded-md border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-base"
                   defaultValue={plantProfile.notes ?? ""}
                   maxLength={1000}
-                  name="siteNotes"
+                  name="siteNotes" data-form-control placeholder=" "
                 />
               </label>
             </div>

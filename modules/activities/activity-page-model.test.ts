@@ -3,8 +3,10 @@ import {
   activityBoardRedirect,
   activityBoardType,
   activityCloseHref,
+  activitySelectionHref,
   filterActivityBoardItems,
   resolveActivityBoardFilters,
+  storeFeedItem,
 } from "./activity-page-model";
 import type { ActivityFeedItem, ActivityScope } from "./activity-types";
 
@@ -42,9 +44,14 @@ describe("activity page model", () => {
     expect(activityBoardRedirect(scope, filters)).toContain(
       "organizationId=org-1&plantId=site-1",
     );
-    expect(activityCloseHref(scope, filters, "current")).toContain(
-      "activityView=current",
-    );
+    const selection = new URL(activitySelectionHref(scope, filters, "CM-2", "current"), "http://localhost");
+    const close = new URL(activityCloseHref(scope, filters, "current"), "http://localhost");
+    expect(selection.searchParams.get("selectedActivity")).toBe("CM-2");
+    expect(selection.searchParams.get("activityView")).toBe("current");
+    expect(close.searchParams.get("activityView")).toBe("current");
+    expect(close.searchParams.get("activitySearch")).toBe("Pump");
+    expect(close.searchParams.get("activitySort")).toBe("oldest");
+    expect(close.searchParams.has("selectedActivity")).toBe(false);
   });
 
   it("filters, classifies, and orders combined activities", () => {
@@ -62,5 +69,13 @@ describe("activity page model", () => {
         type: "all",
       }).map((item) => item.title),
     ).toEqual(["CM-1", "CM-2"]);
+  });
+
+  it("finds Store activities by the part name displayed on the card", () => {
+    const issue = storeFeedItem({
+      id: "issue-1", number: "SI-1", status: "WAITING_STORE_ISSUE", requesterName: "Requester", requestedAt: new Date("2026-01-02T00:00:00Z"),
+      items: [{ id: "line-1", requestedQty: 1, approvedQty: null, issuedQty: null, sparePart: { code: "P-1", name: "ไส้กรอง", unit: "ชิ้น" } }],
+    }, "issue");
+    expect(filterActivityBoardItems([issue], resolveActivityBoardFilters({ activitySearch: "ไส้กรอง" }))).toEqual([issue]);
   });
 });

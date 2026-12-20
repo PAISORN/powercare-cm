@@ -5,6 +5,7 @@ import {
   UserRound,
   Wrench,
 } from "lucide-react";
+import { WorkspaceArtwork } from "../workspace-artwork";
 import type { IssueItemKind } from "./issue-line-items-editor";
 
 export type IssueType = "CM_REFERENCED" | "DIRECT";
@@ -22,6 +23,7 @@ type IssueRequestContextSectionProps = {
   itemKind: IssueItemKind;
   lockedCmWork?: CmOption;
   onIssueTypeChange: (issueType: IssueType) => void;
+  inventoryLayout?: boolean;
   publicRequester?: { contactRequired?: boolean };
   requesterSummary?: { name: string; department?: string | null };
 };
@@ -33,6 +35,7 @@ export function IssueRequestContextSection({
   itemKind,
   lockedCmWork,
   onIssueTypeChange,
+  inventoryLayout,
   publicRequester,
   requesterSummary,
 }: IssueRequestContextSectionProps) {
@@ -57,29 +60,32 @@ export function IssueRequestContextSection({
         <input name="issueType" type="hidden" value="DIRECT" />
       ) : null}
 
-      <section className="overflow-visible rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]">
-        <SectionHeading icon={<UserRound size={19} />} title="ผู้เบิก" />
+      <section className="issue-context-card overflow-visible rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]">
+        <SectionHeading
+          icon={inventoryLayout ? <WorkspaceArtwork name="team" placement="icon" /> : <UserRound size={19} />}
+          title={inventoryLayout ? "ข้อมูลผู้เบิก" : "ผู้เบิก"}
+        />
         <div className="grid gap-4 p-4 sm:p-5">
           {requesterSummary ? (
-            <div className="grid gap-4">
+            <div className="issue-requester-identity grid gap-4">
               <div className="flex items-center gap-4">
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--primary)]/10 text-[var(--primary)] ring-1 ring-[var(--primary)]/15">
+                <span className="issue-requester-avatar grid size-14 shrink-0 place-items-center rounded-full bg-[var(--primary)]/10 text-[var(--primary)] ring-1 ring-[var(--primary)]/15">
                   <UserRound size={25} />
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[var(--muted)]">
                     ผู้เบิก
                   </p>
-                  <p className="mt-1 truncate text-lg font-black text-[var(--ink)]">
+                  <p className="issue-requester-name mt-1 truncate text-lg font-black text-[var(--ink)]">
                     {requesterSummary.name}
                   </p>
                 </div>
               </div>
-              <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
-                <label className={labelClass}>
+              <div className="issue-requester-details grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+                <div className={labelClass}>
                   หน่วยงาน / แผนก
                   <span
-                    className={`${inputClass} flex items-center gap-3 font-semibold`}
+                    className={`${inputClass} issue-requester-department flex items-center gap-3 font-semibold`}
                   >
                     <Building2
                       className="shrink-0 text-[var(--primary)]"
@@ -87,8 +93,8 @@ export function IssueRequestContextSection({
                     />
                     {requesterSummary.department || "-"}
                   </span>
-                </label>
-                <span className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--soft)] px-4 text-sm font-semibold text-[var(--muted)]">
+                </div>
+                <span className="issue-requester-date inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--soft)] px-4 text-sm font-semibold text-[var(--muted)]">
                   <CalendarDays size={17} />
                   {new Intl.DateTimeFormat("th-TH", {
                     dateStyle: "medium",
@@ -99,16 +105,17 @@ export function IssueRequestContextSection({
           ) : null}
 
           {publicRequester ? (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="issue-requester-fields grid gap-4 md:grid-cols-2">
               <label className={labelClass}>
-                ชื่อ-นามสกุล ผู้เบิก
-                <input className={inputClass} name="requesterName" required />
+                <span className="issue-field-caption">ชื่อ-นามสกุล ผู้เบิก</span>
+                <input autoComplete={inventoryLayout ? "name" : undefined} className={inputClass} name="requesterName" placeholder={inventoryLayout ? "กรอกชื่อ-นามสกุล" : undefined} required />
               </label>
               <label className={labelClass}>
-                หน่วยงาน / แผนก
+                <span className="issue-field-caption">หน่วยงาน / แผนก</span>
                 <input
                   className={inputClass}
                   name="requesterDepartment"
+                  placeholder={inventoryLayout ? "ระบุหน่วยงาน / แผนก" : undefined}
                   required
                 />
               </label>
@@ -129,7 +136,7 @@ export function IssueRequestContextSection({
               {!directOnly ? (
                 <fieldset className="grid gap-1.5 md:col-span-2">
                   <legend className="text-sm font-bold">ประเภทการเบิก</legend>
-                  <div className="grid grid-cols-2 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-1">
+                  <div className="issue-mode-picker grid grid-cols-2 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-1">
                     {[
                       ["CM_REFERENCED", "ดำเนินงาน CM", Wrench],
                       ["DIRECT", "เบิกโดยตรง", ClipboardCheck],
@@ -159,8 +166,8 @@ export function IssueRequestContextSection({
               ) : null}
 
               {selectedIssueType === "CM_REFERENCED" ? (
-                <label className={labelClass}>
-                  เลขที่ CM ภายใน Site
+                <label className={`${labelClass}${inventoryLayout ? " md:col-span-2" : ""}`}>
+                  <span className="issue-field-caption">เลขที่ CM ภายใน Site</span>
                   <select
                     className={inputClass}
                     defaultValue=""
@@ -178,9 +185,11 @@ export function IssueRequestContextSection({
                   </select>
                 </label>
               ) : (
-                <label className={labelClass}>
-                  เหตุผลการเบิก
-                  <input className={inputClass} name="note" required />
+                <label className={`${labelClass}${inventoryLayout ? " md:col-span-2" : ""}`}>
+                  <span className="issue-field-caption">เหตุผลการเบิก</span>
+                  {inventoryLayout ? (
+                    <textarea className={`${inputClass} resize-y py-2.5`} name="note" placeholder="ระบุเหตุผลการเบิก" required rows={2} />
+                  ) : <input className={inputClass} name="note" required />}
                 </label>
               )}
             </div>
@@ -188,7 +197,7 @@ export function IssueRequestContextSection({
 
           {selectedIssueType === "CM_REFERENCED" && !lockedCmWork ? (
             <label className={labelClass}>
-              รายละเอียดการเบิก / เหตุผล / งานที่เกี่ยวข้อง
+              <span className="issue-field-caption">รายละเอียดการเบิก / เหตุผล / งานที่เกี่ยวข้อง</span>
               <textarea
                 className={`${inputClass} min-h-20 resize-y py-3`}
                 name="note"
@@ -209,7 +218,7 @@ function OilIssueFields() {
     <fieldset className="grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--soft)]/45 p-4 shadow-[var(--shadow)] sm:grid-cols-2">
       <legend className="px-2 font-extrabold">ข้อมูลรถและการจ่ายน้ำมัน</legend>
       <label className={labelClass}>
-        รถที่นำไปใช้
+        <span className="issue-field-caption">รถที่นำไปใช้</span>
         <input
           className={inputClass}
           name="vehicle"
@@ -218,7 +227,7 @@ function OilIssueFields() {
         />
       </label>
       <label className={labelClass}>
-        เลขไมล์ก่อนเติม
+        <span className="issue-field-caption">เลขไมล์ก่อนเติม</span>
         <input
           className={inputClass}
           inputMode="decimal"
@@ -231,7 +240,7 @@ function OilIssueFields() {
         />
       </label>
       <label className={labelClass}>
-        เลขไมล์หลังเติม
+        <span className="issue-field-caption">เลขไมล์หลังเติม</span>
         <input
           className={inputClass}
           inputMode="decimal"
@@ -244,7 +253,7 @@ function OilIssueFields() {
         />
       </label>
       <label className={labelClass}>
-        มิเตอร์หัวจ่ายก่อนเติม
+        <span className="issue-field-caption">มิเตอร์หัวจ่ายก่อนเติม</span>
         <input
           className={inputClass}
           inputMode="decimal"
@@ -257,7 +266,7 @@ function OilIssueFields() {
         />
       </label>
       <label className={`${labelClass} sm:col-span-2`}>
-        มิเตอร์หัวจ่ายหลังเติม
+        <span className="issue-field-caption">มิเตอร์หัวจ่ายหลังเติม</span>
         <input
           className={inputClass}
           inputMode="decimal"

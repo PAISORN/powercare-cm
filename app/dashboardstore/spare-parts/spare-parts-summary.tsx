@@ -1,11 +1,5 @@
-import {
-  AlertTriangle,
-  Boxes,
-  CheckCircle2,
-  Tags,
-  Warehouse,
-} from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { WorkspaceArtworkName } from "../../../components/workspace-artwork";
+import { DashboardMetricBody } from "../../../components/dashboard-workspace";
 
 export function SparePartsSummary({
   activePartCount,
@@ -23,38 +17,33 @@ export function SparePartsSummary({
   totalPartValue: number;
 }) {
   return (
-    <section className="dashboard-kpi-carousel stock-summary-grid md:grid-cols-3 xl:grid-cols-5">
+    <section aria-label="สรุปอะไหล่" className="dashboard-workspace-metrics">
       <SummaryCard
-        color="blue"
-        icon={<Boxes size={28} />}
+        artwork="inventory"
         label="มูลค่าอะไหล่รวม"
         sublabel={canViewStockValue ? "บาท" : "ไม่มีสิทธิ์ดูมูลค่า"}
         value={canViewStockValue ? formatCompactMoney(totalPartValue) : "-"}
       />
       <SummaryCard
-        color="green"
-        icon={<Warehouse size={28} />}
+        artwork="work-order"
         label="รายการอะไหล่ทั้งหมด"
         sublabel="รายการ"
         value={formatQuantity(partCount)}
       />
       <SummaryCard
-        color="violet"
-        icon={<CheckCircle2 size={28} />}
+        artwork="complete"
         label="รายการที่เปิดใช้งาน"
         sublabel="รายการ"
         value={formatQuantity(activePartCount)}
       />
       <SummaryCard
-        color="orange"
-        icon={<AlertTriangle size={28} />}
+        artwork="warning"
         label="ถึงหรือต่ำกว่า Min"
         sublabel="รายการ"
         value={formatQuantity(lowStockPartCount)}
       />
       <SummaryCard
-        color="red"
-        icon={<Tags size={28} />}
+        artwork="checklist"
         label="หมวดหมู่อะไหล่"
         sublabel="หมวดหมู่"
         value={formatQuantity(categoryCount)}
@@ -64,40 +53,19 @@ export function SparePartsSummary({
 }
 
 function SummaryCard({
-  color,
-  icon,
+  artwork,
   label,
   sublabel,
   value,
 }: {
-  color: "blue" | "green" | "violet" | "orange" | "red";
-  icon: ReactNode;
+  artwork: WorkspaceArtworkName;
   label: string;
   sublabel: string;
   value: string;
 }) {
-  const colors = {
-    blue: "#3b82f6",
-    green: "#10b981",
-    violet: "#8b5cf6",
-    orange: "#f59e0b",
-    red: "#ef4444",
-  };
   return (
-    <article
-      className="dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide relative min-h-[148px] overflow-hidden rounded-3xl border p-4 shadow-sm sm:p-5"
-      style={{ "--kpi-color": colors[color] } as CSSProperties}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span className="dashboard-kpi-icon shrink-0">
-          {icon}
-        </span>
-        <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--muted)]">
-          {sublabel}
-        </span>
-      </div>
-      <p className="mt-5 text-sm font-bold text-[var(--muted)]">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold tracking-tight">{value}</p>
+    <article className="dashboard-workspace-metric">
+      <DashboardMetricBody label={label} value={value} detail={sublabel} artwork={artwork} />
     </article>
   );
 }

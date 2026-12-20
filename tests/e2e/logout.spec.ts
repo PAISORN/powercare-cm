@@ -4,9 +4,10 @@ test("user can log out and must sign in again before opening the dashboard", asy
   await page.goto("/login");
   await page.getByPlaceholder("Username").fill("admin");
   await page.getByPlaceholder("Password").fill("admin1234");
-  await page.locator("form button").click();
+  await page.getByRole("button", { name: "เข้าสู่ระบบ", exact: true }).click();
 
   await expect(page).toHaveURL(/\/dashboardcm/);
+  await page.getByLabel("Account menu").click();
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/dashboardcm/);
   await expect(page.getByRole("dialog", { name: "ออกจากระบบ?" })).toBeVisible();
@@ -22,10 +23,11 @@ test("mobile menu opens the logout confirmation without leaving the dashboard", 
   await page.goto("/login");
   await page.getByPlaceholder("Username").fill("admin");
   await page.getByPlaceholder("Password").fill("admin1234");
-  await page.locator("form button").click();
+  await page.getByRole("button", { name: "เข้าสู่ระบบ", exact: true }).click();
 
   await expect(page).toHaveURL(/\/dashboardcm/);
   await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog", { name: "Application menu" }).getByLabel("Account menu").click();
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/dashboardcm/);
   await expect(page.getByRole("dialog", { name: "ออกจากระบบ?" })).toBeVisible();

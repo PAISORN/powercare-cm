@@ -101,13 +101,13 @@ export function PmAnnualTeamPicker({ users, dateLabel, dateTime }: { users: Assi
             </header>
 
             <div className="min-h-0 overflow-y-auto px-5 py-4 sm:px-6">
-              <label className="grid min-w-0 gap-1.5 text-sm font-bold">
-                ผู้รับผิดชอบหลัก
+              <label className="grid min-w-0 gap-1.5 text-sm font-bold" data-form-field>
+                <span data-field-caption>ผู้รับผิดชอบหลัก</span>
                 <select
                   aria-label="ผู้รับผิดชอบหลัก"
                   className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3"
                   onChange={(event) => selectLead(event.target.value)}
-                  value={leadUserId}
+                  value={leadUserId} data-form-control
                 >
                   <option value="">ยังไม่มอบหมาย</option>
                   {users.map((user) => (
@@ -123,8 +123,8 @@ export function PmAnnualTeamPicker({ users, dateLabel, dateTime }: { users: Assi
 
               <div className="mt-5">
                 <div className="flex flex-wrap items-end justify-between gap-2">
-                  <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-bold">
-                    ผู้ร่วม PM
+                  <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-bold" data-form-field>
+                    <span data-field-caption>ผู้ร่วม PM</span>
                     <span className="relative">
                       <Search
                         aria-hidden="true"
@@ -137,7 +137,7 @@ export function PmAnnualTeamPicker({ users, dateLabel, dateTime }: { users: Assi
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="ค้นหาชื่อหรือบทบาท..."
                         type="search"
-                        value={query}
+                        value={query} data-form-control
                       />
                     </span>
                   </label>

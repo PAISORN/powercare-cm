@@ -1,12 +1,13 @@
+import type { WorkspaceArtworkName } from "../../../components/workspace-artwork";
+import { DashboardMetricBody } from "../../../components/dashboard-workspace";
+import { formatCompactBaht } from "../../../lib/compact-baht";
+import { InventoryHeading } from "../inventory-heading";
+import "../inventory-workspace.css";
 import {
-  AlertTriangle,
-  Boxes,
   Download,
   FileSpreadsheet,
   FileText,
   PackagePlus,
-  SlidersHorizontal,
-  Warehouse,
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -123,47 +124,28 @@ export default async function StockPage({
 
   return (
     <>
-      <div className="space-y-5">
+      <div className="module-workspace inventory-workspace">
         <RestoreListPosition
           enabled={!editPart && !stockAction && !stockHistory}
           storageKey={stockListPositionKey}
         />
-        <header className="menu-heading-plain stock-page-hero stock-page-heading relative overflow-hidden rounded-3xl border p-5 shadow-[var(--shadow)] sm:p-6">
-          <div className="relative z-10 grid items-end gap-5 xl:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-white/70">
-                Home &gt; Inventory &gt; Stock
-              </p>
-              <div className="mt-4 flex items-center gap-4">
-                <span
-                  aria-hidden="true"
-                  className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur sm:h-[72px] sm:w-[72px]"
-                >
-                  <Warehouse size={42} strokeWidth={1.8} />
-                </span>
-                <div className="min-w-0">
-                  <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                    Stock (คลังอะไหล่)
-                  </h1>
-                  <p className="mt-2 max-w-3xl text-sm text-white/75">
-                    ตรวจสอบยอดคงเหลือ มูลค่าคลัง จุดขั้นต่ำ
-                    และประวัติการเคลื่อนไหวของอะไหล่ใน Site
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="grid justify-items-end gap-3">
-              <div className="flex flex-wrap justify-end gap-2">
-                <Link
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--primary-strong)]"
+        <InventoryHeading
+          artwork="stock"
+          title="Stock (คลังอะไหล่)"
+          description="ยอดคงเหลือแยกตามคลังอะไหล่"
+          route="/dashboardstore/stock"
+          scope={scope}
+          actions={<>
+                {canReceive ? <Link
+                  className="dashboard-workspace-control dashboard-workspace-control-primary"
                   href="/dashboardstore/receive"
                 >
                   <PackagePlus size={17} />
                   เพิ่มอะไหล่เข้าสต็อก
-                </Link>
+                </Link> : null}
                 {canManageParts ? (
                   <Link
-                    className={`${secondaryButtonClass} stock-hero-secondary`}
+                    className="dashboard-workspace-control"
                     href={`${stockPageHref(currentPage)}&importExcel=1#excel-import-drawer`}
                   >
                     <Download size={17} />
@@ -171,7 +153,7 @@ export default async function StockPage({
                   </Link>
                 ) : null}
                 <Link
-                  className={`${secondaryButtonClass} stock-hero-secondary`}
+                  className="dashboard-workspace-control"
                   href={stockExportHref("pdf")}
                   target="_blank"
                 >
@@ -179,16 +161,14 @@ export default async function StockPage({
                   PDF ตาม Filter
                 </Link>
                 <Link
-                  className={`${secondaryButtonClass} stock-hero-secondary`}
+                  className="dashboard-workspace-control inventory-export"
                   href={stockExportHref("xlsx")}
                 >
                   <FileSpreadsheet size={17} />
                   Excel ตาม Filter
                 </Link>
-              </div>
-            </div>
-          </div>
-        </header>
+          </>}
+        />
 
         {query.saved === "1" ? (
           <p className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-700 dark:text-emerald-300">
@@ -213,38 +193,33 @@ export default async function StockPage({
           </p>
         ) : null}
 
-        <section className="dashboard-kpi-carousel stock-summary-grid md:grid-cols-3 xl:grid-cols-5">
+        <section className="dashboard-workspace-metrics">
           <SummaryCard
-            color="blue"
-            icon={<Boxes size={28} />}
+            artwork="inventory"
             label="มูลค่าอะไหล่คงเหลือรวม"
             sublabel={canEditValue ? "บาท" : "ไม่มีสิทธิ์ดูมูลค่า"}
-            value={canEditValue ? formatMoney(summary.totalValue) : "-"}
+            value={canEditValue ? formatCompactBaht(summary.totalValue) : "-"}
           />
           <SummaryCard
-            color="green"
-            icon={<Warehouse size={28} />}
+            artwork="work-order"
             label="จำนวนรายการอะไหล่"
             sublabel="รายการ"
             value={formatQuantity(summary.itemCount)}
           />
           <SummaryCard
-            color="violet"
-            icon={<SlidersHorizontal size={28} />}
+            artwork="checklist"
             label="จำนวนทั้งหมด"
             sublabel="หน่วยนับ"
             value={formatQuantity(summary.totalQuantity)}
           />
           <SummaryCard
-            color="orange"
-            icon={<AlertTriangle size={28} />}
+            artwork="warning"
             label="ใกล้หมด (ต่ำกว่า Min)"
             sublabel="รายการ"
             value={formatQuantity(summary.nearMinCount)}
           />
           <SummaryCard
-            color="red"
-            icon={<AlertTriangle size={28} />}
+            artwork="canceled"
             label="หมดสต็อก"
             sublabel="รายการ"
             value={formatQuantity(summary.outOfStockCount)}
@@ -252,6 +227,7 @@ export default async function StockPage({
         </section>
 
         <StockFilterPanel
+          key={JSON.stringify(stockQuery)}
           activeFilterCount={activeFilterCount}
           categories={categories}
           materialGroups={materialGroups}
@@ -314,53 +290,22 @@ export default async function StockPage({
   );
 }
 function SummaryCard({
-  color,
-  icon,
+  artwork,
   label,
   sublabel,
   value,
 }: {
-  color: "blue" | "green" | "violet" | "orange" | "red";
-  icon: React.ReactNode;
+  artwork: WorkspaceArtworkName;
   label: string;
   sublabel: string;
   value: string;
 }) {
-  const colors = {
-    blue: "#3b82f6",
-    green: "#10b981",
-    violet: "#8b5cf6",
-    orange: "#f59e0b",
-    red: "#ef4444",
-  }[color];
-
-  return (
-    <article
-      className="dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide relative min-h-[148px] overflow-hidden rounded-2xl border p-4 transition duration-300 sm:p-5"
-      style={{ "--kpi-color": colors } as React.CSSProperties}
-    >
-      <div className="relative z-10 flex h-full flex-col">
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 text-sm font-extrabold leading-5">{label}</p>
-          <span className="dashboard-kpi-icon shrink-0">{icon}</span>
-        </div>
-        <p className="mt-3 whitespace-nowrap text-2xl font-black tracking-tight">
-          {value}
-        </p>
-        <p className="mt-2 text-xs font-bold text-[var(--muted)]">{sublabel}</p>
-      </div>
-    </article>
-  );
+  return <article className="dashboard-workspace-metric">
+    <DashboardMetricBody label={label} value={value} detail={sublabel} artwork={artwork} />
+  </article>;
 }
 function formatQuantity(value: number) {
   return new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 }).format(
     value,
   );
 }
-function formatMoney(value: number) {
-  return new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 }).format(
-    value,
-  );
-}
-const secondaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--ink)] shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--soft)]";

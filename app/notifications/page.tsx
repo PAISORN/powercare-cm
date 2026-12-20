@@ -1,4 +1,5 @@
 import { Bell, CheckCheck } from "lucide-react";
+import { DashboardHeading, DashboardWorkspacePanel } from "../../components/dashboard-workspace";
 import { formatThaiDateTime } from "../../lib/date-time/bangkok-time";
 import { requireUser } from "../../lib/session";
 import { getUnreadCount, listNotifications } from "../../modules/notifications/notification-service";
@@ -13,23 +14,21 @@ export default async function NotificationsPage() {
   ]);
 
   return (
-    <>
-      <section className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow)] sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl">
-              <Bell className="text-[var(--primary)]" /> Notifications
-            </h1>
-            <p className="mt-2 text-sm text-[var(--muted)]">{unreadCount} unread notifications</p>
-          </div>
+    <div className="module-workspace">
+      <DashboardHeading
+        artwork="work-order"
+        title="การแจ้งเตือน"
+        detail={`ยังไม่ได้อ่าน ${new Intl.NumberFormat("th-TH").format(unreadCount)} รายการ`}
+        actions={
           <form action="/notifications/read-all" method="post">
-            <button className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-bold text-white shadow-sm" type="submit">
-              <CheckCheck size={17} /> Mark all as read
+            <button className="dashboard-workspace-control" type="submit">
+              <CheckCheck aria-hidden="true" size={17} /> อ่านทั้งหมด
             </button>
           </form>
-        </div>
-
-        <div className="mt-6 grid gap-3">
+        }
+      />
+      <DashboardWorkspacePanel title="ล่าสุด" icon={<Bell />}>
+        <div className="grid gap-2">
           {notifications.length ? notifications.map((notification) => (
             <form action="/notifications/read" key={notification.id} method="post">
               <input name="notificationId" type="hidden" value={notification.id} />
@@ -40,9 +39,9 @@ export default async function NotificationsPage() {
                 <span className="mt-3 block text-xs text-[var(--muted)]">{formatThaiDateTime(notification.createdAt)}</span>
               </button>
             </form>
-          )) : <p className="rounded-2xl bg-[var(--soft)] p-8 text-center text-[var(--muted)]">No notifications yet.</p>}
+          )) : <p className="rounded-2xl bg-[var(--soft)] p-8 text-center text-[var(--muted)]">ยังไม่มีการแจ้งเตือน</p>}
         </div>
-      </section>
-    </>
+      </DashboardWorkspacePanel>
+    </div>
   );
 }

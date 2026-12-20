@@ -91,28 +91,28 @@ export function AssetTreeEditDrawer({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="CODE ASSET">
               {canRecode
-                ? <input autoFocus className={inputClass} defaultValue={asset.code} name="code" required/>
-                : <><input name="code" type="hidden" value={asset.code}/><input aria-label="CODE ASSET" className={readOnlyClass} disabled value={asset.code}/><span className="text-xs font-medium text-slate-500">รหัสแก้ไขได้เฉพาะผู้มีสิทธิ์ Recode Asset</span></>}
+                ? <input autoFocus className={inputClass} defaultValue={asset.code} name="code" required data-form-control placeholder=" "/>
+                : <><input name="code" type="hidden" value={asset.code}/><input aria-label="CODE ASSET" className={readOnlyClass} disabled value={asset.code} data-form-control placeholder=" "/><span className="text-xs font-medium text-slate-500">รหัสแก้ไขได้เฉพาะผู้มีสิทธิ์ Recode Asset</span></>}
             </Field>
             <Field label="AREA / ZONE">
-              <select className={inputClass} defaultValue={asset.editData.zoneId} name="zoneId"><option value="">ไม่ระบุ Area / Zone</option>{options.zones.map(zone => <option key={zone.id} value={zone.id}>{zone.name}</option>)}</select>
+              <select className={inputClass} defaultValue={asset.editData.zoneId} name="zoneId" data-form-control><option value="">ไม่ระบุ Area / Zone</option>{options.zones.map(zone => <option key={zone.id} value={zone.id}>{zone.name}</option>)}</select>
             </Field>
-            <Field label={asset.levelLabel.toUpperCase()} wide><input autoFocus={!canRecode} className={inputClass} defaultValue={asset.name} name="name" required/></Field>
+            <Field label={asset.levelLabel.toUpperCase()} wide><input autoFocus={!canRecode} className={inputClass} defaultValue={asset.name} name="name" required data-form-control placeholder=" "/></Field>
             <Field label="ASSET TYPE">
               <select className={inputClass} defaultValue={asset.editData.assetTypeId} name="assetTypeId" required onChange={event => {
                 const type = options.assetTypes.find(item => item.id === event.target.value);
                 setDiscipline(type?.discipline || "");
-              }}>
+              }} data-form-control>
                 {options.assetTypes.map(type => <option key={type.id} value={type.id}>{type.code} · {type.name}</option>)}
               </select>
             </Field>
-            <Field label="DISCIPLINE"><input className={inputClass} list="tree-asset-edit-disciplines" name="discipline" value={discipline} onChange={event => setDiscipline(event.target.value)}/><datalist id="tree-asset-edit-disciplines">{["Mechanical", "Electrical", "Instrument", "Control"].map(value => <option key={value} value={value}/>)}</datalist></Field>
-            <Field label="CRITICALITY"><select className={inputClass} defaultValue={asset.editData.criticality} name="criticality"><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></Field>
-            <Field label="MANUFACTURER"><input className={inputClass} defaultValue={asset.editData.manufacturer} name="manufacturer"/></Field>
-            <Field label="MODEL / TYPE"><input className={inputClass} defaultValue={asset.editData.model} name="model"/></Field>
-            <Field label="SERIAL NO."><input className={inputClass} defaultValue={asset.editData.serialNumber} name="serialNumber"/></Field>
-            <Field label="STATUS"><select className={inputClass} defaultValue={asset.editData.operatingStatus} name="operatingStatus"><option value="IN_SERVICE">ใช้งาน</option><option value="UNDER_REPAIR">ปิดซ่อม</option><option value="STANDBY">สำรอง</option><option value="TEMPORARILY_OUT">หยุดใช้งานชั่วคราว</option><option value="RETIRED">ปลดระวาง</option></select></Field>
-            <Field label="KEY SPECIFICATION" wide><textarea className={`${inputClass} min-h-24 py-3`} defaultValue={asset.editData.keySpecification} name="keySpecification"/></Field>
+            <Field label="DISCIPLINE"><input className={inputClass} list="tree-asset-edit-disciplines" name="discipline" value={discipline} onChange={event => setDiscipline(event.target.value)} data-form-control placeholder=" "/><datalist id="tree-asset-edit-disciplines">{["Mechanical", "Electrical", "Instrument", "Control"].map(value => <option key={value} value={value}/>)}</datalist></Field>
+            <Field label="CRITICALITY"><select className={inputClass} defaultValue={asset.editData.criticality} name="criticality" data-form-control><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></Field>
+            <Field label="MANUFACTURER"><input className={inputClass} defaultValue={asset.editData.manufacturer} name="manufacturer" data-form-control placeholder=" "/></Field>
+            <Field label="MODEL / TYPE"><input className={inputClass} defaultValue={asset.editData.model} name="model" data-form-control placeholder=" "/></Field>
+            <Field label="SERIAL NO."><input className={inputClass} defaultValue={asset.editData.serialNumber} name="serialNumber" data-form-control placeholder=" "/></Field>
+            <Field label="STATUS"><select className={inputClass} defaultValue={asset.editData.operatingStatus} name="operatingStatus" data-form-control><option value="IN_SERVICE">ใช้งาน</option><option value="UNDER_REPAIR">ปิดซ่อม</option><option value="STANDBY">สำรอง</option><option value="TEMPORARILY_OUT">หยุดใช้งานชั่วคราว</option><option value="RETIRED">ปลดระวาง</option></select></Field>
+            <Field label="KEY SPECIFICATION" wide><textarea className={`${inputClass} min-h-24 py-3`} defaultValue={asset.editData.keySpecification} name="keySpecification" data-form-control placeholder=" "/></Field>
           </div>
         </div>
 
@@ -131,7 +131,7 @@ function SubmitButton() {
 }
 
 function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
-  return <label className={`grid content-start gap-1.5 text-sm font-bold ${wide ? "sm:col-span-2" : ""}`}>{label}{children}</label>;
+  return <label className={`grid content-start gap-1.5 text-sm font-bold ${wide ? "sm:col-span-2" : ""}`} data-form-field><span data-field-caption>{label}</span>{children}</label>;
 }
 
 const inputClass = "min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15";

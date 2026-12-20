@@ -1,11 +1,6 @@
-import {
-  ClipboardList,
-  Clock3,
-  PackageCheck,
-  Settings2,
-  XCircle,
-} from "lucide-react";
+import type { WorkspaceArtworkName } from "../../../components/workspace-artwork";
 import Link from "next/link";
+import { DashboardMetricBody, DashboardWorkspacePanel } from "../../../components/dashboard-workspace";
 import { paginationWindow } from "../../../lib/pagination-window";
 import type { AdminSiteScope } from "../../../modules/admin/admin-site-scope";
 import type { IssuePageData } from "../../../modules/store/issue-page-data";
@@ -61,58 +56,57 @@ export function IssueTrackingResults({
     <>
       <section
         aria-label="Issue status KPI strip"
-        className="dashboard-kpi-carousel mt-6 sm:grid-cols-3 lg:grid-cols-5"
+        className="dashboard-workspace-metrics mt-4"
         id="issue-tracking"
       >
         <TrackingStat
           active={query.status === "ALL"}
           href={statusHref("ALL")}
-          icon={<ClipboardList size={20} />}
+          artwork="inventory"
           label="ทั้งหมด"
           value={statusCounts.all}
         />
         <TrackingStat
           active={query.status === "WAITING"}
           href={statusHref("WAITING")}
-          icon={<Clock3 size={20} />}
+          artwork="clock"
           label="รออนุมัติ"
-          tone="amber"
           value={statusCounts.waiting}
         />
         <TrackingStat
           active={query.status === "IN_PROGRESS"}
           href={statusHref("IN_PROGRESS")}
-          icon={<Settings2 size={20} />}
+          artwork="work-order"
           label="ดำเนินการ"
-          tone="blue"
           value={statusCounts.inProgress}
         />
         <TrackingStat
           active={query.status === "COMPLETED"}
           href={statusHref("COMPLETED")}
-          icon={<PackageCheck size={20} />}
+          artwork="complete"
           label="เสร็จสิ้น"
-          tone="green"
           value={statusCounts.completed}
         />
         <TrackingStat
           active={query.status === "CANCELED"}
           href={statusHref("CANCELED")}
-          icon={<XCircle size={20} />}
+          artwork="canceled"
           label="ยกเลิก"
-          tone="red"
           value={statusCounts.canceled}
         />
       </section>
 
-      <section className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">Issue Results</h2>
-          <span className="rounded-full bg-[var(--soft)] px-3 py-1 text-sm text-[var(--muted)]">
-            {filteredIssueCount} items · Page {currentPage}/{totalPages}
-          </span>
-        </div>
-        <div className="mt-4 grid gap-4">
+      <DashboardWorkspacePanel
+        title="ผลการค้นหาใบเบิก"
+        icon="checklist"
+        aside={`${filteredIssueCount} รายการ · หน้า ${currentPage}/${totalPages}`}
+      >
+        <div className="inventory-issue-queue">
+          {issues.length ? (
+            <div aria-hidden="true" className="inventory-issue-queue-columns">
+              <span>เลขใบเบิก / วันที่</span><span>ผู้ขอ / หน่วยงาน</span><span>งานอ้างอิง</span><span>รายการ</span><span>สถานะ</span><span>ดำเนินการ</span>
+            </div>
+          ) : null}
           {issues.length ? (
             issues.map((issue) => (
               <IssueTrackingRow
@@ -173,7 +167,7 @@ export function IssueTrackingResults({
             </Link>
           </nav>
         ) : null}
-      </section>
+      </DashboardWorkspacePanel>
     </>
   );
 }
@@ -181,42 +175,24 @@ export function IssueTrackingResults({
 function TrackingStat({
   active,
   href,
-  icon,
+  artwork,
   label,
-  tone = "neutral",
   value,
 }: {
   active: boolean;
   href: string;
-  icon: React.ReactNode;
+  artwork: WorkspaceArtworkName;
   label: string;
-  tone?: "neutral" | "amber" | "blue" | "green" | "red";
   value: number;
 }) {
-  const colors = {
-    neutral: "#8b5cf6",
-    amber: "#f59e0b",
-    blue: "#06b6d4",
-    green: "#22c55e",
-    red: "#ef4444",
-  };
   return (
     <Link
       aria-current={active ? "page" : undefined}
-      className={`dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide relative block min-h-[148px] overflow-hidden rounded-2xl border p-4 text-left transition duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 ${active ? "ring-2 ring-[var(--primary)] ring-offset-2 ring-offset-[var(--bg)]" : ""}`}
+      className="dashboard-workspace-metric module-status-metric"
       href={href}
       scroll={false}
-      style={{ "--kpi-color": colors[tone] } as React.CSSProperties}
     >
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="min-w-0 text-sm font-semibold leading-5">{label}</p>
-          <strong className="mt-3 block text-3xl leading-none tracking-tight">
-            {value}
-          </strong>
-        </div>
-        <span className="dashboard-kpi-icon shrink-0">{icon}</span>
-      </div>
+      <DashboardMetricBody label={label} value={value} artwork={artwork} />
     </Link>
   );
 }

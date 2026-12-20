@@ -54,7 +54,21 @@ export async function queryPmWorkPage(filter: PmWorkFilter, scope: PmQueryScope,
   const todayPlan = { plannedDateKey: filter.todayDateKey };
   const overduePlan = { plannedDateKey: { lt: filter.todayDateKey } };
   const [rows, total, today, planned, inProgress, overdue, completed, abnormal] = await Promise.all([
-    db.pmWork.findMany({ where: rowsWhere, select: pmWorkListSelect, orderBy: [{ pmPlan: { plannedDateKey: "asc" } }, { number: "asc" }], take }),
+    db.pmWork.findMany({
+      where: rowsWhere,
+      select: {
+        ...pmWorkListSelect,
+        assignees: {
+          ...pmWorkListSelect.assignees,
+          select: {
+            role: true,
+            user: { select: { id: true, fullName: true, profilePhoto: { select: { updatedAt: true } } } },
+          },
+        },
+      },
+      orderBy: [{ pmPlan: { plannedDateKey: "asc" } }, { number: "asc" }],
+      take,
+    }),
     db.pmWork.count({ where: rowsWhere }),
     db.pmWork.count({ where: { ...scoped, pmPlan: { ...scoped.pmPlan, ...todayPlan }, status: { not: PmWorkStatus.CANCELED } } }),
     db.pmWork.count({ where: { ...scoped, status: PmWorkStatus.PLANNED } }),

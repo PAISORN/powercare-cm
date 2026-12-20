@@ -62,8 +62,8 @@ export function PmWorksheetSummaryForm({ completionFormId, defaultNote = "", def
             <span>{outcome.label}</span>
           </label>)}
         </fieldset>
-        <label className="mt-2 block text-sm font-bold">
-          หมายเหตุเพิ่มเติม
+        <label className="mt-2 block text-sm font-bold" data-form-field>
+          <span data-field-caption>หมายเหตุเพิ่มเติม</span>
           <span className="relative mt-2 block">
             <textarea
               className="min-h-16 w-full resize-y rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 pb-7 outline-none focus:ring-2 focus:ring-[var(--primary)]"
@@ -73,7 +73,7 @@ export function PmWorksheetSummaryForm({ completionFormId, defaultNote = "", def
               onChange={(event) => setNote(event.target.value)}
               placeholder="ระบุหมายเหตุ (ถ้ามี) ..."
               required={result === "ABNORMAL"}
-              value={note}
+              value={note} data-form-control
             />
             <span className="pointer-events-none absolute bottom-2 right-3 text-xs font-semibold text-[var(--muted)]">{note.length}/500</span>
           </span>

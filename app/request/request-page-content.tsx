@@ -1,6 +1,8 @@
+import { WorkspaceArtwork } from "../../components/workspace-artwork";
 import { randomUUID } from "node:crypto";
 import { permanentRedirect, redirect } from "next/navigation";
 import { AppShell } from "../../components/app-shell";
+import { DashboardHeading } from "../../components/dashboard-workspace";
 import { PublicHeader } from "../../components/public-header";
 import { RequestSubmitButton } from "../../components/request-submit-button";
 import { RequestAssetFields } from "../../components/request-asset-fields";
@@ -81,7 +83,10 @@ export async function RequestPageContent({ error, plantCode }: { error?: string 
 
   return (
     <RequestShell signedIn={Boolean(user)}>
-      <form action={submitRepairRequest} className="apple-ui-font mx-auto grid max-w-3xl gap-4 px-8 pb-10 pt-0 sm:pt-5">
+      <form action={submitRepairRequest} className={user
+        ? "module-filter-panel mx-auto grid w-full max-w-3xl gap-4"
+        : "apple-ui-font mx-auto grid max-w-3xl gap-4 px-8 pb-10 pt-0 sm:pt-5"
+      }>
         <input name="plantCode" type="hidden" value={plantScope.code} />
         <input name="submissionKey" type="hidden" value={submissionKey} />
         {error === "site-limit" ? (
@@ -89,33 +94,52 @@ export async function RequestPageContent({ error, plantCode }: { error?: string 
             Site นี้มีจำนวนใบแจ้งซ่อมถึง limit แล้ว กรุณาติดต่อผู้ดูแลระบบ
           </p>
         ) : null}
-        <h1 className="flex flex-wrap items-baseline gap-2 text-3xl font-bold">
-          <span>แจ้งซ่อม</span>
-          <span className="text-xl font-black uppercase tracking-wide text-[var(--primary)]">
-            {plantScope.code}
-          </span>
-        </h1>
-        <input name="requesterName" required placeholder="ชื่อผู้แจ้ง" className="rounded-2xl border p-3 text-black" />
-        <input name="requesterDepartment" required placeholder="หน่วยงาน/แผนก" className="rounded-2xl border p-3 text-black" />
-        <label className="grid gap-1 text-sm font-bold text-[var(--ink)]">ประเภทงานที่แจ้ง
-          <select name="workType" required className="min-h-12 cursor-pointer rounded-2xl border bg-white p-3 text-black">
+        {user ? (
+          <DashboardHeading artwork="cm" title="แจ้งซ่อม" detail={plantScope.name} />
+        ) : (
+          <h1 className="flex flex-wrap items-baseline gap-2 text-3xl font-bold"><WorkspaceArtwork name="cm" placement="title" />
+            <span>แจ้งซ่อม</span>
+            <span className="text-xl font-black uppercase tracking-wide text-[var(--primary)]">
+              {plantScope.code}
+            </span>
+          </h1>
+        )}
+        <label data-form-field>
+          <span data-field-caption>ชื่อผู้แจ้ง</span>
+          <input name="requesterName" required placeholder="ชื่อผู้แจ้ง" className="rounded-2xl border p-3 text-black" data-form-control />
+        </label>
+        <label data-form-field>
+          <span data-field-caption>หน่วยงาน/แผนก</span>
+          <input name="requesterDepartment" required placeholder="หน่วยงาน/แผนก" className="rounded-2xl border p-3 text-black" data-form-control />
+        </label>
+        <label className="grid gap-1 text-sm font-bold text-[var(--ink)]" data-form-field><span data-field-caption>ประเภทงานที่แจ้ง</span>
+          <select name="workType" required className="min-h-12 cursor-pointer rounded-2xl border bg-white p-3 text-black" data-form-control>
             {Object.entries(workTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="grid gap-1 text-sm font-bold text-[var(--ink)]">Category
-          <select name="categoryId" required className="min-h-12 cursor-pointer rounded-2xl border bg-white p-3 text-black disabled:cursor-not-allowed disabled:opacity-60" disabled={!categories.length}>
+        <label className="grid gap-1 text-sm font-bold text-[var(--ink)]" data-form-field><span data-field-caption>Category</span>
+          <select name="categoryId" required className="min-h-12 cursor-pointer rounded-2xl border bg-white p-3 text-black disabled:cursor-not-allowed disabled:opacity-60" disabled={!categories.length} data-form-control>
             <option value="">{categories.length?"เลือก Category":"ยังไม่มี Category สำหรับ Site นี้"}</option>
             {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
         </label>
         <RequestAssetFields zones={zones} assets={assets}/>
-        <input name="problemTitle" required placeholder="หัวข้อปัญหา" className="rounded-2xl border p-3 text-black" />
-        <textarea name="problemDetail" required placeholder="รายละเอียดปัญหา" className="min-h-32 rounded-2xl border p-3 text-black" />
-        <select name="urgency" required className="rounded-2xl border p-3 text-black">
-          <option value="NORMAL">ปกติ</option>
-          <option value="URGENT">เร่งด่วน</option>
-          <option value="CRITICAL">วิกฤต</option>
-        </select>
+        <label data-form-field>
+          <span data-field-caption>หัวข้อปัญหา</span>
+          <input name="problemTitle" required placeholder="หัวข้อปัญหา" className="rounded-2xl border p-3 text-black" data-form-control />
+        </label>
+        <label data-form-field>
+          <span data-field-caption>รายละเอียดปัญหา</span>
+          <textarea name="problemDetail" required placeholder="รายละเอียดปัญหา" className="min-h-32 rounded-2xl border p-3 text-black" data-form-control />
+        </label>
+        <label data-form-field>
+          <span data-field-caption>ความเร่งด่วน</span>
+          <select name="urgency" required className="rounded-2xl border p-3 text-black" data-form-control>
+            <option value="NORMAL">ปกติ</option>
+            <option value="URGENT">เร่งด่วน</option>
+            <option value="CRITICAL">วิกฤต</option>
+          </select>
+        </label>
         <RequestSubmitButton />
       </form>
     </RequestShell>
@@ -123,7 +147,7 @@ export async function RequestPageContent({ error, plantCode }: { error?: string 
 }
 
 function RequestShell({ signedIn, children }: { signedIn: boolean; children: React.ReactNode }) {
-  if (signedIn) return <AppShell>{children}</AppShell>;
+  if (signedIn) return <AppShell moduleWorkspace>{children}</AppShell>;
 
   return (
     <main>

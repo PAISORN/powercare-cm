@@ -160,23 +160,26 @@ export function OrganizationSiteMap({
           <p className="mt-1 text-sm text-[var(--muted)]">คลิกกล่องในผังเพื่อไปยัง Organization, Site หรือ User ที่เกี่ยวข้อง</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
-          <select
-            aria-label="View selector"
-            className={`min-h-10 rounded-lg px-3 text-sm font-bold text-[var(--ink)] ${minimalControl}`}
-            onChange={(event) => setViewMode(event.target.value as ViewMode)}
-            value={viewMode}
-          >
-            <option value="horizontal">Horizontal</option>
-            <option value="vertical">Vertical</option>
-          </select>
-          <label className="relative min-w-0 flex-1 md:w-72 md:flex-none">
+          <label data-form-field>
+            <span data-field-caption aria-hidden="true">View selector</span>
+            <select
+              aria-label="View selector"
+              className={`min-h-10 rounded-lg px-3 text-sm font-bold text-[var(--ink)] ${minimalControl}`}
+              onChange={(event) => setViewMode(event.target.value as ViewMode)}
+              value={viewMode} data-form-control
+            >
+              <option value="horizontal">Horizontal</option>
+              <option value="vertical">Vertical</option>
+            </select>
+          </label>
+          <label className="relative min-w-0 flex-1 md:w-72 md:flex-none" data-form-field><span data-field-caption aria-hidden="true">Search organization, site, or user</span>
             <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" size={16} />
             <input
               aria-label="Search organization, site, or user"
               className={`min-h-10 w-full rounded-lg pl-9 pr-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] ${minimalControl}`}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search organization, site, or user"
-              value={query}
+              value={query} data-form-control
             />
           </label>
           <ToolbarButton active={activeOnly} label="Filter active" onClick={() => setActiveOnly((value) => !value)}>

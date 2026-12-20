@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CircleDot, Globe2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleDot, Globe2, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { WorkspaceArtwork } from "../workspace-artwork";
 
 export type PmCheckSheetTreeItem = {
   id: string;
@@ -20,6 +21,14 @@ export type PmCheckSheetTreeSystem = {
   name: string;
   branches: PmCheckSheetTreeItem[];
 };
+
+function filterBranches(items: PmCheckSheetTreeItem[], query: string): PmCheckSheetTreeItem[] {
+  return items.flatMap((item) => {
+    if (`${item.code} ${item.name} ${item.assetType}`.toLocaleLowerCase().includes(query)) return [item];
+    const children = filterBranches(item.children, query);
+    return children.length ? [{ ...item, children }] : [];
+  });
+}
 
 export function PmCheckSheetTree({
   systems,
@@ -55,6 +64,15 @@ export function PmCheckSheetTree({
     return keys;
   }, [review, selectedAssetId, systems]);
   const [expanded, setExpanded] = useState<Set<string>>(() => selectedPath);
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLocaleLowerCase();
+  const visibleSystems = query ? systems.flatMap((system) => {
+    if (`${system.code} ${system.name}`.toLocaleLowerCase().includes(query)) return [system];
+    const branches = filterBranches(system.branches, query);
+    return branches.length ? [{ ...system, branches }] : [];
+  }) : systems;
+  const visibleReview = query ? filterBranches(review, query) : review;
+  const openBranches = query ? new Set(expandable) : expanded;
   useEffect(() => {
     if (!selectedPath.size) return;
     setExpanded((current) => new Set([...current, ...selectedPath]));
@@ -68,45 +86,43 @@ export function PmCheckSheetTree({
     });
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-label="Assets Tree สำหรับ PM Check Sheet">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
-        <div>
-          <p className="text-sm font-black text-slate-900">Assets Tree</p>
-          <p className="text-xs text-slate-500">เลือก Asset เพื่อกำหนดแบบฟอร์ม PM</p>
-        </div>
+    <section className="dashboard-workspace-panel grid gap-3" aria-label="Assets Tree สำหรับ PM Check Sheet">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="pm-ui-title"><WorkspaceArtwork name="assets" placement="icon" />Assets Tree</h2>
         <div className="flex gap-2">
-          <button className={treeButton} onClick={() => setExpanded(new Set(expandable))} type="button"><PanelLeftOpen size={15}/>ขยาย</button>
-          <button className={treeButton} onClick={() => setExpanded(new Set())} type="button"><PanelLeftClose size={15}/>ย่อ</button>
+          <button className={treeButton} disabled={Boolean(query)} onClick={() => setExpanded(new Set(expandable))} type="button"><PanelLeftOpen aria-hidden="true" size={15}/>ขยาย</button>
+          <button className={treeButton} disabled={Boolean(query)} onClick={() => setExpanded(new Set())} type="button"><PanelLeftClose aria-hidden="true" size={15}/>ย่อ</button>
         </div>
       </div>
-      <div className="max-h-[calc(100vh-15rem)] overflow-auto p-2" role="tree">
-        {systems.map((system) => {
+      <label className="pm-ui-search" data-form-field><span data-field-caption aria-hidden="true">ค้นหา Asset</span><Search aria-hidden="true" size={17} /><input aria-label="ค้นหา Asset" placeholder="ค้นหา Asset" type="search" value={search} onChange={(event) => setSearch(event.target.value)} data-form-control /></label>
+      <div className="pm-check-tree" role="tree">
+        {visibleSystems.map((system) => {
           const key = `system:${system.id}`;
-          const open = expanded.has(key);
+          const open = openBranches.has(key);
           return <div className="mb-1" key={system.id}>
-            <button aria-expanded={open} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-left font-bold text-violet-900 hover:bg-violet-50" onClick={() => toggle(key)} type="button">
-              {open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}<Globe2 className="text-violet-500" size={16}/><span className="truncate">{system.code} · {system.name}</span>
+            <button aria-expanded={open} disabled={Boolean(query)} className="flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-left text-sm font-bold text-[var(--ink)] hover:bg-[var(--soft)]" onClick={() => toggle(key)} type="button">
+              {open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}<Globe2 className="text-[var(--primary)]" size={16}/><span className="wrap-anywhere">{system.code} · {system.name}</span>
             </button>
-            {open ? <TreeItems items={system.branches} expanded={expanded} onToggle={toggle} selectedAssetId={selectedAssetId} depth={1}/> : null}
+            {open ? <TreeItems items={system.branches} expanded={openBranches} onToggle={query ? undefined : toggle} selectedAssetId={selectedAssetId} depth={1}/> : null}
           </div>;
         })}
-        {review.length ? <div className="mt-2 border-t border-amber-200 pt-2"><p className="px-3 py-2 text-xs font-black text-amber-700">รอตรวจสอบโครงสร้าง</p><TreeItems items={review} expanded={expanded} onToggle={toggle} selectedAssetId={selectedAssetId} depth={0}/></div> : null}
-        {!systems.length && !review.length ? <p className="p-8 text-center text-sm text-slate-500">ยังไม่พบ Asset</p> : null}
+        {visibleReview.length ? <div className="mt-2 border-t border-amber-200 pt-2"><p className="px-3 py-2 text-xs font-black text-amber-700">รอตรวจสอบโครงสร้าง</p><TreeItems items={visibleReview} expanded={openBranches} onToggle={query ? undefined : toggle} selectedAssetId={selectedAssetId} depth={0}/></div> : null}
+        {!visibleSystems.length && !visibleReview.length ? <p className="dashboard-workspace-empty">ยังไม่พบ Asset</p> : null}
       </div>
     </section>
   );
 }
 
-function TreeItems({ items, expanded, onToggle, selectedAssetId, depth }: { items: PmCheckSheetTreeItem[]; expanded: Set<string>; onToggle: (key: string) => void; selectedAssetId?: string; depth: number }) {
+function TreeItems({ items, expanded, onToggle, selectedAssetId, depth }: { items: PmCheckSheetTreeItem[]; expanded: Set<string>; onToggle?: (key: string) => void; selectedAssetId?: string; depth: number }) {
   return <>{items.map((item) => {
     const key = `asset:${item.id}`;
     const open = expanded.has(key);
     const selected = selectedAssetId === item.id;
     return <div key={item.id} role="treeitem" aria-selected={selected}>
-      <div className={`flex min-h-12 items-center rounded-xl pr-2 ${selected ? "bg-emerald-50 ring-1 ring-emerald-300" : "hover:bg-slate-50"}`} style={{ paddingLeft: `${depth * 18 + 4}px` }}>
-        {item.children.length ? <button aria-label={`${open ? "ย่อ" : "ขยาย"} ${item.code}`} className="grid size-8 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-white" onClick={() => onToggle(key)} type="button">{open ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button> : <span className="size-8 shrink-0"/>}
-        <CircleDot className={selected ? "text-emerald-600" : "text-slate-400"} size={15}/>
-        <Link className="ml-2 min-w-0 flex-1 py-2 focus-visible:outline-none" href={item.href} scroll={false}>
+      <div className="pm-check-tree-item" data-selected={selected || undefined} style={{ paddingInlineStart: `${Math.min(depth, 6) * 14 + 4}px` }}>
+        {item.children.length ? <button aria-label={`${open ? "ย่อ" : "ขยาย"} ${item.code}`} className="grid size-7 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-white" disabled={!onToggle} onClick={() => onToggle?.(key)} type="button">{open ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}</button> : <span className="size-7 shrink-0"/>}
+        <CircleDot className={selected ? "text-[var(--primary)]" : "text-slate-400"} size={15}/>
+        <Link aria-current={selected ? "page" : undefined} className="ml-2 min-w-0 flex-1 py-2" href={item.href} prefetch={false} scroll={false}>
           <span className="block truncate text-sm font-bold text-slate-900">{item.code} · {item.name}</span>
           <span className="block truncate text-[11px] text-slate-500">{item.level}{item.assetType ? ` · ${item.assetType}` : ""}</span>
         </Link>

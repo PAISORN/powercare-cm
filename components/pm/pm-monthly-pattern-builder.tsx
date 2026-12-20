@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronDown, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 type Target = { id: string; label: string; active: boolean };
@@ -29,6 +29,7 @@ const weekdays = [
   { value: 6, label: "Saturday" },
   { value: 7, label: "Sunday" },
 ] as const;
+const weekdayNames = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
 
 function itemKey(weekNumber: number, dayOfWeek: number, targetId: string) {
   return `${weekNumber}:${dayOfWeek}:${targetId}`;
@@ -70,6 +71,7 @@ export function PmMonthlyPatternBuilder({
   const [pendingDay, setPendingDay] = useState(1);
   const [pendingTargets, setPendingTargets] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [patternSearch, setPatternSearch] = useState("");
 
   const targetLabels = useMemo(
     () => new Map(targets.map((target) => [target.id, target.label])),
@@ -88,6 +90,12 @@ export function PmMonthlyPatternBuilder({
       : activeTargets;
   }, [activeTargets, query]);
   const targetType = pmBy === "SYSTEM" ? "System" : "Zone / Area";
+  const patternQuery = patternSearch.trim().toLocaleLowerCase();
+  const visibleWeeks = weekNumbers.filter((weekNumber) => {
+    if (!patternQuery || `week ${weekNumber}`.includes(patternQuery)) return true;
+    const matchesWeek = modes[weekNumber] === "REPEAT_WEEK_1" ? 1 : weekNumber;
+    return items.some((item) => item.weekNumber === matchesWeek && targetLabels.get(item.targetId)?.toLocaleLowerCase().includes(patternQuery));
+  });
   const configuredWeeks = weekNumbers.filter(
     (weekNumber) =>
       modes[weekNumber] === "NO_PM" || modes[weekNumber] === "REPEAT_WEEK_1" ||
@@ -204,8 +212,8 @@ export function PmMonthlyPatternBuilder({
               เลือกหลาย {targetType} จากจุดเดียว แล้วส่งไปยัง Week ที่ต้องการ
             </p>
           </div>
-          <label className="grid gap-1.5 text-sm font-bold">
-            กรณีเดือนมี Week 5
+          <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+            <span data-field-caption>กรณีเดือนมี Week 5</span>
             <select
               className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
               value={modes[5] === "REPEAT_WEEK_1" ? "REPEAT_WEEK_1" : modes[5] === "ASSIGNMENTS" ? "CUSTOM" : "NO_PM"}
@@ -213,7 +221,7 @@ export function PmMonthlyPatternBuilder({
                 const mode = event.target.value === "CUSTOM" ? "ASSIGNMENTS" : event.target.value;
                 setModes(current => ({ ...current, 5: mode }));
                 if (mode !== "ASSIGNMENTS") setItems(current => current.filter(item => item.weekNumber !== 5));
-              }}
+              }} data-form-control
             >
               <option value="NO_PM">No PM</option>
               <option value="REPEAT_WEEK_1">Repeat Week 1</option>
@@ -224,13 +232,13 @@ export function PmMonthlyPatternBuilder({
 
         <div className="grid gap-4 p-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <label className="grid gap-1.5 text-sm font-bold">
-              1. เพิ่มไปยังสัปดาห์
+            <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+              <span data-field-caption>1. เพิ่มไปยังสัปดาห์</span>
               <select
                 aria-label="Destination week"
                 className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
                 onChange={(event) => setPendingWeek(Number(event.target.value))}
-                value={pendingWeek}
+                value={pendingWeek} data-form-control
               >
                 {weekNumbers.map((weekNumber) => (
                   <option key={weekNumber} value={weekNumber}>
@@ -239,13 +247,13 @@ export function PmMonthlyPatternBuilder({
                 ))}
               </select>
             </label>
-            <label className="grid gap-1.5 text-sm font-bold">
-              2. วันที่ดำเนินการ
+            <label className="grid gap-1.5 text-sm font-bold" data-form-field>
+              <span data-field-caption>2. วันที่ดำเนินการ</span>
               <select
                 aria-label="Assignment weekday"
                 className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-slate-900"
                 onChange={(event) => setPendingDay(Number(event.target.value))}
-                value={pendingDay}
+                value={pendingDay} data-form-control
               >
                 {weekdays.map((day) => (
                   <option key={day.value} value={day.value}>
@@ -264,8 +272,8 @@ export function PmMonthlyPatternBuilder({
 
           <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-3">
             <div className="flex flex-wrap items-end justify-between gap-2">
-              <label className="grid min-w-[15rem] flex-1 gap-1.5 text-sm font-bold">
-                3. ค้นหาและเลือก {targetType}
+              <label className="grid min-w-[min(100%,15rem)] flex-1 gap-1.5 text-sm font-bold" data-form-field>
+                <span data-field-caption>ค้นหา {targetType}</span>
                 <span className="relative">
                   <Search
                     aria-hidden="true"
@@ -278,7 +286,7 @@ export function PmMonthlyPatternBuilder({
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder={`ค้นหา ${targetType}...`}
                     type="search"
-                    value={query}
+                    value={query} data-form-control
                   />
                 </span>
               </label>
@@ -350,15 +358,20 @@ export function PmMonthlyPatternBuilder({
       </details>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-slate-900">
-        <p className="text-sm text-slate-600">เลือก Week เพื่อเพิ่ม ลบ หรือแก้รายการ</p>
+        <label className="pm-ui-search min-w-[min(100%,16rem)]" data-form-field><span data-field-caption aria-hidden="true">{`ค้นหา ${targetType} ในต้นแบบ`}</span>
+          <Search aria-hidden="true" size={17} />
+          <input aria-label={`ค้นหา ${targetType} ในต้นแบบ`} placeholder={`ค้นหา ${targetType} ในต้นแบบ`} type="search" value={patternSearch} onChange={(event) => setPatternSearch(event.target.value)} data-form-control />
+        </label>
         <p className="text-sm font-bold text-slate-700">
           ตั้งค่าแล้ว {configuredWeeks} / 5 Weeks
         </p>
       </div>
 
-      <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200" data-pm-pattern-week-grid>
+      <div className="grid gap-2" data-pm-pattern-week-grid>
+        {!visibleWeeks.length ? <p className="dashboard-workspace-empty">ไม่พบรายการในต้นแบบที่ตรงกับคำค้น</p> : null}
         {weekNumbers.map((weekNumber) => (
           <WeekCard
+            hidden={!visibleWeeks.includes(weekNumber)}
             items={items}
             key={weekNumber}
             modes={modes}
@@ -392,6 +405,7 @@ export function PmMonthlyPatternBuilder({
 }
 
 function WeekCard({
+  hidden,
   items,
   modes,
   onAdd,
@@ -405,6 +419,7 @@ function WeekCard({
   targetLabels,
   weekNumber,
 }: {
+  hidden: boolean;
   items: Item[];
   modes: Record<number, string>;
   onAdd: (weekNumber: number, dayOfWeek: number, targetIds: string[]) => void;
@@ -425,32 +440,32 @@ function WeekCard({
   const noPm = modes[weekNumber] === "NO_PM";
   const repeat = modes[weekNumber] === "REPEAT_WEEK_1";
   const [adding, setAdding] = useState(false);
-  const [expanded, setExpanded] = useState(weekNumber === 1);
+  const [expanded, setExpanded] = useState(false);
   // A reload can display server HTML before React attaches the accordion handler.
   // Keep its trigger disabled until hydration so the first click is not lost.
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
 
   return (
-    <section aria-label={`Pattern Week ${weekNumber}`} data-pm-pattern-week={weekNumber} className="min-w-0 overflow-hidden bg-white text-slate-900">
+    <section hidden={hidden} aria-label={`Pattern Week ${weekNumber}`} data-pm-pattern-week={weekNumber} className="min-w-0 overflow-hidden rounded-xl border border-[var(--line)] bg-white text-[var(--ink)]">
       {!repeat ? <input
         name="monthlyWeekMode"
         type="hidden"
         value={`${weekNumber}:${modes[weekNumber]}`}
       /> : null}
       <div className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2 ${expanded ? "border-b border-slate-200 bg-slate-50/60" : ""}`}>
-        <button type="button" disabled={!hydrated} aria-expanded={expanded} aria-controls={`pm-pattern-week-body-${weekNumber}`} aria-label={`รายการ Week ${weekNumber}`} onClick={() => setExpanded(current => !current)} className="flex min-h-11 flex-1 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-emerald-600">
-          <ChevronDown aria-hidden="true" size={18} className={expanded ? "text-emerald-700" : "-rotate-90 text-slate-500"} />
-          <div>
-            <p className="font-extrabold">Week {weekNumber}</p>
-            <p className="text-xs text-slate-500">
-              {repeat ? "ตามรายการ Week 1" : noPm
-                ? "กำหนดเป็น No PM"
-                : weekItems.length
-                  ? `${weekItems.length} PM Assignment`
-                  : "ยังไม่ได้ตั้งค่า"}
-            </p>
-          </div>
+        <button type="button" disabled={!hydrated} aria-expanded={expanded} aria-controls={`pm-pattern-week-body-${weekNumber}`} aria-label={`รายการ Week ${weekNumber}`} onClick={() => setExpanded(current => !current)} className="pm-pattern-week-heading">
+          <strong className="pm-pattern-week-name">Week {weekNumber}</strong>
+          <span className="pm-pattern-week-summary">
+            {weekItems.length ? weekItems.slice(0, 2).map((item) => (
+              <span key={item.key} className="flex min-w-0 items-center gap-1.5">
+                <CalendarDays aria-hidden="true" className="shrink-0 text-[var(--primary)]" size={16} />
+                <span className="wrap-anywhere">{weekdayNames[item.dayOfWeek - 1]} · {targetLabels.get(item.targetId) ?? item.targetId}</span>
+              </span>
+            )) : <span>{repeat ? "ตามรายการ Week 1" : noPm ? "No PM" : "ยังไม่ได้ตั้งค่า"}</span>}
+            {weekItems.length > 2 ? <span className="pm-ui-badge">+{weekItems.length - 2}</span> : null}
+          </span>
+          {expanded ? <ChevronDown aria-hidden="true" size={16} /> : <Pencil aria-hidden="true" size={15} />}
         </button>
         <div
           aria-label={`Week ${weekNumber} mode`}
@@ -489,45 +504,54 @@ function WeekCard({
                 key={item.key}
               >
                 <div className="min-w-0 sm:col-span-full xl:col-span-1">
-                  <select aria-label={`เปลี่ยนเป้าหมาย ${targetLabels.get(item.targetId)} Week ${weekNumber} ลำดับ ${index + 1}`}
-                    className="min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 font-bold text-slate-900"
-                    value={item.targetId} onChange={event => onUpdate(item.key, { targetId: event.target.value })}>
-                    {targets.filter(target => target.active || target.id === item.targetId).map(target => <option key={target.id} value={target.id}>{target.label}</option>)}
-                  </select>
+                  <label data-form-field className="w-full min-w-0">
+                    <span data-field-caption aria-hidden="true">{`เปลี่ยนเป้าหมาย ${targetLabels.get(item.targetId)} Week ${weekNumber} ลำดับ ${index + 1}`}</span>
+                    <select aria-label={`เปลี่ยนเป้าหมาย ${targetLabels.get(item.targetId)} Week ${weekNumber} ลำดับ ${index + 1}`}
+                      className="min-h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 font-bold text-slate-900"
+                      value={item.targetId} onChange={event => onUpdate(item.key, { targetId: event.target.value })} data-form-control>
+                      {targets.filter(target => target.active || target.id === item.targetId).map(target => <option key={target.id} value={target.id}>{target.label}</option>)}
+                    </select>
+                  </label>
                   <p className="mt-0.5 text-xs text-slate-500">ลำดับ {index + 1}</p>
                 </div>
-                <select
-                  aria-label={`Move ${targetLabels.get(item.targetId)} to weekday`}
-                  className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-slate-900"
-                  onChange={(event) =>
-                    onUpdate(item.key, { dayOfWeek: Number(event.target.value) })
-                  }
-                  value={item.dayOfWeek}
-                >
-                  {weekdays.map((day) => (
-                    <option key={day.value} value={day.value}>
-                      {day.label}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label={`Move ${targetLabels.get(item.targetId)} to week`}
-                  className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-slate-900"
-                  onChange={(event) =>
-                    onUpdate(item.key, { weekNumber: Number(event.target.value) })
-                  }
-                  value={item.weekNumber}
-                >
-                  {weekNumbers.map((value) => (
-                    <option
-                      disabled={modes[value] === "NO_PM" || modes[value] === "REPEAT_WEEK_1"}
-                      key={value}
-                      value={value}
-                    >
-                      Week {value}
-                    </option>
-                  ))}
-                </select>
+                <label data-form-field>
+                  <span data-field-caption aria-hidden="true">{`Move ${targetLabels.get(item.targetId)} to weekday`}</span>
+                  <select
+                    aria-label={`Move ${targetLabels.get(item.targetId)} to weekday`}
+                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-slate-900"
+                    onChange={(event) =>
+                      onUpdate(item.key, { dayOfWeek: Number(event.target.value) })
+                    }
+                    value={item.dayOfWeek} data-form-control
+                  >
+                    {weekdays.map((day) => (
+                      <option key={day.value} value={day.value}>
+                        {day.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label data-form-field>
+                  <span data-field-caption aria-hidden="true">{`Move ${targetLabels.get(item.targetId)} to week`}</span>
+                  <select
+                    aria-label={`Move ${targetLabels.get(item.targetId)} to week`}
+                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-2 text-slate-900"
+                    onChange={(event) =>
+                      onUpdate(item.key, { weekNumber: Number(event.target.value) })
+                    }
+                    value={item.weekNumber} data-form-control
+                  >
+                    {weekNumbers.map((value) => (
+                      <option
+                        disabled={modes[value] === "NO_PM" || modes[value] === "REPEAT_WEEK_1"}
+                        key={value}
+                        value={value}
+                      >
+                        Week {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <div className="flex justify-end gap-1">
                   <IconButton label={`Move ${targetLabels.get(item.targetId)} up`} onClick={() => onReorder(item.key, -1)}>
                     <ArrowUp aria-hidden="true" size={16} />
@@ -580,10 +604,13 @@ function WeekInlineComposer({ weekNumber, targetType, targets, items, onAdd }: {
   const allVisible = visible.length > 0 && visible.every(target => selectedIds.includes(target.id));
   return <div id={`pattern-week-add-${weekNumber}`} className="grid min-w-0 gap-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
     <p className="text-sm font-extrabold">เพิ่มรายการใน Week {weekNumber}</p>
-    <label className="grid gap-1 text-sm font-bold">วันที่ดำเนินการ<select aria-label={`วันเพิ่ม PM Week ${weekNumber}`} className="min-h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base sm:text-sm" value={day} onChange={event => { setDay(Number(event.target.value)); setSelected([]); }}>
+    <label className="grid gap-1 text-sm font-bold" data-form-field><span data-field-caption>วันที่ดำเนินการ</span><select aria-label={`วันเพิ่ม PM Week ${weekNumber}`} className="min-h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base sm:text-sm" value={day} onChange={event => { setDay(Number(event.target.value)); setSelected([]); }} data-form-control>
       {weekdays.map(weekday => <option key={weekday.value} value={weekday.value}>{weekday.label}</option>)}
     </select></label>
-    <label className="grid gap-1 text-sm font-bold">ค้นหา {targetType}<input type="search" aria-label={`ค้นหาเป้าหมาย Pattern Week ${weekNumber}`} className="min-h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base sm:text-sm" value={search} onChange={event => setSearch(event.target.value)} placeholder={`ค้นหา ${targetType}...`} /></label>
+    <label className="grid gap-1 text-sm font-bold" data-form-field>
+      <span data-field-caption>ค้นหา {targetType}</span>
+      <input type="search" aria-label={`ค้นหาเป้าหมาย Pattern Week ${weekNumber}`} className="min-h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-base sm:text-sm" value={search} onChange={event => setSearch(event.target.value)} placeholder={`ค้นหา ${targetType}...`} data-form-control />
+    </label>
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"><span>ไม่แสดงรายการที่มีแล้วในวันที่เลือก</span><button type="button" disabled={!visible.length} className="min-h-11 px-2 font-bold text-emerald-700 disabled:opacity-40" onClick={() => setSelected(current => allVisible ? current.filter(id => !visible.some(target => target.id === id)) : Array.from(new Set([...current, ...visible.map(target => target.id)])))}>{allVisible ? "ยกเลิกที่ค้นหาทั้งหมด" : "เลือกที่ค้นหาทั้งหมด"}</button></div>
     <div role="group" aria-label={`เลือก PM Pattern Week ${weekNumber}`} className="grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2">
       {visible.map(target => <label key={target.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><input type="checkbox" checked={selectedIds.includes(target.id)} onChange={() => setSelected(current => current.includes(target.id) ? current.filter(id => id !== target.id) : [...current, target.id])} className="size-4 shrink-0 accent-emerald-600" /><span className="min-w-0 break-words">{target.label}</span></label>)}

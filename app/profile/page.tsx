@@ -1,3 +1,4 @@
+import { WorkspaceArtwork } from "../../components/workspace-artwork";
 import { BadgeCheck, Camera, ClipboardList, IdCard, LockKeyhole, PenLine, ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { ProfilePasswordForm } from "../../components/profile-password-form";
@@ -132,7 +133,7 @@ export default async function ProfilePage({
                   <UserAvatar fullName={user.fullName} hasPhoto={Boolean(user.profilePhoto)} size="xl" userId={user.id} version={user.profilePhoto?.updatedAt.getTime()} />
                 </div>
                 <div className="min-w-0 pb-2 sm:pb-3">
-                  <h1 className="text-2xl font-extrabold sm:text-3xl">{user.fullName}</h1>
+                  <h1 className="text-2xl font-extrabold sm:text-3xl"><WorkspaceArtwork name="team" placement="title" />{user.fullName}</h1>
                   <p className="mt-1 text-sm font-semibold text-[var(--muted)]">@{user.username}</p>
                 </div>
               </div>

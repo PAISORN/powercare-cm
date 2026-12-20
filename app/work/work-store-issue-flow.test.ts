@@ -14,7 +14,7 @@ describe("work detail store issue flow", () => {
     expect(source).toContain("siteSummary={{");
     expect(source).toContain('data-testid="work-store-issue-workspace"');
     expect(source).toContain("STORE_ISSUE_FROM_WORK_DETAIL");
-    expect(source).toContain("mx-auto mt-6 w-full max-w-3xl rounded-lg border border-emerald-500/35");
+    expect(source).toMatch(/role="status">\s*สร้างใบเบิกอะไหล่แล้ว/);
   });
 
   it("passes searchable stock metadata into the embedded store request form", () => {
@@ -45,7 +45,7 @@ describe("work detail store issue flow", () => {
     expect(source).toContain("StoreIssueStatusBadge");
     expect(source).toContain("StoreIssuePanel");
     expect(source).toContain("/dashboardstore/tracking");
-    const operationsContent = source.indexOf('workspaceTab === "operations"');
+    const operationsContent = source.indexOf('hidden={workspaceTab !== "operations"}');
     const issuePanel = source.indexOf("<StoreIssuePanel", operationsContent);
     expect(issuePanel).toBeGreaterThan(operationsContent);
   });

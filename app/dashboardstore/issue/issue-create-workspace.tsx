@@ -30,7 +30,7 @@ export function IssueCreateWorkspace({
   stocks,
 }: IssueCreateWorkspaceProps) {
   return (
-    <section className="mt-6" data-testid="issue-create-workspace">
+    <section data-testid="issue-create-workspace">
       {!issueZones.length ? (
         <div className="mb-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-800 dark:text-amber-200">
           Site นี้ยังไม่มี Applicable Zone ที่เปิดใช้งาน จึงยังสร้างใบเบิกไม่ได้
@@ -46,6 +46,7 @@ export function IssueCreateWorkspace({
           label: `${work.machineName} · ${work.problemTitle}`,
         }))}
         hideHeader
+        inventoryLayout
         initialItemKind={resolveItemKind(requestedItemKind, defaultItemKind)}
         issueZones={issueZones.map((item) => ({
           ...item.zone,

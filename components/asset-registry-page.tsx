@@ -1,16 +1,15 @@
+import type { WorkspaceArtworkName } from "./workspace-artwork";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { DashboardHeading, DashboardMetricBody, DashboardScopeControl } from "./dashboard-workspace";
 import {
-  Boxes,
   CirclePlus,
   Download,
   FolderTree,
-  Gauge,
   List,
   Search,
   Settings2,
+  SlidersHorizontal,
   Upload,
-  Wrench,
 } from "lucide-react";
 import { AdminSiteScopeSelector } from "./admin-site-scope-selector";
 import { assetLevelLabel } from "./asset-hierarchy";
@@ -67,30 +66,18 @@ export function AssetRegistryPage({
   const { listUrl, treeSystems, reviewItems } = model;
   const hierarchy = isAssetHierarchyView(query);
   return (
-    <>
+    <div className="module-workspace">
       <RestoreListPosition storageKey="assets" enabled />
-      {scope.canSelectPlant || scope.canSelectOrganization ? (
-        <div className="mb-6">
-          <AdminSiteScopeSelector
-            scope={scope}
-            title="Asset scope"
-            description="ข้อมูลทะเบียนถูกแยกตาม Site"
-          />
-        </div>
-      ) : null}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[.18em] text-emerald-600">
-            Asset registry
-          </p>
-          <h1 className="mt-2 text-3xl font-black">
-            ทะเบียนเครื่องจักรและอุปกรณ์
-          </h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            ข้อมูลกลางสำหรับเชื่อม Corrective และ Preventive Maintenance
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <DashboardHeading
+        artwork="assets"
+        title="ทะเบียนเครื่องจักรและอุปกรณ์"
+        detail={scope.plant.name}
+        scopeControl={scope.canSelectPlant || scope.canSelectOrganization ? (
+          <DashboardScopeControl>
+            <AdminSiteScopeSelector action="/assets" scope={scope} title="Asset scope" description="ข้อมูลทะเบียนถูกแยกตาม Site" unframed />
+          </DashboardScopeControl>
+        ) : undefined}
+        actions={<>
           <a
             href={`/assets/export?organizationId=${scope.organization.id}&plantId=${scope.plant.id}`}
             className={secondaryButton}
@@ -125,15 +112,15 @@ export function AssetRegistryPage({
               สร้าง Asset
             </Link>
           ) : null}
-        </div>
-      </header>
-      <section className="dashboard-kpi-carousel mt-6 sm:grid-cols-3" aria-label="Asset KPI strip">
-        <Kpi icon={Boxes} label="Assets ทั้งหมด" value={total} tone="emerald" />
-        <Kpi icon={Wrench} label="ปิดซ่อม" value={underRepair} tone="amber" />
-        <Kpi icon={Gauge} label="Critical" value={critical} tone="red" />
+        </>}
+      />
+      <section className="dashboard-workspace-metrics module-metrics-three" aria-label="Asset KPI strip">
+        <Kpi artwork="assets" label="Assets ทั้งหมด" value={total} />
+        <Kpi artwork="cm" label="ปิดซ่อม" value={underRepair} />
+        <Kpi artwork="warning" label="Critical" value={critical} />
       </section>
       <PreserveListPositionForm
-        className="mt-5 grid gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm md:grid-cols-2 xl:grid-cols-4"
+        className="module-filter-panel grid gap-3"
         id="asset-filters"
         storageKey="assets"
         targetId="asset-filters"
@@ -145,156 +132,195 @@ export function AssetRegistryPage({
         />
         <input type="hidden" name="plantId" value={scope.plant.id} />
         <input type="hidden" name="view" value={query.view || "tree"} />
-        <label className="relative">
-          <Search
-            className="absolute left-3 top-3.5 text-[var(--muted)]"
-            size={17}
-          />
-          <input
-            aria-label="ค้นหา Asset"
-            name="search"
-            defaultValue={query.search}
-            className={`${inputClass} w-full pl-10`}
-            placeholder="ค้นหารหัส ชื่อ Tag/KKS Serial ผู้ผลิต รุ่น"
-          />
-        </label>
-        <AutoSubmitSelect
-          aria-label="System"
-          name="systemId"
-          defaultValue={query.systemId}
-          className={inputClass}
-        >
-          <option value="">ทุก System</option>
-          {systems.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.code} · {x.nameEn || x.nameTh}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Asset Type"
-          name="assetTypeId"
-          defaultValue={query.assetTypeId}
-          className={inputClass}
-        >
-          <option value="">ทุก Asset Type</option>
-          {types.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.nameEn || x.nameTh}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Asset Level"
-          name="assetLevel"
-          defaultValue={query.assetLevel}
-          className={inputClass}
-        >
-          <option value="">ทุกระดับ</option>
-          {["MAIN_ASSET", "SUB_ASSET", "PART"].map((x) => (
-            <option key={x} value={x}>
-              {assetLevelLabel(x)}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Discipline"
-          name="discipline"
-          defaultValue={query.discipline}
-          className={inputClass}
-        >
-          <option value="">ทุก Discipline</option>
-          {["Mechanical", "Electrical", "Instrument", "Control"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="เรียงลำดับ"
-          name="sort"
-          defaultValue={query.sort}
-          className={inputClass}
-        >
-          <option value="">รหัส น้อยไปมาก</option>
-          <option value="codeDesc">รหัส มากไปน้อย</option>
-          <option value="name">ชื่อ</option>
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Asset Class"
-          name="assetClassId"
-          defaultValue={query.assetClassId}
-          className={inputClass}
-        >
-          <option value="">ทุก Asset Class</option>
-          {assetClasses.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.nameEn || x.nameTh}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Asset Families"
-          name="familyId"
-          defaultValue={query.familyId}
-          className={inputClass}
-        >
-          <option value="">ทุก Asset Families</option>
-          {families.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.code} · {x.nameEn || x.nameTh || "ไม่ระบุชื่อ"}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Zone"
-          name="zoneId"
-          defaultValue={query.zoneId}
-          className={inputClass}
-        >
-          <option value="">ทุก Area / Zone</option>
-          {zones.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Asset status"
-          name="status"
-          defaultValue={query.status}
-          className={inputClass}
-        >
-          <option value="">ทุกสถานะ</option>
-          {[
-            "IN_SERVICE",
-            "UNDER_REPAIR",
-            "STANDBY",
-            "TEMPORARILY_OUT",
-            "RETIRED",
-          ].map((x) => (
-            <option key={x} value={x}>
-              {assetStatusLabel(x)}
-            </option>
-          ))}
-        </AutoSubmitSelect>
-        <AutoSubmitSelect
-          aria-label="Criticality"
-          name="criticality"
-          defaultValue={query.criticality}
-          className={inputClass}
-        >
-          <option value="">ทุก Criticality</option>
-          {["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </AutoSubmitSelect>
-        <button className={primaryButton}>ค้นหา</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative min-w-[min(100%,15rem)] flex-1" data-form-field><span data-field-caption aria-hidden="true">ค้นหา Asset</span>
+            <Search
+              className="absolute left-3 top-3.5 text-[var(--muted)]"
+              size={17}
+            />
+            <input
+              aria-label="ค้นหา Asset"
+              name="search"
+              defaultValue={query.search}
+              className={`${inputClass} w-full pl-10`}
+              placeholder="ค้นหารหัส ชื่อ Tag/KKS Serial ผู้ผลิต รุ่น" data-form-control
+            />
+          </label>
+          <button className={primaryButton}>ค้นหา</button>
+        </div>
+        <details>
+          <summary className="dashboard-workspace-control cursor-pointer list-none">
+            <SlidersHorizontal aria-hidden="true" size={16} /> ตัวกรองเพิ่มเติม
+          </summary>
+          <div className="mt-3 grid min-w-0 gap-2 md:grid-cols-2 xl:grid-cols-4">
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">System</span>
+              <AutoSubmitSelect
+                aria-label="System"
+                name="systemId"
+                defaultValue={query.systemId}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก System</option>
+                {systems.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.code} · {x.nameEn || x.nameTh}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Asset Type</span>
+              <AutoSubmitSelect
+                aria-label="Asset Type"
+                name="assetTypeId"
+                defaultValue={query.assetTypeId}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก Asset Type</option>
+                {types.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.nameEn || x.nameTh}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Asset Level</span>
+              <AutoSubmitSelect
+                aria-label="Asset Level"
+                name="assetLevel"
+                defaultValue={query.assetLevel}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุกระดับ</option>
+                {["MAIN_ASSET", "SUB_ASSET", "PART"].map((x) => (
+                  <option key={x} value={x}>
+                    {assetLevelLabel(x)}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Discipline</span>
+              <AutoSubmitSelect
+                aria-label="Discipline"
+                name="discipline"
+                defaultValue={query.discipline}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก Discipline</option>
+                {["Mechanical", "Electrical", "Instrument", "Control"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">เรียงลำดับ</span>
+              <AutoSubmitSelect
+                aria-label="เรียงลำดับ"
+                name="sort"
+                defaultValue={query.sort}
+                className={inputClass} data-form-control
+              >
+                <option value="">รหัส น้อยไปมาก</option>
+                <option value="codeDesc">รหัส มากไปน้อย</option>
+                <option value="name">ชื่อ</option>
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Asset Class</span>
+              <AutoSubmitSelect
+                aria-label="Asset Class"
+                name="assetClassId"
+                defaultValue={query.assetClassId}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก Asset Class</option>
+                {assetClasses.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.nameEn || x.nameTh}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Asset Families</span>
+              <AutoSubmitSelect
+                aria-label="Asset Families"
+                name="familyId"
+                defaultValue={query.familyId}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก Asset Families</option>
+                {families.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.code} · {x.nameEn || x.nameTh || "ไม่ระบุชื่อ"}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Zone</span>
+              <AutoSubmitSelect
+                aria-label="Zone"
+                name="zoneId"
+                defaultValue={query.zoneId}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก Area / Zone</option>
+                {zones.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Asset status</span>
+              <AutoSubmitSelect
+                aria-label="Asset status"
+                name="status"
+                defaultValue={query.status}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุกสถานะ</option>
+                {[
+                  "IN_SERVICE",
+                  "UNDER_REPAIR",
+                  "STANDBY",
+                  "TEMPORARILY_OUT",
+                  "RETIRED",
+                ].map((x) => (
+                  <option key={x} value={x}>
+                    {assetStatusLabel(x)}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <label data-form-field>
+              <span data-field-caption aria-hidden="true">Criticality</span>
+              <AutoSubmitSelect
+                aria-label="Criticality"
+                name="criticality"
+                defaultValue={query.criticality}
+                className={inputClass} data-form-control
+              >
+                <option value="">ทุก Criticality</option>
+                {["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+          </div>
+        </details>
       </PreserveListPositionForm>
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--muted)]">พบ {filteredTotal} รายการ</p>
         <div
           aria-label="เลือกรูปแบบการแสดง Assets"
           id="asset-view-toggle"
-          className="flex items-center rounded-full bg-[#4c437e] p-1.5 shadow-[inset_0_1px_3px_rgb(13_27_61_/_28%),0_5px_14px_rgb(13_27_61_/_16%)]"
+          className="module-view-switch"
           role="group"
         >
           <ViewLink
@@ -338,46 +364,24 @@ export function AssetRegistryPage({
       ) : (
         <AssetListTable assets={shown} listUrl={listUrl} />
       )}
-    </>
+    </div>
   );
 }
 const inputClass =
   "min-h-11 rounded-xl border border-[var(--line)] bg-[var(--soft)] px-3 text-sm outline-none focus:border-emerald-500";
-const primaryButton =
-  "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
-const secondaryButton =
-  "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-bold transition hover:bg-[var(--soft)]";
-function Kpi({
-  icon: Icon,
-  label,
-  value,
-  tone,
-}: {
-  icon: typeof Boxes;
+const primaryButton = "dashboard-workspace-control dashboard-workspace-control-primary";
+const secondaryButton = "dashboard-workspace-control";
+
+function Kpi({ artwork, label, value }: {
+  artwork: WorkspaceArtworkName;
   label: string;
   value: number;
-  tone: "emerald" | "amber" | "red";
 }) {
-  const tones = {
-    emerald: "#10b981",
-    amber: "#f59e0b",
-    red: "#ef4444",
-  };
-  return (
-    <div
-      className="dashboard-kpi dashboard-kpi-glow dashboard-kpi-slide relative flex min-h-[148px] items-center gap-4 overflow-hidden rounded-2xl border p-4"
-      style={{ "--kpi-color": tones[tone] } as CSSProperties}
-    >
-      <span className="dashboard-kpi-icon shrink-0">
-        <Icon size={21} />
-      </span>
-      <div>
-        <p className="text-sm text-[var(--muted)]">{label}</p>
-        <p className="text-2xl font-black">{value}</p>
-      </div>
-    </div>
-  );
+  return <div className="dashboard-workspace-metric">
+    <DashboardMetricBody label={label} value={value} artwork={artwork} />
+  </div>;
 }
+
 function ViewLink({
   active,
   href,
@@ -395,10 +399,10 @@ function ViewLink({
       aria-label={label}
       href={href}
       scroll={false}
-      className={`flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-black outline-none transition-[width,background-color,color,box-shadow] duration-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#4c437e] ${active ? "w-36 bg-white text-[#4c437e] shadow-sm" : "w-12 text-white hover:bg-white/10"}`}
+      className="dashboard-workspace-control"
     >
       <Icon aria-hidden="true" size={18} />
-      <span className={active ? "whitespace-nowrap" : "sr-only"}>{label}</span>
+      <span>{label}</span>
     </Link>
   );
 }
