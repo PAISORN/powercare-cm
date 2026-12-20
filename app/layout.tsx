@@ -10,6 +10,7 @@ import {
   resolveThemePreference,
 } from "../modules/settings/user-preferences";
 import "./globals.css";
+import "./workspace-card-blueprint.css";
 
 export const preferredRegion = "home";
 

@@ -355,6 +355,7 @@ function MetricLink({
     <Link
       aria-label={`${label} ${value} — ${note}`}
       className={`group flex min-h-36 w-[88%] shrink-0 snap-center items-start gap-3 rounded-[1.75rem] border p-4 transition duration-200 hover:-translate-y-1 hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 motion-reduce:transform-none sm:w-auto sm:p-5 ${tones[tone].card}`}
+      data-release-metric={tone}
       data-pm-metric-initial={initialOnMobile ? "true" : undefined}
       href={href}
     >

@@ -199,7 +199,7 @@ function MetricCard({ detail, href, icon, label, tone, value }: { detail: string
   </>;
   const className = "dashboard-kpi dashboard-kpi-slide relative block min-h-[148px] h-full w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--line)] p-4 text-left text-[var(--ink)] shadow-[var(--shadow)] transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] sm:p-5";
   const style = { "--kpi-color": tones[tone] } as React.CSSProperties;
-  return href ? <Link aria-label={`${label} ${value}`} className={`${className} cursor-pointer`} href={href} style={style}>{content}</Link> : <article className={className} style={style}>{content}</article>;
+  return href ? <Link aria-label={`${label} ${value}`} className={`${className} cursor-pointer`} href={href} style={style} data-release-stock-tone={tone}>{content}</Link> : <article className={className} style={style} data-release-stock-tone={tone}>{content}</article>;
 }
 
 function DashboardPanel({ action, children, eyebrow, title }: { action?: { href: string; label: string }; children: React.ReactNode; eyebrow: string; title: string }) {

@@ -49,6 +49,7 @@ export function KpiCard({
       <button
         type="submit"
         className="dashboard-kpi relative block min-h-[148px] h-full w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--line)] p-3 text-left text-[var(--ink)] shadow-[var(--shadow)] transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-2 focus:ring-offset-[var(--bg)] sm:min-h-0 sm:p-5"
+        data-release-cm-status={group}
         style={{ "--kpi-color": color } as React.CSSProperties}
         aria-label={`KPI ${label}`}
       >

@@ -1,0 +1,94 @@
+/* Release the approved presentation on the existing production components.
+   Data, links, and permissions remain owned by the original components. */
+.app-workspace [data-release-work-status="NEW"] { --release-accent: #3e87d5; }
+.app-workspace [data-release-work-status="WAITING_TO_CLAIM"] { --release-accent: #627483; }
+.app-workspace [data-release-work-status="CLAIMED"] { --release-accent: #8563bc; }
+.app-workspace [data-release-work-status="IN_PROGRESS"] { --release-accent: #bc841d; }
+.app-workspace [data-release-work-status="BACKLOG_SHUTDOWN"] { --release-accent: #268b9c; }
+.app-workspace [data-release-work-status="WAITING_TO_CLOSE"] { --release-accent: #6068ad; }
+.app-workspace [data-release-work-status="RETURNED_FOR_CORRECTION"] { --release-accent: #ce6236; }
+.app-workspace [data-release-work-status="CLOSED"] { --release-accent: #339a63; }
+.app-workspace [data-release-work-status="CANCELED"] { --release-accent: #ca566a; }
+.app-workspace [data-release-cm-status="ALL_CM"] { --release-accent: #8563bc; }
+.app-workspace [data-release-cm-status="NEW"] { --release-accent: #3e87d5; }
+.app-workspace [data-release-cm-status="IN_PROCESS"] { --release-accent: #bc841d; }
+.app-workspace [data-release-cm-status="CLOSED"] { --release-accent: #339a63; }
+.app-workspace [data-release-cm-status="CANCELED"] { --release-accent: #ca566a; }
+.app-workspace [data-release-metric="blue"] { --release-accent: #8563bc; }
+.app-workspace [data-release-metric="green"] { --release-accent: #339a63; }
+.app-workspace [data-release-metric="violet"] { --release-accent: #268b9c; }
+.app-workspace [data-release-metric="amber"] { --release-accent: #bc841d; }
+.app-workspace [data-release-metric="red"] { --release-accent: #ca566a; }
+.app-workspace [data-release-member-metric="members"] { --release-accent: #8563bc; }
+.app-workspace [data-release-member-metric="active"] { --release-accent: #bc841d; }
+.app-workspace [data-release-member-metric="closed"] { --release-accent: #339a63; }
+.app-workspace [data-release-stock-tone="blue"] { --release-accent: #8563bc; }
+.app-workspace [data-release-stock-tone="emerald"] { --release-accent: #339a63; }
+.app-workspace [data-release-stock-tone="violet"] { --release-accent: #268b9c; }
+.app-workspace [data-release-stock-tone="amber"] { --release-accent: #bc841d; }
+.app-workspace [data-release-stock-tone="rose"] { --release-accent: #3e87d5; }
+
+@media screen and (forced-colors: none) {
+  html:not([data-theme="night"]) .app-workspace { --release-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='grid' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M16 0H0V16' fill='none' stroke='%23318997' stroke-width='1'/%3E%3C/pattern%3E%3ClinearGradient id='fade' x1='0' x2='100%25' y1='0' y2='30%25'%3E%3Cstop offset='0' stop-color='black'/%3E%3Cstop offset='.32' stop-color='%234e4e4e'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='edge'%3E%3Crect width='240' height='112' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='240' height='112' fill='url(%23grid)' opacity='.24' mask='url(%23edge)'/%3E%3C/svg%3E"); --release-metric-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 112' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='grid' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Cpath d='M16 0H0V16' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/pattern%3E%3ClinearGradient id='fade' x1='0' x2='100%25' y1='0' y2='30%25'%3E%3Cstop offset='0' stop-color='black'/%3E%3Cstop offset='.32' stop-color='%234e4e4e'/%3E%3Cstop offset='1' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='edge'%3E%3Crect width='240' height='112' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='240' height='112' fill='url(%23grid)' opacity='.24' mask='url(%23edge)'/%3E%3C/svg%3E"); }
+
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]) {
+    --ink: #0d1b3d;
+    --muted: #52667a;
+    --release-card-accent: var(--release-accent, var(--kpi-color, #268b9c));
+    --release-card-width: min(62%, 15rem);
+    position: relative;
+    isolation: isolate;
+    color: var(--ink) !important;
+    background: linear-gradient(to left, color-mix(in srgb, var(--release-card-accent) 20%, transparent), transparent)
+      right top / var(--release-card-width) 100% no-repeat #fff !important;
+    border-color: #dbe4ed !important;
+    box-shadow: var(--shadow-sm) !important;
+  }
+
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric])::before,
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]):hover::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: auto;
+    height: auto;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--release-card-accent);
+    mask: var(--release-metric-grid) right top / var(--release-card-width) 100% no-repeat;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric])::after { content: none; }
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]) .dashboard-kpi-icon,
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]) .pm-jewel-icon { color: var(--release-card-accent); }
+  html:not([data-theme="night"]) .app-workspace .pm-jewel-metric[data-release-metric] [class~="text-white/80"] { color: var(--muted); }
+  html:not([data-theme="night"]) .app-workspace .pm-jewel-metric[data-release-metric] [class~="bg-white/85"] { background-color: var(--release-accent); }
+
+  html:not([data-theme="night"]) .app-workspace :is(.dashboard-panel, .dashboard-glass-card, .dashboard-content-surface, .activity-card-view.group, .activity-board-card) {
+    background-image: var(--release-grid) !important;
+    background-position: right top !important;
+    background-size: min(54%, 15rem) min(100%, 5.5rem) !important;
+    background-repeat: no-repeat !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-workspace :is(.dashboard-kpi-carousel .dashboard-kpi, .pm-jewel-metric[data-release-metric], [data-release-member-metric]):hover,
+  .app-workspace :is(.dashboard-panel, .dashboard-glass-card, .activity-card-view.group, .activity-board-card):hover {
+    translate: none !important;
+    scale: none !important;
+    transform: none !important;
+    filter: none !important;
+    box-shadow: var(--shadow) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  html:not([data-theme="night"]) .app-workspace .dashboard-kpi-carousel .dashboard-kpi .dashboard-kpi-icon > svg {
+    width: 3rem;
+    height: 3rem;
+  }
+}

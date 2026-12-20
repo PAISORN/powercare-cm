@@ -103,7 +103,7 @@ function MetricCard({
   if (href) {
     return (
       <div
-        className="dashboard-kpi-slide relative min-w-0 overflow-visible"
+        className="dashboard-kpi-slide relative min-w-0 overflow-visible" data-release-work-status={status}
         style={{ "--kpi-color": toneColors[tone] } as CSSProperties}
       >
         <StatusKpiNavigation
@@ -123,7 +123,7 @@ function MetricCard({
 
   return (
     <div
-      className="dashboard-kpi-slide relative min-w-0 overflow-visible"
+      className="dashboard-kpi-slide relative min-w-0 overflow-visible" data-release-work-status={status}
       style={{ "--kpi-color": toneColors[tone] } as CSSProperties}
     >
       <div className={className} aria-label={ariaLabel}>

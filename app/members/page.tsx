@@ -183,7 +183,7 @@ function normalizeCategory(value?: string): MemberCategoryFilter | undefined {
 
 function SummaryMetric({ icon: Icon, label, value }: { icon: typeof UsersRound; label: string; value: number }) {
   return (
-    <div className="flex items-center gap-3 bg-[var(--surface)] px-5 py-4">
+    <div className="flex items-center gap-3 bg-[var(--surface)] px-5 py-4" data-release-member-metric={Icon === UsersRound ? "members" : Icon === Wrench ? "active" : "closed"}>
       <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--soft)] text-[var(--primary)]">
         <Icon aria-hidden="true" size={20} />
       </span>
