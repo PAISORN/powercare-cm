@@ -40,6 +40,7 @@ type PageQuery = SparePartsListQuery & {
   plantId?: string;
   saved?: string;
   error?: string;
+  editError?: string;
 };
 
 export default async function SparePartsPage({
@@ -238,7 +239,7 @@ export default async function SparePartsPage({
         >
           <header className="inventory-list-header">
             <h2 className="inventory-section-title"><WorkspaceArtwork name="inventory" placement="icon" />รายการอะไหล่</h2>
-            <span className="text-sm font-semibold text-[var(--muted)]">{new Intl.NumberFormat("th-TH").format(filteredSpareParts.length)} รายการ</span>
+            <span className="text-sm font-semibold text-[var(--muted)]">{filteredSpareParts.length.toLocaleString("th-TH")} รายการ</span>
           </header>
           <div
             aria-hidden="true"
@@ -410,6 +411,7 @@ export default async function SparePartsPage({
             <form action={updateSparePartAction} className="mt-5 grid gap-4">
               <AdminScopeHiddenFields scope={scope} />
               <input name="sparePartId" type="hidden" value={editPart.id} />
+              {query.editError ? <p className="text-sm font-semibold text-red-700" role="alert">{query.editError}</p> : null}
               <label className={labelClass} data-form-field>
                 <span data-field-caption>ชนิดรายการ</span>
                 <select
@@ -483,6 +485,7 @@ export default async function SparePartsPage({
                 </select>
               </label>
               <SparePartClassificationFields
+                allowUnassignedMaterialGroup={!editPart.materialGroupId}
                 categories={partCategories}
                 className={inputClass}
                 defaultCategoryId={editPart.categoryId ?? ""}

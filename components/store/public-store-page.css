@@ -1,13 +1,15 @@
-html:has(> body > .public-store-page) {
+html:has(.public-store-page) {
+  background: #edf3f9;
+  color-scheme: light;
   scrollbar-gutter: auto;
   scrollbar-color: #b9c9da #edf3f9;
 }
 
-html:has(> body > .public-store-page) > body {
+html:has(.public-store-page) > body {
   background: #edf3f9;
 }
 
-html:has(> body > .public-store-page) > body::before {
+html:has(.public-store-page) > body::before {
   display: none;
 }
 

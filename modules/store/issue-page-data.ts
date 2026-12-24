@@ -1,5 +1,7 @@
 import type { Prisma } from "@prisma/client";
+import { subYears } from "date-fns";
 import { db } from "../../lib/db";
+import { bangkokDayWindow, getBangkokDateString } from "../../lib/date-time/bangkok-time";
 import {
   clampIssueTrackingPage,
   ISSUE_TRACKING_PAGE_SIZE,
@@ -35,6 +37,9 @@ export async function loadIssuePageData(input: LoadIssuePageDataInput) {
 }
 
 async function loadIssueRequestData(scope: IssuePageScope) {
+  const today = getBangkokDateString();
+  const previousYear = subYears(new Date(`${today}T12:00:00.000Z`), 1);
+  const { start } = bangkokDayWindow(getBangkokDateString(previousYear));
   const [stocks, issueZones, cmWorks] = await Promise.all([
     db.storeStock.findMany({
       where: {
@@ -82,9 +87,9 @@ async function loadIssueRequestData(scope: IssuePageScope) {
       where: {
         plantId: scope.plantId,
         organizationId: scope.organizationId,
+        createdAt: { gte: start },
       },
-      orderBy: { createdAt: "desc" },
-      take: 100,
+      orderBy: [{ createdAt: "desc" }, { number: "desc" }],
       select: {
         id: true,
         number: true,

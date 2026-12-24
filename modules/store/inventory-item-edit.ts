@@ -45,3 +45,20 @@ function optionalNumber(value: FormDataEntryValue | null) {
   const text = String(value ?? "").trim();
   return text ? Number(text) : null;
 }
+
+export function inventoryItemEditError(error: unknown) {
+  if (error instanceof Error) {
+    if (error.message === "Item Code already exists in this Organization." ||
+        ("code" in error && error.code === "P2002")) {
+      return "Item code นี้มีอยู่แล้วในองค์กร";
+    }
+    if (error.message.startsWith("Item Code may contain")) {
+      return "Item code ต้องขึ้นต้นด้วยตัวอักษรอังกฤษหรือตัวเลข และใช้จุด ขีดล่าง / หรือ - ได้";
+    }
+    if (error.message === "Spare part material group is required." ||
+        error.message.startsWith("Store, spare part type, category, and material group")) {
+      return "กรุณาตรวจสอบคลัง ประเภท หมวดหมู่ และกลุ่มอะไหล่ให้ตรงกัน";
+    }
+  }
+  return "บันทึกรายการไม่สำเร็จ กรุณาตรวจสอบข้อมูลและสิทธิ์การแก้ไข";
+}

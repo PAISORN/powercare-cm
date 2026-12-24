@@ -53,7 +53,7 @@ const input = {
   active: true,
 };
 
-describe("updateSparePart Stock Value policy", () => {
+describe("updateSparePart", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.tx.plant.findFirstOrThrow.mockResolvedValue({ id: "site" });
@@ -114,6 +114,43 @@ describe("updateSparePart Stock Value policy", () => {
       }),
     );
     expect(mocks.tx.auditEvent.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves a revised Item Code for a legacy item without a material group", async () => {
+    const { updateSparePart } = await import("./store-prisma-service");
+    mocks.tx.sparePart.findFirstOrThrow.mockResolvedValueOnce({
+      ...input,
+      id: "part",
+      materialGroupId: null,
+    });
+
+    await updateSparePart(baseActor, scope, "part", {
+      ...input,
+      itemCode: "SEAL-002",
+      materialGroupId: "",
+    });
+
+    expect(mocks.tx.sparePart.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ itemCode: "SEAL-002", materialGroupId: null }),
+      }),
+    );
+  });
+
+  it("requires a material group when reclassifying a legacy item", async () => {
+    const { updateSparePart } = await import("./store-prisma-service");
+    mocks.tx.sparePart.findFirstOrThrow.mockResolvedValueOnce({
+      ...input,
+      id: "part",
+      materialGroupId: null,
+    });
+
+    await expect(updateSparePart(baseActor, scope, "part", {
+      ...input,
+      categoryId: "new-category",
+      materialGroupId: "",
+    })).rejects.toThrow("Spare part material group is required.");
+    expect(mocks.tx.sparePart.update).not.toHaveBeenCalled();
   });
 
   it("keeps the mutation and audit write in the same transaction callback", async () => {

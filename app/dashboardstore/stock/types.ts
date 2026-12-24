@@ -14,6 +14,7 @@ export type StockPageQuery = {
   page?: string;
   saved?: string;
   error?: string;
+  editError?: string;
   importExcel?: string;
   imported?: string;
   importError?: string;

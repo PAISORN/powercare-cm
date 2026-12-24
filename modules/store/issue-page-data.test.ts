@@ -50,6 +50,28 @@ describe("Issue page data loader", () => {
     );
   });
 
+  it("offers the full preceding year of CM references for the selected Site", async () => {
+    vi.setSystemTime(new Date("2026-12-23T18:00:00.000Z"));
+    try {
+      await loadIssuePageData({
+        mode: "create",
+        scope,
+        viewerUserId: "user-1",
+        canReviewAllIssues: false,
+        trackingQuery,
+      });
+
+      const query = mocks.cmWork.findMany.mock.calls[0][0];
+      expect(query.where).toEqual({
+        ...scope,
+        createdAt: { gte: new Date("2025-12-23T17:00:00.000Z") },
+      });
+      expect(query).not.toHaveProperty("take");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("loads only visible tracking rows and clamps the requested page", async () => {
     mocks.sparePartIssue.findMany
       .mockResolvedValueOnce([

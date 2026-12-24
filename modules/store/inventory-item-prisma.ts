@@ -106,7 +106,6 @@ export async function updateSparePart(
 ) {
   requireStorePermission(actor, PermissionKey.MANAGE_SPARE_PARTS);
   assertActorStoreScope(actor, scope);
-  const normalized = normalizeSparePartInput(input);
 
   return runStoreMutation(actor.id, scope, async (tx) => {
     const existing = await tx.sparePart.findFirstOrThrow({
@@ -127,6 +126,10 @@ export async function updateSparePart(
     });
     if (!hasInventoryResponsibility(actor, existing.itemKind))
       throw new Error("No management scope for this inventory type.");
+    const normalized = normalizeSparePartInput(
+      input,
+      existing.materialGroupId === null && input.categoryId.trim() === existing.categoryId,
+    );
     if (
       normalized.itemKind !== existing.itemKind &&
       actor.role !== RoleName.ADMIN
@@ -154,7 +157,7 @@ export async function updateSparePart(
         description: normalized.description,
         unit: normalized.unit,
         categoryId: normalized.categoryId,
-        materialGroupId: normalized.materialGroupId,
+        materialGroupId: normalized.materialGroupId || null,
         typeId: normalized.typeId,
         defaultStoreId: normalized.defaultStoreId,
         minStock: normalized.minStock,
@@ -168,7 +171,7 @@ export async function updateSparePart(
           : existing.latestUnitPrice,
         active: normalized.active,
       },
-      select: { id: true, code: true, name: true },
+      select: { id: true, code: true, itemCode: true, name: true },
     });
     return {
       value: updated,
@@ -176,7 +179,7 @@ export async function updateSparePart(
         entityType: "SparePart",
         entityId: updated.id,
         action: "UPDATE_SPARE_PART",
-        after: { code: updated.code, name: updated.name },
+        after: { code: updated.code, itemCode: updated.itemCode, name: updated.name },
       },
     };
   });
@@ -247,7 +250,7 @@ async function assertSparePartMasterData(
       },
       select: { id: true },
     }),
-    tx.sparePartMaterialGroup.findFirst({
+    input.materialGroupId ? tx.sparePartMaterialGroup.findFirst({
       where: {
         id: input.materialGroupId,
         categoryId: input.categoryId,
@@ -257,7 +260,7 @@ async function assertSparePartMasterData(
           : { active: true }),
       },
       select: { id: true },
-    }),
+    }) : null,
     tx.sparePartType.findFirst({
       where: {
         id: input.typeId,
@@ -277,7 +280,7 @@ async function assertSparePartMasterData(
       select: { id: true },
     }),
   ]);
-  if (!category || !materialGroup || !type || !store) {
+  if (!category || (input.materialGroupId && !materialGroup) || !type || !store) {
     throw new Error(
       "Store, spare part type, category, and material group must be active, related, and belong to the selected Site.",
     );

@@ -175,7 +175,7 @@ export function IssueRequestContextSection({
                     required
                   >
                     <option disabled value="">
-                      ค้นหาและเลือกเลขที่ CM
+                      เลือกเลขที่ CM ย้อนหลัง 12 เดือน
                     </option>
                     {cmWorks.map((work) => (
                       <option key={work.id} value={work.number}>

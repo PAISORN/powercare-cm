@@ -145,7 +145,7 @@ export function IssueLineItemsEditor({
                 className="issue-editor-line relative grid grid-cols-12 gap-x-2 gap-y-4 border-b border-[var(--line)] p-4 transition last:border-b-0 hover:bg-[var(--soft)]/60 sm:gap-x-3 sm:p-5"
                 key={line.id}
               >
-                <label className={labelClass + " issue-line-stock col-span-12"}>
+                <div className={labelClass + " issue-line-stock col-span-12"}>
                   <span className="issue-line-label flex h-5 items-center gap-3 text-xs text-[var(--muted)]">
                     <strong className="text-base font-black leading-none text-[var(--primary)]">
                       {String(index + 1).padStart(2, "0")}
@@ -159,7 +159,7 @@ export function IssueLineItemsEditor({
                     selectedStock={stock}
                     stocks={filteredStocks}
                   />
-                </label>
+                </div>
 
                 <label className={labelClass + " issue-line-zone col-span-12 sm:col-span-5 sm:col-start-1"}>
                   <span className="issue-field-caption text-xs text-[var(--muted)]" id={zoneLabelId}>

@@ -46,6 +46,7 @@ export function StockDrawers({
           canEditValue={canEditValue}
           categories={categories}
           currentPage={currentPage}
+          editError={query.editError}
           editPart={editPart}
           materialGroups={materialGroups}
           scope={scope}

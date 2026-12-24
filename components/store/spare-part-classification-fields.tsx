@@ -11,6 +11,7 @@ export function SparePartClassificationFields({
   defaultCategoryId = "",
   defaultMaterialGroupId = "",
   filter = false,
+  allowUnassignedMaterialGroup = false,
   className,
 }: {
   categories: CategoryOption[];
@@ -18,6 +19,7 @@ export function SparePartClassificationFields({
   defaultCategoryId?: string;
   defaultMaterialGroupId?: string;
   filter?: boolean;
+  allowUnassignedMaterialGroup?: boolean;
   className: string;
 }) {
   const [categoryId, setCategoryId] = useState(defaultCategoryId);
@@ -27,6 +29,7 @@ export function SparePartClassificationFields({
     [categoryId, groups],
   );
   const emptyLabel = filter ? "ทั้งหมด" : "เลือก";
+  const groupOptional = allowUnassignedMaterialGroup && categoryId === defaultCategoryId;
 
   return (
     <>
@@ -56,11 +59,11 @@ export function SparePartClassificationFields({
           className={className}
           disabled={!categoryId}
           name="materialGroupId"
-          required={!filter}
+          required={!filter && !groupOptional}
           value={materialGroupId}
           onChange={(event) => setMaterialGroupId(event.target.value)} data-form-control
         >
-          <option disabled={!filter} value="">{categoryId ? emptyLabel : "เลือกหมวดหมู่ก่อน"}</option>
+          <option disabled={!filter && !groupOptional} value="">{groupOptional ? "ยังไม่ระบุกลุ่ม" : categoryId ? emptyLabel : "เลือกหมวดหมู่ก่อน"}</option>
           {visibleGroups.map((group) => (
             <option key={group.id} value={group.id}>
               {group.code} · {group.name}{group.active === false ? " (ไม่ใช้งาน)" : ""}

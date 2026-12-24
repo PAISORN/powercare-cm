@@ -34,9 +34,8 @@
 [data-form-field] :is(input, select)[data-form-control]:not(.sr-only) { min-height: 2.75rem; }
 :is([data-form-field].module-search, .cm-report-filter-input) input[data-form-control] { min-height: 0; outline: none; }
 
-[data-form-field].module-search,
-[data-form-field]:has(> .cm-report-filter-input > svg),
-[data-form-field]:has(> :is(span, div) > input:is([class*="pl-9"], [class*="pl-10"], [class*="pl-11"], [class*="pl-12"])) {
+[data-form-field]:has(> svg ~ input[data-form-control], > :is(span, div) > svg ~ input[data-form-control]),
+.issue-form-fields .issue-stock-search {
   --field-caption-idle-start: 2.5rem;
 }
 
@@ -107,7 +106,7 @@
 .issue-form-fields :focus-within > .issue-field-caption { color: var(--primary); }
 
 [data-form-field]:not(:focus-within):has(:is(input, textarea)[data-form-control]:enabled:placeholder-shown) > [data-field-caption],
-.issue-form-fields :is(label, .issue-stock-search):not(:focus-within):has(
+.issue-form-fields :is(label, .issue-stock-search):not(:focus-within, .issue-line-zone):has(
   > :is(input, textarea):placeholder-shown,
   > select:enabled > option[value=""]:checked
 ) > .issue-field-caption {
@@ -130,12 +129,7 @@
   gap: 0;
 }
 
-.issue-form-fields .issue-stock-search:not(:focus-within):has(> input:placeholder-shown) > .issue-field-caption {
-  inset-inline-start: 2.5rem;
-  max-width: calc(100% - 3.25rem);
-}
-
-.issue-form-fields label:has(> .issue-field-caption):not(:focus-within) > select:enabled:has(> option[value=""]:checked) {
+.issue-form-fields label:not(.issue-line-zone):has(> .issue-field-caption):not(:focus-within) > select:enabled:has(> option[value=""]:checked) {
   color: transparent;
 }
 

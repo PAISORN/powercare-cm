@@ -10,6 +10,7 @@ export function PublicStorePage({
   compact,
   detail,
   title,
+  variant,
 }: {
   action?: ReactNode;
   artwork: WorkspaceArtworkName;
@@ -17,9 +18,10 @@ export function PublicStorePage({
   compact?: boolean;
   detail: string;
   title: string;
+  variant?: "issue";
 }) {
   return (
-    <main className="public-store-page">
+    <main className="public-store-page" data-variant={variant}>
       <div className="public-store-container" data-compact={compact || undefined}>
         <div className="public-store-masthead">
           <span className="public-store-brand">

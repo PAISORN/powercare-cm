@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "../../../lib/db";
 import { requireUser } from "../../../lib/session";
 import { adminScopeSearchFromFormData } from "../../../modules/admin/admin-site-scope";
-import { updateInventoryItemFromFormData } from "../../../modules/store/inventory-item-edit";
+import { inventoryItemEditError, updateInventoryItemFromFormData } from "../../../modules/store/inventory-item-edit";
 import { resolveStorePageScope } from "../../../modules/store/store-page-scope";
 import {
   createSparePart,
@@ -201,12 +201,18 @@ export async function updateSparePartAction(formData: FormData) {
     user,
     adminScopeSearchFromFormData(formData),
   );
-  await updateInventoryItemFromFormData(
-    user,
-    await toStoreScope(scope),
-    String(formData.get("sparePartId") ?? ""),
-    formData,
-  );
+  const sparePartId = String(formData.get("sparePartId") ?? "");
+  try {
+    await updateInventoryItemFromFormData(user, await toStoreScope(scope), sparePartId, formData);
+  } catch (error) {
+    const params = new URLSearchParams({
+      organizationId: scope.organization.id,
+      plantId: scope.plant.id,
+      editPartId: sparePartId,
+      editError: inventoryItemEditError(error),
+    });
+    redirect(`/dashboardstore/spare-parts?${params}#edit-spare-part`);
+  }
   redirect(pageUrl(scope, "spare-part-updated"));
 }
 

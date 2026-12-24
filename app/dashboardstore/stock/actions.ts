@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "../../../lib/db";
 import { requireUser } from "../../../lib/session";
 import { adminScopeSearchFromFormData } from "../../../modules/admin/admin-site-scope";
-import { updateInventoryItemFromFormData } from "../../../modules/store/inventory-item-edit";
+import { inventoryItemEditError, updateInventoryItemFromFormData } from "../../../modules/store/inventory-item-edit";
 import {
   safeStockReturnTo,
   stockHrefWithFeedback,
@@ -32,19 +32,26 @@ export async function updateSparePartFromStockAction(formData: FormData) {
       "Store Site code must be configured before editing spare parts.",
     );
 
-  await updateInventoryItemFromFormData(
-    user,
-    {
-      organizationId: scope.organization.id,
-      plantId: scope.plant.id,
-      plantCode: plant.inventoryCode,
-    },
-    String(formData.get("sparePartId") ?? ""),
-    formData,
-  );
+  const sparePartId = String(formData.get("sparePartId") ?? "");
+  const returnTo = stockReturnTo(scope, formData);
+  try {
+    await updateInventoryItemFromFormData(
+      user,
+      {
+        organizationId: scope.organization.id,
+        plantId: scope.plant.id,
+        plantCode: plant.inventoryCode,
+      },
+      sparePartId,
+      formData,
+    );
+  } catch (error) {
+    const editHref = `${returnTo.split("#", 1)[0]}&editPartId=${encodeURIComponent(sparePartId)}#edit-spare-part`;
+    redirectWithStockFeedback(editHref, "editError", inventoryItemEditError(error));
+  }
 
   redirectWithStockFeedback(
-    stockReturnTo(scope, formData),
+    returnTo,
     "saved",
     "spare-part-updated",
   );

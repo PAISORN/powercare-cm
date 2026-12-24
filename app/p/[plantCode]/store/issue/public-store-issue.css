@@ -1,2 +1,25 @@
+.public-store-page[data-variant="issue"] .public-store-masthead {
+  border-color: transparent;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+.public-store-page[data-variant="issue"] .public-store-heading {
+  gap: 0.8rem;
+  margin-block: clamp(0.8rem, 2vw, 1.4rem);
+}
+
+.public-store-page[data-variant="issue"] .public-store-heading > img {
+  flex: none;
+  width: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.public-store-page[data-variant="issue"] .issue-requester-fields > label {
+  min-width: 0;
+}
+
 .public-issue-success { display: grid; max-width: 32rem; justify-items: center; gap: 0.65rem; margin-inline: auto; padding: clamp(1.25rem, 4vw, 2.5rem); text-align: center; }
 .public-issue-success > img { width: 4.5rem; }

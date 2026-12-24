@@ -57,13 +57,15 @@ export async function createSparePartWithRepository(
   });
 }
 
-export function normalizeSparePartInput(input: CreateSparePartInput) {
+export function normalizeSparePartInput(input: CreateSparePartInput, allowUnassignedMaterialGroup = false) {
   const itemKind = normalizeInventoryItemKind(input.itemKind ?? "SPARE_PART");
   const name = input.name.trim();
   const unit = input.unit.trim();
   const itemCode = requiredCode(input.itemCode, "Item Code");
   const categoryId = requiredText(input.categoryId, "Spare part category");
-  const materialGroupId = requiredText(input.materialGroupId, "Spare part material group");
+  const materialGroupId = allowUnassignedMaterialGroup
+    ? input.materialGroupId.trim()
+    : requiredText(input.materialGroupId, "Spare part material group");
   const typeId = requiredText(input.typeId, "Spare part type");
   const defaultStoreId = requiredText(input.defaultStoreId, "Spare part store");
   if (!name) throw new Error("Spare part name is required.");

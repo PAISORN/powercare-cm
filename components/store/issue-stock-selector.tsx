@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronDown, Filter, FilterX, Pencil, Search } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, Filter, FilterX, Pencil, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type StockStatus = "ENOUGH" | "LOW" | "OUT";
 
@@ -153,6 +153,7 @@ export function SearchableStockSelect({
   selectedStock: StockOption | undefined;
   stocks: StockOption[];
 }) {
+  const picker = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -168,8 +169,24 @@ export function SearchableStockSelect({
   const storeName = selectedStock?.storeName ?? selectedStock?.storeCode;
   const showOptions = open && !selectedStock;
 
+  useEffect(() => {
+    if (!showOptions) return;
+
+    // On touch, the keyboard can blur the input before an option receives its click.
+    function dismissOnOutsidePress(event: PointerEvent) {
+      if (event.target instanceof Node && !picker.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", dismissOnOutsidePress, true);
+    return () => document.removeEventListener("pointerdown", dismissOnOutsidePress, true);
+  }, [showOptions]);
+
   function clearStock() {
     onChange({ stockKey: "", stockSearch: "", zoneId: "" });
+    setActiveIndex(-1);
+    setOpen(true);
     searchInput.current?.focus({ preventScroll: true });
   }
 
@@ -181,10 +198,17 @@ export function SearchableStockSelect({
     });
     setActiveIndex(-1);
     setOpen(false);
+    searchInput.current?.blur();
   }
 
   return (
-    <div className="issue-stock-search relative">
+    <div
+      className="issue-stock-search relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      ref={picker}
+    >
       <input name="stockKey" type="hidden" value={line.stockKey} />
       {!selectedStock ? <span aria-hidden="true" className="issue-field-caption">{floatingLabel}</span> : null}
       {selectedStock ? (
@@ -195,7 +219,7 @@ export function SearchableStockSelect({
           type="button"
         >
           <span className="min-w-0">
-            <strong className="issue-part-name">{partName}</strong>
+            <strong className="issue-part-name"><Check aria-hidden="true" size={15} />{partName}</strong>
             <span className="issue-part-meta">
               {partCode ? <span>{partCode}</span> : null}
               {storeName ? <span>คลัง {storeName}</span> : null}
@@ -206,7 +230,8 @@ export function SearchableStockSelect({
         </button>
       ) : (
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-[var(--muted)]"
+          aria-hidden="true"
+          className="issue-stock-search-icon"
           size={17}
         />
       )}
@@ -222,8 +247,7 @@ export function SearchableStockSelect({
         aria-label={"ค้นหาและเลือกอะไหล่ รายการ " + line.id}
         aria-haspopup="listbox"
         autoComplete="off"
-        className={selectedStock ? "sr-only" : inputClass + " pl-10"}
-        onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+        className={selectedStock ? "sr-only" : inputClass + " issue-stock-search-input"}
         onChange={(event) => {
           onChange({
             stockKey: "",

@@ -10,6 +10,7 @@ import { inputClass, labelClass, primaryButtonClass } from "./stock-drawer-style
 export function StockEditDrawer({
   canEditValue,
   currentPage,
+  editError,
   editPart,
   categories,
   materialGroups,
@@ -21,6 +22,7 @@ export function StockEditDrawer({
 }: {
   canEditValue: boolean;
   currentPage: number;
+  editError?: string;
   editPart: StockBalanceRow["sparePart"];
   categories: StockPageData["categories"];
   materialGroups: StockPageData["materialGroups"];
@@ -68,6 +70,7 @@ export function StockEditDrawer({
             >
               <AdminScopeHiddenFields scope={scope} />
               <input name="sparePartId" type="hidden" value={editPart.id} />
+              {editError ? <p className="text-sm font-semibold text-red-700" role="alert">{editError}</p> : null}
               <input
                 name="returnTo"
                 type="hidden"
@@ -144,6 +147,7 @@ export function StockEditDrawer({
                 </select>
               </label>
               <SparePartClassificationFields
+                allowUnassignedMaterialGroup={!editPart.materialGroupId}
                 categories={categories}
                 className={inputClass}
                 defaultCategoryId={editPart.categoryId ?? ""}

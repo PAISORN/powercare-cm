@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { IssueRequestForm } from "./issue-request-form";
 
@@ -97,6 +97,38 @@ describe("IssueRequestForm", () => {
 
     expect(screen.getByRole("option", { name: /Bearing 6208/ })).toBeTruthy();
     expect(screen.queryByRole("option", { name: /Cable THW/ })).toBeNull();
+  });
+
+  it("keeps the stock options available after a touch blur until the item is selected", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <IssueRequestForm
+          action={vi.fn()}
+          cmWorks={[]}
+          inventoryLayout
+          issueZones={issueZones}
+          organizationId="org-1"
+          plantId="plant-1"
+          publicRequester={{}}
+          stocks={stocks}
+        />,
+      );
+
+      const searchInput = screen.getByRole("combobox", { name: "ค้นหาและเลือกอะไหล่ รายการ 1" });
+      fireEvent.focus(searchInput);
+      fireEvent.blur(searchInput, { relatedTarget: null });
+      await act(async () => vi.advanceTimersByTime(250));
+      fireEvent.click(screen.getByRole("option", { name: /Bearing 6208/ }));
+
+      const selected = screen.getByRole("button", { name: "เปลี่ยนรายการ Bearing 6208" });
+      expect(within(selected).getByText("คงเหลือ 12 PCS")).toBeTruthy();
+      expect(container.querySelector<HTMLInputElement>('input[name="stockKey"]')?.value).toBe("store-main:bearing");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(screen.getByRole("combobox", { name: "Zone ที่นำไปใช้งาน" })).toHaveProperty("disabled", false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("filters issue choices by the spare part type instead of the store category", () => {

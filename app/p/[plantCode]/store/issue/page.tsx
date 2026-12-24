@@ -103,6 +103,7 @@ export default async function PublicStoreIssuePage({
       artwork="issue"
       detail={`${plant.name} · ${inventoryCode}`}
       title="สร้างใบเบิก"
+      variant="issue"
       action={
           <Link className="public-store-link" href={trackingHref}>
             ติดตามสถานะ <ArrowRight aria-hidden="true" size={17} />
